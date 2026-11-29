@@ -63,6 +63,7 @@ const BRANDS: Record<string, string[]> = {
   Montech: ["montech"],
   Gamdias: ["gamdias"],
   GameMax: ["gamemax"],
+  Ocypus: ["ocypus"],
   Redragon: ["redragon"],
   Fantech: ["fantech"],
   "Formula V Line": ["formula v line", "formula v", "formula"],
