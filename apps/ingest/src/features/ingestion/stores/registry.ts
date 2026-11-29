@@ -51,23 +51,23 @@ export const STORES: readonly StoreDefinition[] = [
     slug: "dust2",
     name: "Dust2",
     url: "https://dust2.gg",
-    adapter: createWooCommerceAdapter({
+    // Migró de WooCommerce a Shopify el 25-11-2026. Shopify limita por IP con 429 `local_rate_limited`, como en Progaming.
+    minIntervalMs: 3000,
+    adapter: createShopifyAdapter({
       baseUrl: "https://dust2.gg",
-      // En Dust2 el SKU suele ser el código de barras (EAN): se detecta como GTIN.
-      sku: "internal",
-      // Tarjeta +7 % (verificado en la ficha, sept. 2026).
+      // Tarjeta = "Otros medios de pago", +7 % (verificado en dos fichas, 29-11-2026).
       cardMarkup: 0.07,
       categories: {
         gpu: ["tarjetas-de-video"],
         cpu: ["procesadores"],
         motherboard: ["placas-madres"],
         ram: ["memorias-ram"],
-        psu: ["fuentes-de-poder"],
-        ssd: ["discos-m-2"],
-        cpu_cooler: ["cooler-para-cpu", "refrigeracion-liquida"],
+        psu: ["fuentes"],
+        ssd: ["m-2", "sata-2-5"],
+        cpu_cooler: ["aire", "liquidas"],
         case: ["gabinetes"],
-        keyboard: ["teclados-gamer", "teclados-perifericos"],
-        mouse: ["mouse-gamer", "mouse-perifericos"],
+        keyboard: ["teclados-gamer", "teclados-oficina"],
+        mouse: ["mouse-gamer", "mouse-oficina"],
       },
     }),
   },
@@ -274,6 +274,7 @@ export const STORES: readonly StoreDefinition[] = [
     slug: "sandos",
     name: "Sandos",
     url: "https://sandos.cl",
+    pausedReason: "Dejó MyShop por una tienda propia en Next.js el 25-11-2026: /servicio/producto da 404 (#239, #240)",
     adapter: createMyShopAdapter({
       baseUrl: "https://sandos.cl",
       // 14, 6 y 9 ya incluyen sus subfamilias (Nvidia/AMD, Intel/AMD). 182 es RAM de PC: la 24 suma notebooks y servidores.
