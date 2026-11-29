@@ -531,8 +531,11 @@ export async function getPriceHistory(db: Db, slug: string, days: number): Promi
         "pp.price_card",
         "pp.in_stock",
         "pp.observed_at",
+        "l.is_active",
+        "l.last_seen_at",
       ])
       .where("pr.slug", "=", slug)
+      .where("l.visible", "=", 1)
       .where("pp.observed_at", ">=", since)
       .orderBy("pp.observed_at")
       .orderBy("pp.id"),
@@ -546,6 +549,7 @@ export async function getPriceHistory(db: Db, slug: string, days: number): Promi
     priceCard: r.price_card,
     inStock: toBool(r.in_stock),
     observedAt: r.observed_at,
+    until: toBool(r.is_active) ? undefined : r.last_seen_at,
   }));
 }
 

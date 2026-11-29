@@ -75,6 +75,12 @@ describe("historyDays y bestOf", () => {
     expect(bestOf(ds.at(-1)!, "cash")).toMatchObject({ store: "n", cash: 638 });
     expect(ds.at(-1)?.stores.filter((s) => s.store === "n")).toHaveLength(1);
   });
+
+  test("una publicación desactivada deja de contar desde el día siguiente a su última vista", () => {
+    const gone = { ...point("t", 7, 300), until: "2026-09-08T18:00:00.000Z" };
+    const ds = historyDays([gone, point("m", 7, 500)], [offer("m", 500)], 30, NOW);
+    expect(ds.map((d) => bestOf(d, "cash")?.store)).toEqual(["t", "t", "m", "m"]);
+  });
 });
 
 describe("niceTicks", () => {

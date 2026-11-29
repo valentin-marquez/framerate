@@ -12,12 +12,14 @@ export type HistoryDay = { day: string; stores: StoreDay[] };
  * cada publicación arrastra su último precio, y la que no cambió en el período tuvo todo el tiempo el de su oferta
  * actual. Se sigue por publicación y no por tienda: una tienda que publica el producto dos veces mezclaría el punto
  * de una con la oferta de la otra. Cada día queda una fila por tienda, su mejor publicación.
+ * Ingest no escribe un punto al desactivar una publicación: sin `until` su último precio seguiría vigente para siempre.
  * Parte el primer día con datos (o el inicio del período, si alguna publicación no cambió) y termina hoy.
  */
 export function historyDays(points: PricePoint[], offers: Offer[], days: number, now: number): HistoryDay[] {
   const periodStart = isoDay(now - days * DAY);
   const changed = new Set(points.map((p) => p.listingId));
   const last = new Map<number, StoreDay>();
+  const until = new Map<number, string>();
   for (const o of offers) {
     if (changed.has(o.id)) continue;
     last.set(o.id, {
@@ -44,7 +46,9 @@ export function historyDays(points: PricePoint[], offers: Offer[], days: number,
         card: p.priceCard,
         inStock: p.inStock,
       });
+      if (p.until) until.set(p.listingId, p.until.slice(0, 10));
     }
+    for (const [id, end] of until) if (end < day) last.delete(id);
     const byStore = new Map<string, StoreDay>();
     for (const s of last.values()) {
       const prev = byStore.get(s.store);

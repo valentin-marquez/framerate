@@ -103,6 +103,8 @@ export const PricePointSchema = z.object({
   priceCard: z.number().int().nonnegative(),
   inStock: z.boolean(),
   observedAt: z.iso.datetime(),
+  /** Última vista de una publicación ya desactivada: desde el día siguiente deja de contar. */
+  until: z.iso.datetime().optional(),
 });
 export type PricePoint = z.infer<typeof PricePointSchema>;
 
