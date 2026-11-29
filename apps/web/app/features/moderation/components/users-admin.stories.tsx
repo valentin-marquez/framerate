@@ -26,6 +26,7 @@ const user = (id: string, displayName: string, role: AdminUser["role"], extra: P
   id,
   username: displayName.toLowerCase().replace(/\W+/g, ""),
   displayName,
+  avatarUrl: null,
   email: `${displayName.toLowerCase().replace(/\W+/g, ".")}@gmail.com`,
   role,
   providers: ["discord"],

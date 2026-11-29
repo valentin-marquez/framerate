@@ -1,6 +1,7 @@
 import { type AdminUserPage, ROLES, type Role } from "@framerate/contracts";
 import type { Database, Db } from "@framerate/database";
 import { type ExpressionBuilder, sql } from "kysely";
+import { avatarUrl } from "@/features/identity/domain/avatar";
 import type { ActiveBan } from "@/features/identity/types";
 import { likePattern } from "@/shared/sql";
 
@@ -27,7 +28,7 @@ const activeBan = (now: string) => (eb: ExpressionBuilder<Database, "users">) =>
  */
 export async function listUsers(
   db: Db,
-  input: { q?: string; filter: UserFilter; page: number; withEmail: boolean; now: string },
+  input: { q?: string; filter: UserFilter; page: number; withEmail: boolean; now: string; assetsBaseUrl?: string },
 ): Promise<AdminUserPage> {
   const { q, filter, page, now } = input;
   let query = db.query.selectFrom("users").where("deleted_at", "is", null);
@@ -61,6 +62,8 @@ export async function listUsers(
       "id",
       "username",
       "display_name",
+      "avatar_key",
+      "avatar_source_url",
       "email",
       "role",
       "created_at",
@@ -105,6 +108,7 @@ export async function listUsers(
       id: r.id,
       username: r.username,
       displayName: r.display_name,
+      avatarUrl: avatarUrl(r, input.assetsBaseUrl),
       email: input.withEmail ? r.email : null,
       role: r.role,
       providers: r.providers ? [...new Set(r.providers.split(","))] : [],

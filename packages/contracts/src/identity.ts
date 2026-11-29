@@ -179,6 +179,7 @@ export const AdminUserSchema = z.object({
   id: z.string(),
   username: UsernameSchema,
   displayName: z.string(),
+  avatarUrl: z.url().nullable(),
   /** Sólo para admins. */
   email: z.string().nullable(),
   role: RoleSchema,

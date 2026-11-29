@@ -30,7 +30,14 @@ export const usersAdminRoutes = new Hono<AppEnv>()
       })
       .parse(c.req.query());
     const withEmail = actorRole(currentActor(c)) === "admin";
-    return c.json(await listUsers(c.var.db, { ...query, withEmail, now: new Date().toISOString() }));
+    return c.json(
+      await listUsers(c.var.db, {
+        ...query,
+        withEmail,
+        now: new Date().toISOString(),
+        assetsBaseUrl: c.env.ASSETS_BASE_URL,
+      }),
+    );
   })
 
   .post("/:id/ban", async (c) => {

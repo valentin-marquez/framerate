@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Form, Link, useNavigation, useRevalidator, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { AdminTabs } from "~/shared/components/layout/admin-tabs";
+import { AsyncImage } from "~/shared/components/primitives/async-image";
 import { Button } from "~/shared/components/primitives/button";
 import { Input } from "~/shared/components/primitives/input";
 import { Label } from "~/shared/components/primitives/label";
@@ -70,16 +71,21 @@ function useUrl() {
   };
 }
 
-function Avatar({ name, className }: { name: string; className?: string }) {
+function Avatar({ user, className }: { user: AdminUser; className?: string }) {
+  const initial = user.displayName[0]?.toUpperCase();
   return (
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-secondary font-medium text-muted-foreground",
+        "grid shrink-0 place-items-center overflow-hidden rounded-full bg-secondary font-medium text-muted-foreground",
         className,
       )}
     >
-      {name[0]?.toUpperCase()}
+      {user.avatarUrl ? (
+        <AsyncImage src={user.avatarUrl} alt="" className="size-full object-cover" errorFallback={initial} />
+      ) : (
+        initial
+      )}
     </span>
   );
 }
@@ -152,7 +158,7 @@ function UserPanel({
       className="fixed inset-0 z-50 overflow-y-auto bg-background p-4 lg:static lg:z-auto lg:max-h-[calc(100vh-3rem)] lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:p-5"
     >
       <div className="flex items-start gap-3">
-        <Avatar name={user.displayName} className="size-12 text-lg" />
+        <Avatar user={user} className="size-12 text-lg" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{user.displayName}</p>
           <Link to={`/u/${user.username}`} className="truncate text-muted-foreground text-sm hover:underline">
@@ -383,7 +389,7 @@ export function UsersAdminView({ data, q, filter, page, selected, history, curre
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <Avatar name={u.displayName} className="size-9" />
+                    <Avatar user={u} className="size-9" />
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-sm">{u.displayName}</span>
                       <span className="block truncate text-muted-foreground text-xs">
