@@ -15,7 +15,7 @@ export function meta() {
     {
       name: "description",
       content:
-        "Encuentra los precios más bajos para armar tu PC Gamer en Chile. Compara GPUs, CPUs y componentes en tiempo real de las principales tiendas (SpDigital, PCFactory, etc.).",
+        "Encuentra los precios más bajos para armar tu PC Gamer en Chile. Compara GPUs, CPUs y componentes en tiempo real de las principales tiendas (PC Factory, Winpy, etc.).",
     },
     {
       name: "keywords",

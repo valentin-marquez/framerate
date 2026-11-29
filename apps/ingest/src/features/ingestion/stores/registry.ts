@@ -8,7 +8,6 @@ import { createPcFactoryAdapter } from "./pcfactory";
 import { createPrestaShopAdapter } from "./prestashop";
 import { createSandosAdapter } from "./sandos";
 import { createShopifyAdapter } from "./shopify";
-import { createSpDigitalAdapter } from "./spdigital";
 import { createTecnomasAdapter } from "./tecnomas";
 import { createTecnoSagaAdapter } from "./tecnosaga";
 import { createWeiAdapter } from "./wei";
@@ -681,39 +680,6 @@ export const STORES: readonly StoreDefinition[] = [
         case: ["partes-y-piezas/gabinetes"],
         keyboard: ["accesorios/teclados"],
         mouse: ["accesorios/mouse"],
-      },
-    }),
-  },
-  {
-    slug: "spdigital",
-    name: "SP Digital",
-    url: "https://www.spdigital.cl",
-    // Corta las IPs de Cloudflare (403 de su WAF); desde el relay responde. `robots.txt` pide `Crawl-delay: 5`.
-    egress: "relay",
-    minIntervalMs: 5000,
-    pausedReason:
-      'En mantención desde el 13-11-2026: el sitio responde 503 "Estamos actualizando nuestros sistemas" y page-data 530 (error 1016 de Cloudflare, DNS del origen), también desde Workers (#236)',
-    adapter: createSpDigitalAdapter({
-      baseUrl: "https://www.spdigital.cl",
-      // Las subcategorías de /categories/componentes, sin RAM de notebook, cables, adaptadores ni modding.
-      categories: {
-        gpu: [
-          "componentes-tarjeta-de-video-tarjeta-video-nvidia",
-          "componentes-tarjeta-de-video-tarjeta-video-amd",
-          "tarjeta-de-video-intel",
-        ],
-        cpu: ["componentes-procesador-procesador-intel", "componentes-procesador-procesador-amd"],
-        motherboard: ["componentes-placa-madre-placa-intel", "componentes-placa-madre-placa-amd"],
-        ram: ["componentes-memorias-ram-memoria-ram-pc"],
-        psu: ["componentes-fuente-de-poder-fuentes-de-poder"],
-        ssd: ["componentes-almacenamiento-ssd-unidad-estado-solido"],
-        hdd: ["componentes-almacenamiento-hdd-disco-duro-mecanico"],
-        cpu_cooler: [
-          "componentes-refrigeracion-y-ventilacion-refrigeracion-liquida",
-          "componentes-refrigeracion-y-ventilacion-disipador-cpu",
-        ],
-        case: ["componentes-gabinetes-mid-tower--atx", "componentes-gabinetes-micro-atx--mini-itx"],
-        case_fan: ["componentes-refrigeracion-y-ventilacion-ventilador-gabinete"],
       },
     }),
   },

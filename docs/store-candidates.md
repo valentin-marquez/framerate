@@ -193,7 +193,7 @@ a las del 30-09 donde se contradicen.
 
 **Con el relay y su navegador (10-10-2026):**
 
-- **SP Digital: integrada (12-10-2026).** Sale por el relay porque el WAF corta las IPs de Cloudflare (403), pero no
+- **SP Digital: retirada (29-11-2026).** La empresa pidió su quiebra en noviembre de 2026 y el sitio quedó en mantención desde el 13-11 (#236). Lo que sigue es cómo se integró, por si vuelve con otra plataforma. Integrada el 12-10-2026: Sale por el relay porque el WAF corta las IPs de Cloudflare (403), pero no
   necesita `render`: es Gatsby y cada subcategoría (`/categories/componentes-<grupo>-<sub>/`, el árbol completo viene en
   cualquier `page-data.json`) se publica dos veces desde el servidor. `/page-data/categories/<slug>/page-data.json`
   trae por producto `metadata.mpn`, `metadata.gtin`, marca, condición, `quantityAvailable` y el precio "otros medios";
