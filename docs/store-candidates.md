@@ -127,7 +127,7 @@ cuarentena por motivo.
 | # | Tienda | Ofertas | Trabajo | Por qué |
 |---|---|---|---|---|
 | 1 | ~~MyShop~~ | 548 | Integrada (adaptador `myshop`) | MPN o UPC, marca, los dos precios y stock en `POST /servicio/producto` |
-| 2 | ~~Sandos~~ | 295 | Integrada (mismo adaptador) | Sólo cambia el mapa de familias (`idFamilia`) |
+| 2 | ~~Sandos~~ | 295 | Integrada (adaptador propio) | Dejó MyShop por Next.js el 25-11-2026: `sandos.ts` lee el payload RSC del listado (#240) |
 | 3 | ~~Infor-Ingen~~ | 578 | Integrada | `cardMarkup: 0.06`: su `regular_price` coincide con la tarjeta sólo a veces (ver abajo) |
 | 4 | ~~ETChile~~ | 120 | Integrada | La mejor huella de las WooCommerce: SKU = MPN, GTIN y marca |
 | 5 | ~~Centrale~~ | 593 | No integrar | Protege los precios con un plugin anti-scraping (`centrale-anti-scrape` + Turnstile): no quiere que la scrapeen. Candidata a la API abierta para tiendas |

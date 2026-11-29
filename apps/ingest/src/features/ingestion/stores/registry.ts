@@ -6,6 +6,7 @@ import { createMyShopAdapter } from "./myshop";
 import { createPcExpressAdapter } from "./pc-express";
 import { createPcFactoryAdapter } from "./pcfactory";
 import { createPrestaShopAdapter } from "./prestashop";
+import { createSandosAdapter } from "./sandos";
 import { createShopifyAdapter } from "./shopify";
 import { createSpDigitalAdapter } from "./spdigital";
 import { createTecnomasAdapter } from "./tecnomas";
@@ -278,23 +279,32 @@ export const STORES: readonly StoreDefinition[] = [
     slug: "sandos",
     name: "Sandos",
     url: "https://sandos.cl",
-    pausedReason: "Dejó MyShop por una tienda propia en Next.js el 25-11-2026: /servicio/producto da 404 (#239, #240)",
-    adapter: createMyShopAdapter({
+    adapter: createSandosAdapter({
       baseUrl: "https://sandos.cl",
-      // 14, 6 y 9 ya incluyen sus subfamilias (Nvidia/AMD, Intel/AMD). 182 es RAM de PC: la 24 suma notebooks y servidores.
+      // `tipo` deja fuera RAM de notebook y servidor, pasta térmica, accesorios de gabinete y almacenamiento externo.
       categories: {
-        gpu: ["14"],
-        cpu: ["6"],
-        motherboard: ["9"],
-        ram: ["182"],
-        psu: ["34"],
-        ssd: ["146", "20"],
-        hdd: ["149"],
-        cpu_cooler: ["27", "28"],
-        case: ["29", "39", "142"],
-        case_fan: ["143"],
-        keyboard: ["78"],
-        mouse: ["76"],
+        gpu: ["tarjetas-de-video"],
+        cpu: ["componentes-pc?sub=procesadores"],
+        motherboard: ["componentes-pc?sub=placas-madre"],
+        ram: ["componentes-pc?sub=memorias-ram&tipo=memorias-ram-pc"],
+        psu: ["componentes-pc?sub=fuente-de-poder"],
+        ssd: [
+          "almacenamiento?sub=almacenamiento-interno&tipo=disco-ssd-m-2",
+          "almacenamiento?sub=almacenamiento-interno&tipo=disco-ssd-sata-2-5",
+        ],
+        hdd: ["almacenamiento?sub=almacenamiento-interno&tipo=disco-duro-hdd"],
+        cpu_cooler: [
+          "componentes-pc?sub=refrigeracion-y-ventilacion&tipo=refrigeracion-aire",
+          "componentes-pc?sub=refrigeracion-y-ventilacion&tipo=refrigeracion-liquida",
+        ],
+        case: [
+          "componentes-pc?sub=gabinetes&tipo=gabinete-gamer",
+          "componentes-pc?sub=gabinetes&tipo=gabinetes-basicos",
+          "componentes-pc?sub=gabinetes&tipo=gabinete-slim",
+        ],
+        case_fan: ["componentes-pc?sub=gabinetes&tipo=ventilacion-gabinete"],
+        keyboard: ["perifericos-gamer?sub=teclados"],
+        mouse: ["perifericos-gamer?sub=mouse"],
       },
     }),
   },
