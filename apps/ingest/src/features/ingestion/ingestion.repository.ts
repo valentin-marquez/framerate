@@ -200,7 +200,23 @@ export async function deactivateStale(
 
 export async function purgeQuarantine(db: Db, now: Date): Promise<number> {
   const before = new Date(now.getTime() - QUARANTINE_DAYS * 86_400_000).toISOString();
-  const result = await db.query.deleteFrom("quarantine").where("created_at", "<", before).executeTakeFirst();
+  // El motivo de una oferta que sigue `failed` se queda: es lo único que explica por qué no se publica (#242).
+  const result = await db.query
+    .deleteFrom("quarantine")
+    .where("created_at", "<", before)
+    .where(({ not, exists, selectFrom }) =>
+      not(
+        exists(
+          selectFrom("listings as l")
+            .select("l.id")
+            .whereRef("l.store_id", "=", "quarantine.store_id")
+            .whereRef("l.external_id", "=", "quarantine.external_id")
+            .where("l.is_active", "=", 1)
+            .where("l.norm_status", "=", "failed"),
+        ),
+      ),
+    )
+    .executeTakeFirst();
   return Number(result.numDeletedRows);
 }
 
@@ -342,10 +358,9 @@ export async function upsertListing(
   // corrida que no es dueña sólo toca precio y stock, o cada pasada cambia el hash y Haiku la paga otra vez (#159).
   const foreign = toBool(existing.is_active) && (existing.crawl_category ?? existing.category) !== offer.category;
   // Hash viejo (con texto de ficha) de la misma entrada: se reescribe al nuevo sin volver a Haiku.
-  const legacy =
-    !foreign && existing.norm_hash !== hash && existing.norm_hash === legacyHash && existing.norm_status !== "failed";
-  // Una `failed` agotó sus reintentos: la siguiente corrida la vuelve a intentar.
-  const changed = !foreign && !legacy && (existing.norm_hash !== hash || existing.norm_status === "failed");
+  const legacy = !foreign && existing.norm_hash !== hash && existing.norm_hash === legacyHash;
+  // Una `failed` con el mismo hash no vuelve a Haiku: daba el mismo veredicto y se pagaba en cada corrida (#242).
+  const changed = !foreign && !legacy && existing.norm_hash !== hash;
   const base = { listingId: existing.id, created: false };
   if (!changed && !priceChanged && !legacy) return { ...base, priceChanged: false, changed: false, touchOnly: true };
 

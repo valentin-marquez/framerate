@@ -230,7 +230,8 @@ El matching es **IA primero** (#153, #156): ninguna oferta se vincula por regex.
      Haiku ya hubiera visto y descartado ese candidato (va a revisión); zona gris → producto propio + `match_review`.
    - Una oferta ya vinculada se mueve sólo si `same_as` apunta a otro producto sin veto, o si aparece un veto.
 4. La oferta se **publica** al quedar vinculada. Lo que Haiku no procesó en 24 h lo reencola el Cron de ingest
-   (`pending`/`normalized` viejos); lo `failed` no es un componente y no vuelve. Un vínculo con revisión pendiente
+   (`pending`/`normalized` viejos); lo `failed` no es un componente (o Haiku no lo entendió), deja su motivo en `quarantine` y no vuelve a Haiku
+   mientras su `norm_hash` no cambie. Un vínculo con revisión pendiente
    de más de 24 h se publica igual (`publishOverdue`).
 5. El **detector** (`apps/match/src/detect.ts`) agrupa productos con la misma clave de atributos y propone
    revisiones de fusión con la huella de las identidades, sin `textMismatch`.

@@ -118,6 +118,34 @@ describe("cuarentena", () => {
     await crawlCategory(deps, tienda.store, "gpu");
     expect(await all(deps.db, "quarantine")).toHaveLength(1);
   });
+
+  test("no purga el motivo de una oferta que sigue failed: es lo que explica por qué no se publica", async () => {
+    const clock = steppingClock();
+    const deps = testDeps(d1, clock);
+    const tienda = fakeStore("alfa", { gpu: ["gpu"] });
+    tienda.setOffers([offer("alfa", "1", GPU_A)]);
+    await crawlCategory(deps, tienda.store, "gpu");
+    const [run] = await all(deps.db, "crawl_runs");
+    const listing = await deps.db.query.selectFrom("listings").selectAll().executeTakeFirstOrThrow();
+    await deps.db.query.updateTable("listings").set({ norm_status: "failed" }).execute();
+    await deps.db.query
+      .insertInto("quarantine")
+      .values({
+        run_id: String(run?.id),
+        store_id: listing.store_id,
+        external_id: listing.external_id,
+        reason: "category:other",
+        payload: "{}",
+        norm_hash: listing.norm_hash,
+        created_at: clock().toISOString(),
+      })
+      .execute();
+    clock.advance(15 * 86_400_000);
+
+    expect(await purgeQuarantine(deps.db, clock())).toBe(0);
+    await deps.db.query.updateTable("listings").set({ norm_status: "pending" }).execute();
+    expect(await purgeQuarantine(deps.db, clock())).toBe(1);
+  });
 });
 
 describe("tickets de soporte de cuentas dadas de baja", () => {

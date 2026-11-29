@@ -126,6 +126,12 @@ async function seedListing(overrides: Record<string, unknown> = {}) {
   return listing.id;
 }
 
+const seedRun = async () =>
+  db.query
+    .insertInto("crawl_runs")
+    .values({ id: "run-1", store_id: await storeId(), category: "ram", status: "succeeded", started_at: at })
+    .execute();
+
 const message = (listingId: number, reason: "new" | "changed" | "backfill" = "new") => ({
   listingId,
   version: NORMALIZER_VERSION,
@@ -320,18 +326,21 @@ describe("normalizeListing", () => {
     expect((await all(db, "ai_usage"))[0]?.status).toBe("error");
   });
 
-  test("refusal: la oferta queda failed con el motivo en el libro", async () => {
+  test("refusal: la oferta queda failed con el motivo en el libro y en cuarentena", async () => {
     const id = await seedListing();
+    await seedRun();
     const link = fakeQueue();
     expect(await run(id, config(fakeHaiku({ stop: "refusal" })), link)).toEqual({ status: "failed" });
     expect((await all(db, "ai_usage"))[0]).toMatchObject({ status: "refusal", error: "refusal", usd: 0.000254 });
     expect(await listingRow(id)).toEqual({ norm_status: "failed", norm_at: now.toISOString() });
+    expect((await all(db, "quarantine"))[0]).toMatchObject({ reason: "normalize:refusal", norm_hash: "hash-1" });
     expect(link.sent).toHaveLength(0);
     expect(await all(db, "listing_identity")).toHaveLength(0);
   });
 
-  test("JSON inválido dos veces: failed, con una fila por llamada", async () => {
+  test("JSON inválido dos veces: failed, con una fila por llamada y el motivo en cuarentena", async () => {
     const id = await seedListing();
+    await seedRun();
     const h = fakeHaiku({ text: "{not json" });
     expect(await run(id, config(h))).toEqual({ status: "failed" });
     expect(h.calls).toBe(2);
@@ -339,14 +348,14 @@ describe("normalizeListing", () => {
     expect(rows.map((r) => r.status)).toEqual(["ok", "invalid"]);
     expect(rows[1]?.error).toMatch(/JSON/);
     expect((await listingRow(id)).norm_status).toBe("failed");
+    const [q] = await all(db, "quarantine");
+    expect(q).toMatchObject({ reason: "normalize:invalid", external_id: "1" });
+    expect(JSON.parse(String(q?.payload)).reason).toMatch(/JSON/);
   });
 
   test("category other: sin identidad, queda failed y en cuarentena con su motivo", async () => {
     const id = await seedListing();
-    await db.query
-      .insertInto("crawl_runs")
-      .values({ id: "run-1", store_id: await storeId(), category: "ram", status: "succeeded", started_at: at })
-      .execute();
+    await seedRun();
     const other = fakeHaiku(ok({ category: "other", category_reason: "es un kit con cooler" }));
     expect(await run(id, config(other))).toEqual({ status: "failed" });
     expect((await listingRow(id)).norm_status).toBe("failed");

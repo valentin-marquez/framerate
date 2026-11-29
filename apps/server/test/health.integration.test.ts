@@ -152,6 +152,10 @@ describe("pipeline", () => {
     // Una pausa que ya venció no es incidencia.
     await pause(ago(1));
     expect((await get()).incidents.map((i) => i.id)).toEqual(["pipeline:hidden"]);
+
+    // Una `failed` no está atascada: su motivo está en cuarentena.
+    await db.query.updateTable("listings").set({ norm_status: "failed" }).where("id", "=", seed.listings.l4).execute();
+    expect((await get()).pipeline).toMatchObject({ hidden: 1 });
   });
 
   test("gasto de IA por propósito, hoy y en el ciclo, con el tope de hoy y aviso al 90 %", async () => {

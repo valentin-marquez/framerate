@@ -119,7 +119,9 @@ export async function computeHealth(db: Db, budget: AiBudget, now = new Date()):
       .selectFrom("listings")
       .select([sql<number>`count(*)`.as("n"), sql<string | null>`min(first_seen_at)`.as("oldest")])
       .where("visible", "=", 0)
-      .where("is_active", "=", 1),
+      .where("is_active", "=", 1)
+      // Las `failed` no están atascadas: no son un componente y su motivo está en cuarentena (#242).
+      .where("norm_status", "!=", "failed"),
     db.query.selectFrom("pipeline_state").select(["paused_until", "updated_at"]).where("id", "=", 1),
     db.query
       .selectFrom("ai_usage")
@@ -237,7 +239,7 @@ export async function computeHealth(db: Db, budget: AiBudget, now = new Date()):
       system: "pipeline",
       severity: "warning",
       title: "Ofertas que Haiku no identificó",
-      detail: `${byStatus.failed} no son un componente (combos, accesorios) o la respuesta salió inválida dos veces; se vuelven a intentar en cada corrida`,
+      detail: `${byStatus.failed} no son un componente (combos, accesorios) o la respuesta salió inválida dos veces; el motivo está en cuarentena y vuelven a Haiku sólo si la oferta cambia`,
       at: normStatuses.find((r) => r.norm_status === "failed")?.oldest ?? iso(t),
       durationMs: null,
       href: pipelineHref,

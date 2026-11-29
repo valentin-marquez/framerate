@@ -103,8 +103,7 @@ export async function normalizeListing(
   const title = listing.raw_title ?? listing.title;
   if (!isCategory(category)) {
     log.error("normalize.unknown_category", { listingId, category, title });
-    await markFailed(db, listingId, now);
-    return { status: "failed" };
+    return reject(db, listingId, listing, title, "category:unknown", null, now);
   }
 
   const existing = await db.query
@@ -261,8 +260,8 @@ export async function normalizeListing(
       title,
       error: result.error,
     });
-    await markFailed(db, listingId, now);
-    return { status: "failed" };
+    const why = result.status === "refusal" ? "normalize:refusal" : "normalize:invalid";
+    return reject(db, listingId, listing, title, why, result.error, now);
   }
   const { identity, anchored } = listingIdentityFrom(output, {
     category,
@@ -272,37 +271,9 @@ export async function normalizeListing(
     mpn: listing.mpn,
   });
   if (!identity) {
-    // `other`: accesorio, bundle o notebook. Sin identidad no hay vínculo y queda oculta; en `quarantine` se ve por qué
-    // (#159), colgada de la última corrida de su tienda y categoría (`run_id` es obligatorio).
+    // `other`: accesorio, bundle o notebook. Sin identidad no hay vínculo y queda oculta, con el motivo en cuarentena.
     log.warn("normalize.category_other", { listingId, title, reason: output.category_reason });
-    const lastRun = await db.query
-      .selectFrom("crawl_runs")
-      .select("id")
-      .where("store_id", "=", listing.store_id)
-      .where("category", "=", category)
-      .orderBy("started_at", "desc")
-      .limit(1)
-      .executeTakeFirst();
-    await db.batch([
-      ...(lastRun
-        ? [
-            db.query
-              .insertInto("quarantine")
-              .orIgnore()
-              .values({
-                run_id: lastRun.id,
-                store_id: listing.store_id,
-                external_id: listing.external_id,
-                reason: "category:other",
-                payload: JSON.stringify({ title, url: listing.url, category, reason: output.category_reason }),
-                norm_hash: listing.norm_hash,
-                created_at: at,
-              }),
-          ]
-        : []),
-      db.query.updateTable("listings").set({ norm_status: "failed", norm_at: at }).where("id", "=", listingId),
-    ]);
-    return { status: "failed" };
+    return reject(db, listingId, listing, title, "category:other", output.category_reason, now);
   }
   if (identity.category !== category) {
     log.info("normalize.category_changed", {
@@ -421,12 +392,49 @@ export async function normalizeListing(
   return { status: "normalized" };
 }
 
-const markFailed = (db: Db, listingId: number, now: Date) =>
-  db.query
-    .updateTable("listings")
-    .set({ norm_status: "failed", norm_at: now.toISOString() })
-    .where("id", "=", listingId)
-    .execute();
+/**
+ * `failed` es definitiva para ese hash: ingest no la reencola hasta que la oferta cambie (#242). El porqué queda en
+ * `quarantine` (#159), colgado de la última corrida de su tienda y categoría (`run_id` es obligatorio).
+ */
+async function reject(
+  db: Db,
+  listingId: number,
+  listing: { store_id: number; external_id: string; url: string; category: string; norm_hash: string | null },
+  title: string,
+  reason: string,
+  detail: string | null,
+  now: Date,
+): Promise<Outcome> {
+  const at = now.toISOString();
+  const lastRun = await db.query
+    .selectFrom("crawl_runs")
+    .select("id")
+    .where("store_id", "=", listing.store_id)
+    .where("category", "=", listing.category)
+    .orderBy("started_at", "desc")
+    .limit(1)
+    .executeTakeFirst();
+  await db.batch([
+    ...(lastRun
+      ? [
+          db.query
+            .insertInto("quarantine")
+            .orIgnore()
+            .values({
+              run_id: lastRun.id,
+              store_id: listing.store_id,
+              external_id: listing.external_id,
+              reason,
+              payload: JSON.stringify({ title, url: listing.url, category: listing.category, reason: detail }),
+              norm_hash: listing.norm_hash,
+              created_at: at,
+            }),
+        ]
+      : []),
+    db.query.updateTable("listings").set({ norm_status: "failed", norm_at: at }).where("id", "=", listingId),
+  ]);
+  return { status: "failed" };
+}
 
 /** 429 → espera; 402/403 o 400 de crédito → pausa global; lo demás (5xx, red, clave) → reintento normal. */
 function classify(error: unknown): "rate_limited" | "no_credit" | "error" {

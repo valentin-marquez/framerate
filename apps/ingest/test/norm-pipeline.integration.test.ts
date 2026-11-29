@@ -154,7 +154,7 @@ describe("la corrida no vincula: encola", () => {
     expect(deps.sent[1]).toEqual({ listingId: id, version: NORMALIZER_VERSION, reason: "changed" });
   });
 
-  test("una oferta failed se reintenta en la siguiente corrida aunque no cambie", async () => {
+  test("una oferta failed no vuelve a Haiku mientras no cambie; si cambia, sí", async () => {
     const clock = steppingClock();
     const deps = testDeps(d1, clock);
     const alfa = fakeStore("alfa", { gpu: ["gpu"] });
@@ -163,6 +163,12 @@ describe("la corrida no vincula: encola", () => {
     await deps.db.query.updateTable("listings").set({ norm_status: "failed" }).execute();
 
     clock.advance(SIX_HOURS);
+    const same = await crawlCategory(deps, alfa.store, "gpu");
+    expect(same.stats).toMatchObject({ changed: 0, enqueued: 0 });
+    expect((await listingOf(deps.db, "1")).norm_status).toBe("failed");
+
+    clock.advance(SIX_HOURS);
+    alfa.setOffers([offer("alfa", "1", { ...GPU, title: "ASUS Dual RTX 4070 SUPER OC 12GB White" })]);
     await crawlCategory(deps, alfa.store, "gpu");
     expect((await listingOf(deps.db, "1")).norm_status).toBe("pending");
     expect(deps.sent.map((m) => m.reason)).toEqual(["new", "changed"]);
