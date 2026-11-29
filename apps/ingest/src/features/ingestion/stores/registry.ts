@@ -51,8 +51,9 @@ export const STORES: readonly StoreDefinition[] = [
     slug: "dust2",
     name: "Dust2",
     url: "https://dust2.gg",
-    // Migró de WooCommerce a Shopify el 25-11-2026. Shopify limita por IP con 429 `local_rate_limited`, como en Progaming.
+    // Migró de WooCommerce a Shopify el 25-11-2026. Shopify limita por IP con 429 `local_rate_limited`, como en Progaming (#241).
     minIntervalMs: 3000,
+    retries: 8,
     adapter: createShopifyAdapter({
       baseUrl: "https://dust2.gg",
       // Tarjeta = "Otros medios de pago", +7 % (verificado en dos fichas, 29-11-2026).
@@ -180,8 +181,11 @@ export const STORES: readonly StoreDefinition[] = [
     slug: "progaming",
     name: "Progaming",
     url: "https://progaming.cl",
-    // Shopify limita por IP con 429 `local_rate_limited`: desde la casa corta y desde Workers responde (05-11-2026, #231).
+    // Shopify limita por IP con 429 `local_rate_limited` (sin Retry-After) y la salida de Workers es compartida: corta
+    // ventanas de 5 a 20 min aunque no le pidamos nada. Ocho reintentos esperan ~9 min dentro de la corrida en vez de
+    // quemar las categorías siguientes en la misma ventana (#241).
     minIntervalMs: 3000,
+    retries: 8,
     adapter: createShopifyAdapter({
       baseUrl: "https://progaming.cl",
       // Tarjeta = transferencia / 0,94: exacto en 12 fichas de seis categorías (05-11-2026, #231).

@@ -170,6 +170,7 @@ function productionContext(
     http: createHttpClient({
       minIntervalMs: store.minIntervalMs,
       timeoutMs: store.timeoutMs,
+      retries: store.retries,
       renders: Boolean(relay),
       fetch: relay
         ? relayFetch({ url: env.RELAY_URL as string, token: env.RELAY_TOKEN as string, log: storeLog })

@@ -255,6 +255,27 @@ describe("cliente HTTP", () => {
     expect(headers.get("user-agent") ?? "").toContain("FramerateBot");
   });
 
+  test("un 429 sin Retry-After espera cada vez más; con 8 reintentos aguanta ~9 min de corte (Shopify, #241)", async () => {
+    const waits: number[] = [];
+    let calls = 0;
+    const http = createHttpClient({
+      retries: 8,
+      sleep: async (ms) => {
+        waits.push(ms);
+      },
+      fetch: (async () => {
+        calls++;
+        return calls < 9 ? new Response("local_rate_limited", { status: 429 }) : new Response("{}");
+      }) as unknown as typeof fetch,
+    });
+    const res = await http.get("https://tienda.example/collections/x/products.json");
+    expect(res.text).toBe("{}");
+    expect(calls).toBe(9);
+    // Sin `minIntervalMs` explícito el throttle también duerme 750 ms entre intentos: sólo cuentan las esperas por 429.
+    const rateLimitWaits = waits.filter((ms) => ms >= 15_000);
+    expect(rateLimitWaits).toEqual([15, 30, 45, 60, 75, 90, 105, 120].map((s) => s * 1000));
+  });
+
   test("post envía JSON y reintenta como un GET", async () => {
     const seen: RequestInit[] = [];
     const http = createHttpClient({
