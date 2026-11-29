@@ -88,7 +88,10 @@ function rscRows(html: string): Map<string, string> {
     const id = decoder.decode(bytes.subarray(i, colon));
     if (bytes[colon + 1] === 0x54 /* T */) {
       const comma = bytes.indexOf(0x2c, colon);
-      const end = comma + 1 + Number.parseInt(decoder.decode(bytes.subarray(colon + 2, comma)), 16);
+      const length = Number.parseInt(decoder.decode(bytes.subarray(colon + 2, comma)), 16);
+      // Un largo roto no puede dejar `i` quieto o retrocediendo: el bucle no terminaría.
+      if (comma < 0 || !(length >= 0)) break;
+      const end = Math.min(comma + 1 + length, bytes.length);
       rows.set(id, decoder.decode(bytes.subarray(comma + 1, end)));
       i = end;
     } else {
