@@ -12,7 +12,6 @@ const ficha = await Bun.file(`${import.meta.dir}/__fixtures__/myshop-ficha.html`
 const fichaVacia = await Bun.file(`${import.meta.dir}/__fixtures__/myshop-ficha-sandos-vacia.html`).text();
 const fichaStock = await Bun.file(`${import.meta.dir}/__fixtures__/myshop-ficha-stock.html`).text();
 const fichaAgotada = await Bun.file(`${import.meta.dir}/__fixtures__/myshop-ficha-agotada.html`).text();
-const fichaSandos = await Bun.file(`${import.meta.dir}/__fixtures__/sandos-ficha-stock.html`).text();
 
 function fakeContext(fichas: (url: string) => string | null = () => null, known: RawOffer[] = []) {
   const bodies: unknown[] = [];
@@ -151,15 +150,6 @@ describe("refresco por ficha (#121 fase 3)", () => {
       priceCard: 4209,
       inStock: false,
       stockQuantity: 0,
-    });
-  });
-
-  test('Sandos: el precio de otros medios va después de la etiqueta y el stock es "Stock online N"', () => {
-    expect(refreshedOffer(fichaSandos, ref)).toMatchObject({
-      priceCash: 6_730_000,
-      priceCard: 7_066_500,
-      inStock: true,
-      stockQuantity: 2,
     });
   });
 

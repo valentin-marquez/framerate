@@ -89,8 +89,7 @@ export function createMyShopAdapter(config: MyShopConfig): StoreAdapter {
 
 /**
  * Oferta leída de la ficha: el JSON-LD trae nombre, códigos, foto, precio transferencia y disponibilidad; el precio de
- * otros medios y el stock online sólo están en el texto (MyShop: "$X Otros medios de pago", "Stock en Internet N
- * unidades"; Sandos: "Otros medios de pago $X", "Stock online N").
+ * otros medios y el stock online sólo están en el texto ("$X Otros medios de pago", "Stock en Internet N unidades").
  */
 export function refreshedOffer(html: string, ref: OfferRef): RawOffer | null {
   const product = findLd(html, "Product");
@@ -102,11 +101,9 @@ export function refreshedOffer(html: string, ref: OfferRef): RawOffer | null {
     /\s+/g,
     " ",
   );
-  const priceCard = parseClp(
-    // Sandos lo pone después de la etiqueta; MyShop antes (y antes de la etiqueta también va el de transferencia).
-    text.match(/Otros medios de pago\s*\$\s?([\d.]+)/)?.[1] ?? text.match(/\$\s?([\d.]+)\s*Otros medios de pago/)?.[1],
-  );
-  const stock = text.match(/Stock (?:en Internet|online)\s*(\d+)/i)?.[1];
+  // Antes de la etiqueta también va el de transferencia: se toma el último monto antes de "Otros medios de pago".
+  const priceCard = parseClp(text.match(/\$\s?([\d.]+)\s*Otros medios de pago/)?.[1]);
+  const stock = text.match(/Stock en Internet\s*(\d+)/i)?.[1];
   const inStock = String(offers?.availability ?? "").endsWith("InStock");
   const brand = (product.brand as { name?: unknown } | undefined)?.name;
   const gtin = product.gtin13 ?? product.gtin12 ?? product.gtin;
