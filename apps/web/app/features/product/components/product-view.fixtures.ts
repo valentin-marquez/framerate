@@ -48,8 +48,7 @@ export const product: ProductDetail = {
   name: "ASUS Dual Radeon RX 9060 XT 16GB",
   brand: "ASUS",
   category: "gpu",
-  imageUrl:
-    "https://dust2.gg/wp-content/uploads/2026/02/new-project-2026-02-23t171641294-33567d97-fa1b-4189-8699-47d27642ef2c.jpg",
+  imageUrl: "https://cdn.framerate.cl/products/244c6adc65a58454b56d868ed036ec8b.webp",
   bestPrice: 533_520,
   bestCardPrice: 561_600,
   referencePrice: 589_990,
