@@ -251,9 +251,9 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
                 <h2 className="text-foreground text-label-lg">Ficha técnica</h2>
                 <dl className="grid grid-cols-2 gap-2">
                   {specs.map(({ label, value, knowledge }) => (
-                    <div key={label} className="rounded-2xl bg-secondary/60 px-3 py-2.5">
+                    <div key={label} className="min-w-0 rounded-2xl bg-secondary/60 px-3 py-2.5">
                       <dt className="text-muted-foreground text-xs">{label}</dt>
-                      <dd className="font-medium text-foreground text-sm">
+                      <dd className="break-words font-medium text-foreground text-sm">
                         {value}
                         {knowledge && <span className="text-muted-foreground"> *</span>}
                       </dd>
