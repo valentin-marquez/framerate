@@ -1,4 +1,4 @@
-import type { Comment, CommentLike, CommentPage, CommentSort } from "@framerate/contracts";
+import type { Comment, CommentLike, CommentPage, CommentSort, RecentCommentPage } from "@framerate/contracts";
 import type { Db } from "@framerate/database";
 import { sql } from "kysely";
 import { avatarUrl } from "@/features/identity/domain/avatar";
@@ -89,6 +89,39 @@ export async function listRoots(
   ]);
   if (!product[0]) return null;
   return { items: rows.map((r) => toComment(r, assetsBaseUrl)), page, pageSize, total: Number(totalRow?.n ?? 0) };
+}
+
+/** Para moderación: todo lo no borrado del sitio, raíces y respuestas, del más nuevo al más antiguo. */
+export async function listRecent(
+  db: Db,
+  page: number,
+  pageSize: number,
+  assetsBaseUrl: string | undefined,
+): Promise<RecentCommentPage> {
+  // ponytail: sin índice global por created_at; agregarlo en una migración si esta consulta se vuelve lenta.
+  const [rows, [totalRow]] = await db.read([
+    commentsQuery(db, null)
+      .innerJoin("products as p", "p.id", "c.product_id")
+      .select(["p.slug as product_slug", "p.name as product_name"])
+      .where("c.deleted_at", "is", null)
+      .orderBy("c.created_at", "desc")
+      .orderBy("c.id", "desc")
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+    db.query
+      .selectFrom("comments")
+      .select((eb) => eb.fn.countAll<number>().as("n"))
+      .where("deleted_at", "is", null),
+  ]);
+  return {
+    items: rows.map((r) => ({
+      ...toComment(r, assetsBaseUrl),
+      product: { slug: r.product_slug, name: r.product_name },
+    })),
+    page,
+    pageSize,
+    total: Number(totalRow?.n ?? 0),
+  };
 }
 
 /** La raíz y sus respuestas, en orden de lectura. null si `rootId` no es una raíz. */

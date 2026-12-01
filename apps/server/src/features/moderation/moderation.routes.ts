@@ -2,6 +2,7 @@ import {
   CreateReportRequestSchema,
   CreateTranslationFeedbackRequestSchema,
   ModerationActionListQuerySchema,
+  RecentCommentListQuerySchema,
   ReportListQuerySchema,
   ReportQueueQuerySchema,
   ResolveReportRequestSchema,
@@ -9,6 +10,7 @@ import {
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "@/app";
+import { listRecent } from "@/features/comments/comments.repository";
 import { canSanction } from "@/features/identity/domain/sanctions";
 import { findActiveBan, findUserById } from "@/features/identity/identity.repository";
 import { currentActor, currentUser } from "@/features/identity/middleware";
@@ -72,6 +74,10 @@ export const moderationAdminRoutes = new Hono<AppEnv>()
   .get("/actions", async (c) =>
     c.json(await listActions(c.var.db, ModerationActionListQuerySchema.parse(c.req.query()))),
   )
+  .get("/comments", async (c) => {
+    const q = RecentCommentListQuerySchema.parse(c.req.query());
+    return c.json(await listRecent(c.var.db, q.page, q.pageSize, c.env.ASSETS_BASE_URL));
+  })
   .post("/reports/:id/claim", async (c) => {
     const userId = actorUserId(currentActor(c));
     if (!userId) throw new AppError(403, "session_required", "Tomar un reporte requiere una cuenta, no el token");

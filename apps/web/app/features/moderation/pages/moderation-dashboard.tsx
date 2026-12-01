@@ -1,6 +1,7 @@
 import {
   type ModerationAction,
   REPORT_RESOLUTIONS,
+  type RecentComment,
   type Report,
   type ReportResolution,
   type ReportStatus,
@@ -10,6 +11,8 @@ import { useEffect, useState } from "react";
 import { Link, useRevalidator, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { requireRole } from "~/features/auth/services/auth.server";
+import { CommentBody } from "~/features/comments/components/comment-body";
+import { commentsService } from "~/features/comments/services/comments";
 import { AdminTabs } from "~/shared/components/layout/admin-tabs";
 import { Button } from "~/shared/components/primitives/button";
 import {
@@ -49,6 +52,7 @@ const RESOLUTION_LABELS: Record<ReportResolution, string> = {
 const VIEWS = [
   { id: "cola", label: "Cola" },
   { id: "reportes", label: "Todos los reportes" },
+  { id: "comentarios", label: "Comentarios" },
   { id: "historial", label: "Bitácora" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
@@ -64,9 +68,11 @@ export async function loader({ request, url }: Route.LoaderArgs) {
   const page = Math.max(1, Number(params.get("pagina")) || 1);
   const args = { page, pageSize: PAGE_SIZE };
 
-  if (view === "historial") return { view, reports: null, actions: await moderationClient.listActions(args) };
+  const none = { reports: null, actions: null, comments: null };
+  if (view === "historial") return { ...none, view, actions: await moderationClient.listActions(args) };
+  if (view === "comentarios") return { ...none, view, comments: await moderationClient.listComments(args) };
   const reports = await (view === "cola" ? moderationClient.queue(args) : moderationClient.listReports(args));
-  return { view, reports, actions: null };
+  return { ...none, view, reports };
 }
 
 function viewUrl(params: URLSearchParams, change: Record<string, string | null>) {
@@ -169,14 +175,55 @@ function ActionRow({ action }: { action: ModerationAction }) {
   );
 }
 
+function CommentRow({ comment }: { comment: RecentComment }) {
+  const revalidator = useRevalidator();
+  const [busy, setBusy] = useState(false);
+
+  async function remove() {
+    if (!window.confirm("¿Eliminar este comentario?")) return;
+    setBusy(true);
+    try {
+      await commentsService.remove(comment.id);
+      toast.success("Comentario eliminado.");
+      revalidator.revalidate();
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : "No se pudo eliminar el comentario.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className="grid grid-cols-[1fr_auto] items-start gap-3 px-4 py-3">
+      <div className="min-w-0 space-y-1">
+        <p className="text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">
+            {comment.author ? `@${comment.author.username}` : "Usuario eliminado"}
+          </span>{" "}
+          {comment.parentId === null ? "comentó" : "respondió"} en{" "}
+          <Link to={`/producto/${comment.product.slug}`} className="underline underline-offset-2 hover:text-foreground">
+            {comment.product.name}
+          </Link>
+          , {formatDateTime(comment.createdAt)}
+        </p>
+        {comment.body && <CommentBody body={comment.body} />}
+      </div>
+      <Button variant="outline" size="sm" disabled={busy} onClick={remove}>
+        {busy && <IconLoader2 className="size-4 animate-spin" />}
+        Eliminar
+      </Button>
+    </li>
+  );
+}
+
 export default function ModerationDashboard({ loaderData }: Route.ComponentProps) {
-  const { view, reports, actions } = loaderData;
+  const { view, reports, actions, comments } = loaderData;
   const [params] = useSearchParams();
   const revalidator = useRevalidator();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = reports?.items.find((r) => r.id === selectedId) ?? null;
-  const page = reports?.page ?? actions?.page ?? 1;
-  const total = reports?.total ?? actions?.total ?? 0;
+  const page = reports?.page ?? actions?.page ?? comments?.page ?? 1;
+  const total = reports?.total ?? actions?.total ?? comments?.total ?? 0;
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 md:px-8">
@@ -231,6 +278,9 @@ export default function ModerationDashboard({ loaderData }: Route.ComponentProps
               ))}
               {actions?.items.map((a) => (
                 <ActionRow key={a.id} action={a} />
+              ))}
+              {comments?.items.map((c) => (
+                <CommentRow key={c.id} comment={c} />
               ))}
             </ul>
             <Pager params={params} page={page} total={total} />

@@ -1,6 +1,7 @@
 import type {
   AdminUserPage,
   ModerationAction,
+  RecentCommentPage,
   Report,
   ReportPage,
   ReportStatus,
@@ -27,6 +28,9 @@ export const moderationClient = {
     api.get<{ items: ModerationAction[]; page: number; pageSize: number; total: number }>(`${BASE}/actions`, {
       params: query(params),
     }),
+
+  listComments: (params: { page?: number; pageSize?: number } = {}) =>
+    api.get<RecentCommentPage>(`${BASE}/comments`, { params: query(params) }),
 
   claim: (id: number) => api.post<Report>(`${BASE}/reports/${id}/claim`, {}),
 

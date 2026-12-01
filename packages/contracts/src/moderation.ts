@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { pageSchema } from "./catalog";
+import { CommentSchema } from "./comments";
 
 /**
  * Moderación. Usuario (sesión): `POST /v1/reports`, `GET /v1/reports/my`. Anónimo o con sesión:
  * `POST /v1/translation-feedback`. Personal (moderador+) bajo `/v1/admin/moderation`: `GET /queue`, `GET /reports`,
- * `GET /actions`, `POST /reports/:id/claim`, `POST /reports/:id/resolve`. La cola es la tabla `reports`: un reporte
+ * `GET /actions`, `GET /comments`, `POST /reports/:id/claim`, `POST /reports/:id/resolve`. La cola es la tabla `reports`: un reporte
  * abierto o en revisión, que alguien puede "tomar" por un rato (`claimedBy`/`claimedUntil`).
  */
 
@@ -150,6 +151,18 @@ export const ModerationActionPageSchema = pageSchema(ModerationActionSchema);
 export const ModerationActionListQuerySchema = z.object({
   targetType: z.string().max(40).optional(),
   targetId: z.string().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+/** `GET /v1/admin/moderation/comments`: comentarios no borrados de todo el sitio, del más nuevo al más antiguo. */
+export const RecentCommentSchema = CommentSchema.extend({
+  product: z.object({ slug: z.string(), name: z.string() }),
+});
+export type RecentComment = z.infer<typeof RecentCommentSchema>;
+export const RecentCommentPageSchema = pageSchema(RecentCommentSchema);
+export type RecentCommentPage = z.infer<typeof RecentCommentPageSchema>;
+export const RecentCommentListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });

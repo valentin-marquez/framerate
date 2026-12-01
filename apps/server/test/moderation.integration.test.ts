@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { ApiErrorSchema, ModerationActionPageSchema, ReportPageSchema, ReportSchema } from "@framerate/contracts";
+import {
+  ApiErrorSchema,
+  ModerationActionPageSchema,
+  RecentCommentPageSchema,
+  ReportPageSchema,
+  ReportSchema,
+} from "@framerate/contracts";
 import type { Db } from "@framerate/database";
 import { createTestD1, resetD1 } from "@framerate/database/testing";
 import { createApp } from "@/app";
@@ -76,7 +82,7 @@ describe("crear reportes", () => {
 
 describe("moderación", () => {
   test("un no-moderador recibe 403 y sin sesión 401", async () => {
-    for (const path of ["/queue", "/reports", "/actions"]) {
+    for (const path of ["/queue", "/reports", "/actions", "/comments"]) {
       expect((await call(ana, `/v1/admin/moderation${path}`)).status).toBe(403);
       expect((await call("anon", `/v1/admin/moderation${path}`)).status).toBe(401);
     }
@@ -163,6 +169,32 @@ describe("moderación", () => {
 
     const actions = ModerationActionPageSchema.parse(await (await call(mod, "/v1/admin/moderation/actions")).json());
     expect(actions.items.map((a) => a.action).sort()).toEqual(["report_dismissed", "report_resolved", "user_banned"]);
+  });
+});
+
+describe("comentarios recientes", () => {
+  const recent = async (query = "") =>
+    RecentCommentPageSchema.parse(await (await call(mod, `/v1/admin/moderation/comments${query}`)).json());
+
+  test("raíces y respuestas del más nuevo al más antiguo, con su producto; los borrados no cuentan", async () => {
+    const root = await comment(ana);
+    const reply = await call(beto, `/v1/products/${seed.asus}/comments`, "POST", { body: "gracias", parentId: root });
+    const replyId = ((await reply.json()) as { id: number }).id;
+    const gone = await comment(beto);
+    expect((await call(beto, `/v1/comments/${gone}`, "DELETE")).status).toBe(200);
+
+    const page = await recent();
+    expect(page.total).toBe(2);
+    expect(page.items.map((c) => [c.id, c.author?.username])).toEqual([
+      [replyId, "beto"],
+      [root, "ana"],
+    ]);
+    const product = await db.query.selectFrom("products").select(["slug", "name"]).where("id", "=", seed.asus);
+    expect(page.items[0]?.product).toEqual(await product.executeTakeFirstOrThrow());
+
+    const second = await recent("?page=2&pageSize=1");
+    expect(second.total).toBe(2);
+    expect(second.items.map((c) => c.id)).toEqual([root]);
   });
 });
 
