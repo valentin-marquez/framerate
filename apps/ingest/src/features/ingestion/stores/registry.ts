@@ -51,7 +51,8 @@ export const STORES: readonly StoreDefinition[] = [
     slug: "dust2",
     name: "Dust2",
     url: "https://dust2.gg",
-    // Migró de WooCommerce a Shopify el 25-11-2026. Shopify limita por IP con 429 `local_rate_limited`, como en Progaming (#241).
+    // Migró de WooCommerce a Shopify el 25-11-2026. Sale por el relay igual que Progaming (#245).
+    egress: "relay",
     minIntervalMs: 3000,
     retries: 8,
     adapter: createShopifyAdapter({
@@ -182,8 +183,9 @@ export const STORES: readonly StoreDefinition[] = [
     name: "Progaming",
     url: "https://progaming.cl",
     // Shopify limita por IP con 429 `local_rate_limited` (sin Retry-After) y la salida de Workers es compartida: corta
-    // ventanas de 5 a 20 min aunque no le pidamos nada. Ocho reintentos esperan ~9 min dentro de la corrida en vez de
-    // quemar las categorías siguientes en la misma ventana (#241).
+    // ventanas de 5 a 20 min aunque no le pidamos nada, y ocho reintentos (~9 min, #241) no alcanzan. Desde el relay
+    // responde 200 con el User-Agent del bot; con uno de navegador da 429 siempre, que fue lo que confundió en #231 (#245).
+    egress: "relay",
     minIntervalMs: 3000,
     retries: 8,
     adapter: createShopifyAdapter({
