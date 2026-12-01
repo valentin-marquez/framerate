@@ -78,6 +78,8 @@ export async function computeHealth(db: Db, budget: AiBudget, now = new Date()):
       .innerJoin("stores as s", "s.id", "r.store_id")
       .select(["s.slug", "s.name", "r.category", "r.status", "r.started_at", "r.finished_at", "r.error", "r.stats"])
       .where("s.is_active", "=", 1)
+      // El refresco horario está apagado desde #235: su última corrida quedaría "atrasada" para siempre.
+      .where("r.category", "!=", "refresh")
       .where("r.started_at", ">=", iso(t - RUN_WINDOW_MS))
       .where(
         sql<boolean>`r.started_at = (SELECT max(r2.started_at) FROM crawl_runs r2 WHERE r2.store_id = r.store_id AND r2.category = r.category)`,
@@ -154,7 +156,9 @@ export async function computeHealth(db: Db, budget: AiBudget, now = new Date()):
     const end = r.finished_at ?? r.started_at;
     if (r.status === "failed" && t - Date.parse(end) > HEALTH_THRESHOLDS.staleRunHours * HOUR) {
       const prev = notCrawled.get(r.slug);
-      if (!prev || end > prev.at) notCrawled.set(r.slug, { name: r.name, at: end, error: r.error, categories: 0 });
+      if (!prev || end > prev.at) {
+        notCrawled.set(r.slug, { name: r.name, at: end, error: r.error, categories: prev?.categories ?? 0 });
+      }
       const entry = notCrawled.get(r.slug);
       if (entry) entry.categories++;
       continue;

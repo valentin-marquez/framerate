@@ -223,6 +223,8 @@ describe("scraping", () => {
     await run(seed.beta, "cpu", "running", 1.5);
     // beta/gpu: exitosa hace 1 h: bien.
     await run(seed.beta, "gpu", "succeeded", 1, { finishedAgo: 0.99 });
+    // beta/refresh: el refresco está apagado (#235), así que su corrida vieja no es una incidencia.
+    await run(seed.beta, "refresh", "succeeded", 20, { finishedAgo: 19.9 });
 
     const h = await get();
     const scraping = h.incidents.filter((i) => i.system === "scraping");
