@@ -37,10 +37,11 @@ const CreateQuoteDialog = lazy(() =>
 
 const PRIMARY = [
   { to: "/buscar", label: "Catálogo" },
-  { to: "/bajadas", label: "Bajadas" },
-  { to: "/populares", label: "Populares" },
   { to: "/cotizaciones", label: "Cotizaciones" },
 ];
+
+/** Categorías que viven en el desplegable "Periféricos" y no en "Componentes". */
+const PERIPHERAL_IDS = new Set<string>(["keyboard", "mouse"]);
 
 const isDesktop = () => window.matchMedia("(min-width: 64rem)").matches;
 // Bajo 1280 px el campo no cabe junto a los enlaces centrados: ahí también se busca con la lupa, como en la isla.
@@ -137,25 +138,76 @@ function BlackFridayLink({ onClick }: { onClick?: () => void }) {
   );
 }
 
-/** "Componentes" con las categorías en un panel que cae desde el botón, y los enlaces principales. */
+function MenuTrigger({ label }: { label: string }) {
+  return (
+    <NavigationMenu.Trigger className="flex h-9 cursor-pointer items-center gap-1 rounded-full px-3 text-foreground/65 text-sm transition-[color,scale] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] data-[popup-open]:text-foreground">
+      {label}
+      <NavigationMenu.Icon className="transition-transform data-[popup-open]:rotate-180">
+        <IconChevronDown className="size-3.5" stroke={2} />
+      </NavigationMenu.Icon>
+    </NavigationMenu.Trigger>
+  );
+}
+
+function CategoryLinks({
+  items,
+  className,
+  onNavigate,
+}: {
+  items: CategoryItem[];
+  className: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <ul className={className}>
+      {items.map((c) => (
+        <li key={c.id}>
+          <NavigationMenu.Link
+            render={<Link to={`/categoria/${c.slug}`} prefetch="intent" onClick={onNavigate} />}
+            className="flex h-12 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none"
+          >
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary/70 text-foreground/80">
+              <CategoryIcon category={c.id} />
+            </span>
+            <span title={CATEGORY_NAV_LABELS[c.id]} className="min-w-0 flex-1 truncate text-foreground">
+              {CATEGORY_NAV_LABELS[c.id]}
+            </span>
+            <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+              {c.productCount.toLocaleString("es-CL")}
+            </span>
+          </NavigationMenu.Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Componentes" y "Periféricos" con sus categorías en un panel que cae desde el botón, y los enlaces principales. */
 function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[]; freshness?: Freshness }) {
   const links = isBlackFriday() ? [...PRIMARY, { to: "/black-friday", label: "Black Friday" }] : PRIMARY;
+  const components = categories.filter((c) => !PERIPHERAL_IDS.has(c.id));
+  const peripherals = categories.filter((c) => PERIPHERAL_IDS.has(c.id));
   const { pathname } = useLocation();
   const listRef = useRef<HTMLUListElement | null>(null);
   const [value, setValue] = useState<string | null>(null);
-  const open = value != null;
   const close = () => setValue(null);
 
-  // La burbuja marca el ítem seleccionado: Componentes con su panel abierto o en una categoría; si no, la ruta activa.
+  // En una categoría el grupo seleccionado es el suyo.
+  const slug = pathname.match(/^\/categoria\/([^/]+)/)?.[1];
+  const category = categories.find((c) => c.slug === slug);
+  const routeGroup = slug ? (category && PERIPHERAL_IDS.has(category.id) ? "peripherals" : "components") : null;
+
+  // La burbuja marca el ítem seleccionado: el desplegable abierto o el de la categoría actual; si no, la ruta activa.
   // Se mide y se escribe en variables CSS (sin re-render): el fondo se recorta con clip-path, nunca se anima el ancho.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname no se lee, pero cambia qué enlace es el activo.
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const place = () => {
-      const components = list.querySelector<HTMLElement>("[data-nav=components]");
-      const target =
-        (open || pathname.startsWith("/categoria/") ? components : null) ??
-        list.querySelector<HTMLElement>("[aria-current=page]")?.closest<HTMLElement>("[data-nav]");
+      const group = value ?? routeGroup;
+      const target = group
+        ? list.querySelector<HTMLElement>(`[data-nav=${group}]`)
+        : list.querySelector<HTMLElement>("[aria-current=page]")?.closest<HTMLElement>("[data-nav]");
       if (!target) return list.removeAttribute("data-bubble");
       list.style.setProperty("--l", `${target.offsetLeft}px`);
       list.style.setProperty("--r", `${list.offsetWidth - target.offsetLeft - target.offsetWidth}px`);
@@ -169,7 +221,7 @@ function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[];
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [open, pathname]);
+  }, [value, routeGroup, pathname]);
 
   // El panel se cierra solo al llegar a otra página (también si la ruta no cambia, con el clic de cada enlace).
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname no se lee, pero su cambio cierra el panel.
@@ -183,38 +235,14 @@ function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[];
           className="pointer-events-none absolute inset-0 z-0 rounded-full bg-secondary/60 opacity-0 [clip-path:inset(0_var(--r,0px)_0_var(--l,0px)_round_9999px)] group-data-[bubble]/nav:opacity-100 group-data-[ready]/nav:transition-[clip-path,opacity] group-data-[ready]/nav:duration-base group-data-[ready]/nav:ease-in-out motion-reduce:transition-none"
         />
         <NavigationMenu.Item value="components" data-nav="components" className="relative z-10">
-          <NavigationMenu.Trigger className="flex h-9 cursor-pointer items-center gap-1 rounded-full px-3 text-foreground/65 text-sm transition-[color,scale] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] data-[popup-open]:text-foreground">
-            Componentes
-            <NavigationMenu.Icon className="transition-transform data-[popup-open]:rotate-180">
-              <IconChevronDown className="size-3.5" stroke={2} />
-            </NavigationMenu.Icon>
-          </NavigationMenu.Trigger>
+          <MenuTrigger label="Componentes" />
           <NavigationMenu.Content className="w-[48rem] p-2">
             {categories.length === 0 && (
               <p className="px-3 py-6 text-center text-muted-foreground text-sm">
                 No pudimos cargar las categorías. El catálogo completo sigue a mano.
               </p>
             )}
-            <ul className="grid grid-cols-3 gap-0.5">
-              {categories.map((c) => (
-                <li key={c.id}>
-                  <NavigationMenu.Link
-                    render={<Link to={`/categoria/${c.slug}`} prefetch="intent" onClick={close} />}
-                    className="flex h-12 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none"
-                  >
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary/70 text-foreground/80">
-                      <CategoryIcon category={c.id} />
-                    </span>
-                    <span title={CATEGORY_NAV_LABELS[c.id]} className="min-w-0 flex-1 truncate text-foreground">
-                      {CATEGORY_NAV_LABELS[c.id]}
-                    </span>
-                    <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
-                      {c.productCount.toLocaleString("es-CL")}
-                    </span>
-                  </NavigationMenu.Link>
-                </li>
-              ))}
-            </ul>
+            <CategoryLinks items={components} className="grid grid-cols-3 gap-0.5" onNavigate={close} />
             <div className="mt-2 flex items-center justify-between gap-6 rounded-lg bg-secondary/50 px-3 py-2.5">
               {freshness ? (
                 <div className="w-64">
@@ -231,6 +259,12 @@ function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[];
                 <IconArrowRight className="size-3.5" stroke={2} />
               </NavigationMenu.Link>
             </div>
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+        <NavigationMenu.Item value="peripherals" data-nav="peripherals" className="relative z-10">
+          <MenuTrigger label="Periféricos" />
+          <NavigationMenu.Content className="w-[24rem] p-2">
+            <CategoryLinks items={peripherals} className="grid grid-cols-2 gap-0.5" onNavigate={close} />
           </NavigationMenu.Content>
         </NavigationMenu.Item>
         {links.map((l) => (
