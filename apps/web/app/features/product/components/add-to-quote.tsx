@@ -99,7 +99,7 @@ export function AddToQuote({ product, className, label }: AddToQuoteProps) {
             type="button"
             onClick={onClick}
             aria-label={t("add_to_quote")}
-            className="flex h-8 w-full cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-secondary/70 px-3 font-medium text-foreground text-sm outline-none transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="flex h-8 w-full cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-secondary/70 px-3 font-medium text-foreground text-sm outline-none transition-[color,background-color,scale] hover:bg-primary active:scale-[0.97] hover:text-primary-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <IconReceipt className="size-4 shrink-0" />
             {t("quote_short")}
@@ -199,17 +199,17 @@ export function AddToQuoteDialog({ product, closing, onClose, onClosed }: AddToQ
       <div
         aria-hidden
         className={cn(
-          "absolute inset-0 bg-black/50 duration-200 ease-out fill-mode-forwards",
-          closing ? "animate-out fade-out-0" : "animate-in fade-in-0",
+          "absolute inset-0 bg-black/50 ease-out fill-mode-forwards",
+          closing ? "animate-out fade-out-0 duration-fast" : "animate-in fade-in-0 duration-base",
         )}
         onClick={onClose}
       />
       <div
         className={cn(
-          "relative w-full max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-2xl duration-200 ease-out fill-mode-forwards",
+          "relative w-full max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-2xl ease-out fill-mode-forwards",
           closing
-            ? "animate-out fade-out-0 zoom-out-95 slide-out-to-bottom-2"
-            : "animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2",
+            ? "animate-out fade-out-0 zoom-out-95 slide-out-to-bottom-2 duration-fast"
+            : "animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-base",
         )}
         onAnimationEnd={(e) => {
           if (e.target !== e.currentTarget || !closing) return;
