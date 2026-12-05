@@ -10,38 +10,37 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       icons={{
-        success: <IconCircleCheck className="size-5 animate-in fade-in-0 zoom-in-95 duration-base ease-out" />,
-        info: <IconInfoCircle className="size-4" />,
-        warning: <IconAlertTriangle className="size-4" />,
-        error: <IconAlertOctagon className="size-4" />,
-        loading: <IconLoader className="size-4 animate-spin" />,
+        success: (
+          <IconCircleCheck className="size-5 text-success-ink animate-in fade-in-0 zoom-in-95 duration-base ease-out" />
+        ),
+        info: <IconInfoCircle className="size-5 text-muted-foreground" />,
+        warning: <IconAlertTriangle className="size-5 text-warn-ink" />,
+        error: <IconAlertOctagon className="size-5 text-destructive-ink" />,
+        loading: <IconLoader className="size-5 animate-spin text-muted-foreground" />,
       }}
       style={
         {
-          "--normal-bg": "var(--primary)",
-          "--normal-text": "var(--primary-foreground)",
-          "--normal-border": "var(--border-border)",
+          "--normal-bg": "var(--card)",
+          "--normal-text": "var(--foreground)",
+          "--normal-border": "color-mix(in oklab, var(--foreground) 15%, transparent)",
           "--border-radius": "var(--radius-xl)",
-          "--success-bg-color": "var(--success)",
-          "--min-width": "200px",
+          "--width": "380px",
         } as React.CSSProperties
       }
       toastOptions={{
         // Sonner fija sus duraciones; sólo se le cambia la curva. En línea porque su CSS no va en capa y gana a Tailwind.
         style: { transitionTimingFunction: "var(--ease-out)" },
+        // Sin sombra: el aviso se separa por su borde. El tinte de estado se mezcla con la tarjeta (no con transparente)
+        // para que el contenido de abajo no se vea a través.
         classNames: {
-          toast:
-            "group toast font-sans text-paragraph-sm md:text-paragraph-md group-[.toaster]:bg-primary group-[.toaster]:text-primary-foreground group-[.toaster]:border-border min-w-[280px] md:min-w-[400px] p-4 md:p-5 select-none",
-          title: "text-label-sm md:text-label-md text-primary-foreground",
-          description: "group-[.toast]:text-muted-foreground text-paragraph-xs md:text-paragraph-sm",
-          actionButton:
-            "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground text-label-sm md:text-label-md px-3 md:px-4",
-          cancelButton:
-            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground text-label-sm md:text-label-md px-3 md:px-4",
-          success: "!bg-success !text-success-foreground !border-success",
-          error: "!bg-destructive !text-destructive-foreground !border-destructive",
-          warning: "!bg-warning !text-warning-foreground !border-warning",
-          info: "!bg-info !text-info-foreground !border-info",
+          toast: "group toast font-sans !shadow-none gap-3 p-4 select-none",
+          title: "text-label-sm",
+          description: "!text-muted-foreground text-paragraph-sm",
+          actionButton: "!bg-foreground !text-background !rounded-lg !h-8 !px-3 text-label-sm",
+          cancelButton: "!bg-secondary !text-secondary-foreground !rounded-lg !h-8 !px-3 text-label-sm",
+          success: "!bg-[color-mix(in_oklab,var(--success)_10%,var(--card))] !border-success/30",
+          error: "!bg-[color-mix(in_oklab,var(--destructive)_10%,var(--card))] !border-destructive/30",
+          warning: "!bg-[color-mix(in_oklab,var(--warn)_10%,var(--card))] !border-warn/30",
         },
       }}
       {...props}
