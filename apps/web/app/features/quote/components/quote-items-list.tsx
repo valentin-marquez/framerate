@@ -14,7 +14,15 @@ import {
   SLOT_BY_CATEGORY,
 } from "@framerate/contracts";
 import { imageVariant } from "@framerate/kit";
-import { IconAlertTriangle, IconChevronDown, IconMinus, IconPlus, IconStack2, IconTag } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconChevronDown,
+  IconMinus,
+  IconPlus,
+  IconStack2,
+  IconTag,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuoteInteractionStore } from "~/features/quote/store/quote-interaction";
@@ -25,7 +33,6 @@ import { useTranslation } from "~/shared/hooks/use-translation";
 import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
 import { CondenseStoresDialog } from "./condense-stores-dialog";
-import { HoldSweep, HoldToRemove } from "./hold-to-remove";
 import { CompatibilityIssue, issuesOf } from "./quote-compatibility";
 import { StoreSelector } from "./store-selector";
 
@@ -94,7 +101,15 @@ function QuantityControl({
   const { quantity } = item;
   return (
     <span className={cn("flex shrink-0 items-center gap-1", className)}>
-      <HoldToRemove label="Quitar de la cotización" onRemove={() => onRemove(item)} />
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label="Quitar de la cotización"
+        className="text-muted-foreground hover:text-destructive"
+        onClick={() => onRemove(item)}
+      >
+        <IconTrash />
+      </Button>
       <Button
         variant="outline"
         size="icon-xs"
@@ -136,7 +151,7 @@ function SlotRow({
   const chosenCash = lineCash(item);
 
   return (
-    <li className="group/hold-row relative">
+    <li className="relative">
       {/* El botón cubre la fila para expandirla; el nombre y la tienda son enlaces por encima, así no quedan anidados. El panel desplegado va `relative` para quedar sobre esa capa y que sus botones reciban el clic. */}
       <button
         type="button"
@@ -155,7 +170,6 @@ function SlotRow({
           ROW_GRID,
         )}
       >
-        <HoldSweep />
         <span className="hidden truncate text-muted-foreground text-label-xs md:block">
           {QUOTE_SLOT_LABELS[item.slot]}
         </span>
@@ -328,8 +342,7 @@ function SlotRow({
                   const altCash = lineCash(alt);
                   const diff = altCash !== null && chosenCash !== null ? altCash - chosenCash : null;
                   return (
-                    <li key={alt.id} className="group/hold-alt relative flex items-center gap-3 px-3 py-1.5">
-                      <HoldSweep scope="alt" />
+                    <li key={alt.id} className="relative flex items-center gap-3 px-3 py-1.5">
                       <Link
                         to={`/producto/${alt.product.slug}`}
                         className="min-w-0 flex-1 truncate text-label-sm underline-offset-2 transition-colors hover:text-primary hover:underline"
@@ -349,7 +362,15 @@ function SlotRow({
                           <Button variant="outline" size="xs" onClick={() => onSelect(alt)}>
                             {t("quote_use_this")}
                           </Button>
-                          <HoldToRemove scope="alt" label="Quitar alternativa" onRemove={() => onRemove(alt)} />
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label="Quitar alternativa"
+                            className="text-muted-foreground hover:text-destructive"
+                            onClick={() => onRemove(alt)}
+                          >
+                            <IconTrash />
+                          </Button>
                         </>
                       )}
                     </li>
