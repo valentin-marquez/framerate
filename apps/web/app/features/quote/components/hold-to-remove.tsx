@@ -46,7 +46,9 @@ export function HoldToRemove({
       size="icon-xs"
       aria-label={`${label}: mantén pulsado`}
       title="Mantén pulsado para quitar"
-      className="touch-manipulation text-muted-foreground hover:text-destructive data-[holding]:text-destructive"
+      // En Android, un temblor del dedo o la pulsación larga (~500 ms, antes que HOLD_MS) hacen que Chrome tome el gesto y
+      // mande pointercancel: sin pan, selección ni menú de toque, el botón se queda con el gesto completo.
+      className="touch-none select-none [-webkit-touch-callout:none] text-muted-foreground hover:text-destructive data-[holding]:text-destructive"
       {...attrs}
       onPointerDown={(e: PointerEvent) => e.button === 0 && start()}
       onPointerUp={stop}
