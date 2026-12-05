@@ -2,7 +2,6 @@
 import { IconX } from "@tabler/icons-react";
 import React, { createContext, use, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { usePreventScroll } from "~/shared/hooks/use-prevent-scroll";
 import { cn } from "~/shared/lib/utils";
 
 const DialogContext = createContext<{
@@ -29,11 +28,6 @@ function Dialog({ children, defaultOpen, onOpenChange, open }: DialogProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen || false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isOpen = open !== undefined ? open : uncontrolledOpen;
-
-  // prevent scroll when dialog is open on iOS
-  usePreventScroll({
-    isDisabled: !isOpen,
-  });
 
   const setIsOpen = React.useCallback(
     (value: boolean) => {
