@@ -213,7 +213,12 @@ function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[];
         ))}
       </NavigationMenu.List>
       <NavigationMenu.Portal>
-        <NavigationMenu.Positioner sideOffset={10} align="start" className="z-50">
+        <NavigationMenu.Positioner
+          anchor={() => document.querySelector("header.morph")}
+          sideOffset={-4}
+          align="center"
+          className="z-50"
+        >
           <NavigationMenu.Popup className="origin-[var(--transform-origin)] rounded-2xl border border-border/70 bg-card shadow-lg transition-[opacity,scale] duration-fast ease-out data-[ending-style]:scale-[0.97] data-[starting-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0">
             <NavigationMenu.Viewport />
           </NavigationMenu.Popup>
