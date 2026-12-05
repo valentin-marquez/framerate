@@ -241,7 +241,7 @@ export function FilterField({ inline, ...given }: FieldProps & { inline?: boolea
         <Popover.Positioner side="right" align="start" sideOffset={14} collisionPadding={8} className="isolate z-50">
           <Popover.Popup
             data-rail-popup=""
-            className="w-64 origin-(--transform-origin) rounded-2xl border border-border/60 bg-popover p-2 shadow-lg duration-fast ease-out data-closed:animate-out data-open:animate-in data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=right]:slide-in-from-left-2"
+            className="w-64 origin-(--transform-origin) rounded-2xl border border-border/60 bg-popover p-2 duration-fast ease-out data-closed:animate-out data-open:animate-in data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=right]:slide-in-from-left-2"
           >
             <OptionList {...props} />
           </Popover.Popup>
@@ -271,7 +271,7 @@ export function PriceSlider({
   const [draft, setDraft] = useState<number[] | null>(null);
   const [from, to] = draft ?? [Math.max(min ?? lo, lo), Math.min(max ?? hi, hi)];
   const thumb =
-    "size-4 rounded-full border-2 border-primary bg-background shadow-sm outline-none transition-transform after:absolute after:-inset-2.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-dragging:scale-110";
+    "size-4 rounded-full border-2 border-primary bg-background outline-none transition-transform after:absolute after:-inset-2.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-dragging:scale-110";
   return (
     <section className="pb-2">
       <h3 className="flex h-8 items-center px-1 text-label-sm">Precio</h3>

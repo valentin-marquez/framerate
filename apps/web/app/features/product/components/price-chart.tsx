@@ -272,7 +272,7 @@ export function PriceChart({
           {shownDay && (
             <div
               {...mark("tooltip")}
-              className="pointer-events-none absolute top-0 z-10 min-w-40 -translate-x-1/2 rounded-xl border border-border/60 bg-card/95 px-3 py-2 text-xs shadow-lg backdrop-blur-md"
+              className="pointer-events-none absolute top-0 z-10 min-w-40 -translate-x-1/2 rounded-xl border border-border/60 bg-card/95 px-3 py-2 text-xs backdrop-blur-md"
               style={{ left: Math.min(Math.max(cx, 90), width - 90) }}
             >
               <p className="text-muted-foreground">

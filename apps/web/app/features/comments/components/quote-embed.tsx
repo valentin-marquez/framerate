@@ -130,7 +130,7 @@ function QuoteQuickViewPortal({ layoutId, open, onClose, quote, quoteId }: Quote
               role="dialog"
               aria-modal="true"
               aria-labelledby={`${layoutId}-title`}
-              className="pointer-events-auto w-full max-w-md rounded-2xl border border-border bg-card shadow-xl overflow-hidden"
+              className="pointer-events-auto w-full max-w-md rounded-2xl border border-border bg-card overflow-hidden"
               transition={{ duration: DURATION.base, ease: EASE_IN_OUT }}
             >
               <QuoteQuickViewContent quote={quote} quoteId={quoteId} onClose={onClose} titleId={`${layoutId}-title`} />
@@ -186,7 +186,7 @@ function QuoteQuickViewContent({ quote, quoteId, onClose, titleId }: QuoteQuickV
           className="size-10 rounded-xl flex items-center justify-center shrink-0 ring-1 ring-inset ring-white/10"
           style={{ background: getGradient(quote.id) }}
         >
-          <IconLayoutList className="size-5 text-white/90 drop-shadow-sm" />
+          <IconLayoutList className="size-5 text-white/90 drop-" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 id={titleId} className="text-base font-semibold text-foreground truncate">

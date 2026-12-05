@@ -156,7 +156,7 @@ function ThemeCard({
         className={cn(
           "group flex flex-col items-stretch gap-2 rounded-2xl p-1.5 text-left transition-colors cursor-pointer",
           "border-2 bg-card",
-          active ? "border-primary shadow-sm" : "border-transparent hover:border-border focus-visible:border-border",
+          active ? "border-primary" : "border-transparent hover:border-border focus-visible:border-border",
         )}
       >
         <div className="relative aspect-12/5 w-full overflow-hidden rounded-xl border border-border/40">{children}</div>
@@ -209,7 +209,7 @@ function ThemePreview({ variant }: { variant: "light" | "dark" }) {
   return (
     <div className="size-full p-2" style={{ background: c.background }}>
       <div
-        className="size-full rounded-md border flex flex-col overflow-hidden shadow-sm"
+        className="size-full rounded-md border flex flex-col overflow-hidden"
         style={{ background: c.card, borderColor: c.border }}
       >
         <div className="flex items-center gap-1 px-1.5 py-1 border-b" style={{ borderColor: c.border }}>

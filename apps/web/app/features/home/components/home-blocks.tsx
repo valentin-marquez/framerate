@@ -107,7 +107,7 @@ function DragScroll({ children }: { children: ReactNode }) {
   };
 
   const arrow =
-    "absolute top-1/2 z-10 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-border bg-card text-foreground shadow-sm transition-opacity hover:bg-secondary md:grid";
+    "absolute top-1/2 z-10 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-border bg-card text-foreground transition-opacity hover:bg-secondary md:grid";
 
   return (
     <div className="relative -mx-4 md:mx-0">

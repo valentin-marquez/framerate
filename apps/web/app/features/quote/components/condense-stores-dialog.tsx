@@ -359,7 +359,7 @@ function Riel({
         >
           <span
             className={cn(
-              "absolute top-1/2 left-0 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-foreground shadow-sm transition-transform",
+              "absolute top-1/2 left-0 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-foreground transition-transform",
               drag !== null && "scale-125",
               "group-has-[:focus-visible]:ring-2 group-has-[:focus-visible]:ring-ring/50",
             )}

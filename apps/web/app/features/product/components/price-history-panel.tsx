@@ -78,9 +78,7 @@ function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             "flex-1 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1 font-medium text-xs transition-colors sm:flex-none",
-            o.value === value
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground",
+            o.value === value ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {o.label}
@@ -339,7 +337,7 @@ function TourPopover({
       aria-label={`Cómo leer el gráfico, paso ${step + 1} de ${TOUR.length}`}
       tabIndex={-1}
       className={cn(
-        "absolute top-0 left-0 z-20 w-72 max-w-[calc(100%-16px)] rounded-2xl border border-border bg-card p-4 shadow-xl outline-none",
+        "absolute top-0 left-0 z-20 w-72 max-w-[calc(100%-16px)] rounded-2xl border border-border bg-card p-4 outline-none",
         pos?.moving && "transition-[translate] duration-base ease-in-out",
         pos ? "animate-in fade-in-0 zoom-in-95 ease-out" : "invisible",
       )}

@@ -76,7 +76,7 @@ export function ProductRow({
           </CarouselContent>
           <CarouselNavigation
             className="absolute left-1 right-1 w-auto top-1/2 -translate-y-1/2 flex justify-between pointer-events-none"
-            classNameButton="pointer-events-auto shadow-lg size-9"
+            classNameButton="pointer-events-auto size-9"
           />
         </Carousel>
       </div>

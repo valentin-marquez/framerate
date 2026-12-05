@@ -517,7 +517,7 @@ export function Navbar({
             }
             aria-expanded={inCategory ? panelOpen : !collapsed}
             className={cn(
-              "t-rail-handle fixed top-8 left-0 z-50 hidden size-6 cursor-pointer place-items-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "t-rail-handle fixed top-8 left-0 z-50 hidden size-6 cursor-pointer place-items-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               "lg:grid",
               inCategory ? (panelOpen ? "[--rail:20rem]" : "[--rail:4rem]") : wide ? "[--rail:16rem]" : "[--rail:4rem]",
             )}
@@ -546,7 +546,7 @@ export function Navbar({
             className={cn(
               "t-resize fixed inset-y-0 left-0 z-40 hidden scrollbar-slim flex-col gap-4 overflow-y-auto overflow-x-hidden border-border/60 border-r px-3 py-3 lg:flex",
               wide ? "w-64" : "w-16",
-              peek ? "bg-card shadow-2xl" : "rail-solid",
+              peek ? "bg-card" : "rail-solid",
             )}
           >
             <div className="flex h-10 shrink-0 items-center gap-2 px-2">

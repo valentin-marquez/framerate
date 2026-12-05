@@ -278,7 +278,7 @@ function DialogContent({ children, className, container, dragToDismiss }: Dialog
           if (isOpen) setIsOpen(false);
         }}
         className={cn(
-          "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform overscroll-contain rounded-xl border border-border bg-background p-6 shadow-lg",
+          "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform overscroll-contain rounded-xl border border-border bg-background p-6",
           "backdrop:bg-black/50 backdrop:opacity-50",
           "open:flex open:flex-col",
           "ease-out fill-mode-forwards backdrop:ease-out backdrop:fill-mode-forwards",

@@ -48,7 +48,7 @@ export function CompatibilityList({
   return (
     <section
       id="compatibilidad"
-      className={cn("bg-card rounded-3xl border border-border/40 shadow-sm overflow-hidden", className)}
+      className={cn("bg-card rounded-3xl border border-border/40 overflow-hidden", className)}
     >
       <div className="p-6 border-b border-border/40 bg-secondary/5">
         <h2 className="text-title-h6">Compatibilidad</h2>

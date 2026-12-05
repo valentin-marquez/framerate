@@ -31,7 +31,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         style: { transitionTimingFunction: "var(--ease-out)" },
         classNames: {
           toast:
-            "group toast font-sans text-sm md:text-base group-[.toaster]:bg-primary group-[.toaster]:text-primary-foreground group-[.toaster]:border-border group-[.toaster]:shadow-md min-w-[280px] md:min-w-[400px] p-4 md:p-5 select-none",
+            "group toast font-sans text-sm md:text-base group-[.toaster]:bg-primary group-[.toaster]:text-primary-foreground group-[.toaster]:border-border min-w-[280px] md:min-w-[400px] p-4 md:p-5 select-none",
           title: "font-semibold text-sm md:text-base text-primary-foreground",
           description: "group-[.toast]:text-muted-foreground text-xs md:text-sm font-normal",
           actionButton:

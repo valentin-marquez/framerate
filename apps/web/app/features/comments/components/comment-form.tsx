@@ -156,7 +156,7 @@ export function CommentForm({
           className={cn(
             "rounded-xl border bg-input/30 transition-colors",
             focused || trimmed.length > 0
-              ? "border-ring/50 ring-[3px] ring-ring/15 shadow-sm"
+              ? "border-ring/50 ring-[3px] ring-ring/15"
               : "border-border/60 hover:border-border",
             className,
           )}

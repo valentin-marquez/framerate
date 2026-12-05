@@ -154,7 +154,7 @@ export function FeedbackDialog({ open, onOpenChange, lang }: FeedbackDialogProps
     >
       <div className="absolute inset-0 bg-black/50" />
 
-      <div className="relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl border border-border bg-background shadow-2xl">
+      <div className="relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl border border-border bg-background">
         <div className="flex items-start justify-between p-5 border-b border-border/60">
           <div>
             <h2 className="text-label-lg">{t("feedback_dialog_title")}</h2>

@@ -341,7 +341,7 @@ function PriceContext({
       <div className="space-y-1.5">
         <div className="relative h-1.5 rounded-full bg-gradient-to-r from-success/60 via-foreground/15 to-destructive/60">
           <span
-            className="-translate-x-1/2 -translate-y-1/2 absolute top-1/2 size-3.5 rounded-full border-2 border-card bg-foreground shadow-sm"
+            className="-translate-x-1/2 -translate-y-1/2 absolute top-1/2 size-3.5 rounded-full border-2 border-card bg-foreground"
             style={{ left: `${at * 100}%` }}
             title={`Hoy ${formatCLP(today)}`}
           />

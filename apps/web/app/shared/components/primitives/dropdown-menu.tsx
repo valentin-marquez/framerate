@@ -40,8 +40,8 @@ function DropdownMenuContent({
               "data-closed:zoom-out-95 data-open:zoom-in-95 " +
               "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 " +
               "data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 " +
-              "ring-foreground/5 bg-popover text-popover-foreground min-w-48 rounded-lg p-1 shadow-2xl ring-1 " +
-              "duration-100 z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) " +
+              "ring-foreground/15 bg-popover text-popover-foreground rounded-lg p-1 ring-1 " +
+              "duration-100 z-50 max-h-(--available-height) min-w-[max(12rem,var(--anchor-width))] w-max max-w-80 origin-(--transform-origin) " +
               "overflow-visible " +
               "relative",
             className,
@@ -179,7 +179,7 @@ function DropdownMenuSubContent({
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/5 bg-popover text-popover-foreground min-w-36 rounded-2xl p-1 shadow-2xl ring-1 duration-100 w-auto",
+        "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/15 bg-popover text-popover-foreground min-w-36 rounded-2xl p-1 ring-1 duration-100 w-auto",
         className,
       )}
       align={align}

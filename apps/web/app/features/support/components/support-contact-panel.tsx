@@ -415,7 +415,7 @@ export function SupportContactPanel({
           {view === "done" && (
             <div className="bg-success/5 p-6">
               <div className="flex items-start gap-4">
-                <div className="size-12 rounded-full bg-success/10 flex items-center justify-center shrink-0 shadow-[0_0_15px_-3px_var(--color-success)] shadow-success/20">
+                <div className="size-12 rounded-full bg-success/10 flex items-center justify-center shrink-0 shadow-[0_0_15px_-3px_var(--color-success)]">
                   <IconCircleCheck className="text-success" size={26} stroke={2} />
                 </div>
                 <div className="space-y-2 flex-1 min-w-0">

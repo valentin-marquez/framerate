@@ -256,7 +256,7 @@ export default function CanvasPage() {
           <PrimitiveGroups />
         </div>
       </div>
-      <div className="fixed right-4 bottom-4 flex gap-2 rounded-2xl border border-border bg-card p-1 shadow-lg">
+      <div className="fixed right-4 bottom-4 flex gap-2 rounded-2xl border border-border bg-card p-1">
         <Button variant="ghost" size="icon" aria-label="Encuadrar todo" onClick={() => actions.current.fit()}>
           <IconMaximize />
         </Button>

@@ -207,7 +207,7 @@ export function AddToQuoteDialog({ product, closing, onClose, onClosed }: AddToQ
       />
       <div
         className={cn(
-          "relative w-full max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-2xl ease-out fill-mode-forwards",
+          "relative w-full max-w-md overflow-hidden rounded-xl border border-border bg-card ease-out fill-mode-forwards",
           closing
             ? "animate-out fade-out-0 zoom-out-95 slide-out-to-bottom-2 duration-fast"
             : "animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-base",

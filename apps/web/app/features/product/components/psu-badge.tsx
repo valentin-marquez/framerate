@@ -73,7 +73,7 @@ function PsuBadge({ certification, className }: { certification: string; classNa
         viewBox="0 0 44 60"
         width={44}
         height={60}
-        className={cn("shrink-0 select-none font-sans drop-shadow-sm", className)}
+        className={cn("shrink-0 select-none font-sans drop-", className)}
       >
         <title>{name}</title>
         <rect x={0.5} y={0.5} width={43} height={59} rx={10} fill={tier.color} stroke={INK} strokeOpacity={0.18} />
@@ -110,7 +110,7 @@ function PsuBadge({ certification, className }: { certification: string; classNa
       viewBox="0 0 52 60"
       width={52}
       height={60}
-      className={cn("shrink-0 select-none font-sans drop-shadow-sm", className)}
+      className={cn("shrink-0 select-none font-sans drop-", className)}
     >
       <title>{name}</title>
       <polygon

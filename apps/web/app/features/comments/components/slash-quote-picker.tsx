@@ -69,7 +69,7 @@ export function SlashQuotePicker({ state, onSelect, onActiveChange, onClose, ori
   // Sin animación: se abre al escribir "/", y lo que responde al teclado aparece al instante.
   return (
     <div
-      className="absolute left-0 right-0 top-full mt-1 z-30 rounded-xl border border-border bg-card shadow-xl overflow-hidden"
+      className="absolute left-0 right-0 top-full mt-1 z-30 rounded-xl border border-border bg-card overflow-hidden"
       role="listbox"
       aria-label="Cotizaciones para insertar"
     >
