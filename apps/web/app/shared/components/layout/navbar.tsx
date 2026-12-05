@@ -725,8 +725,11 @@ export function Navbar({
       </nav>
 
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
-        {/* Hoja que sube desde abajo (transitions.dev, "panel reveal"): se desliza en vez de crecer desde el centro. */}
-        <DialogContent className="top-auto bottom-0 max-h-[80dvh] w-full max-w-none translate-y-0 overflow-y-auto rounded-t-3xl rounded-b-none border-x-0 border-b-0 p-3 pb-8 zoom-in-100 zoom-out-100 slide-in-from-bottom-24 slide-out-to-bottom-24 lg:hidden">
+        {/* Hoja que sube desde el borde de abajo y se cierra arrastrando su manija. */}
+        <DialogContent
+          className="top-auto bottom-0 max-h-[80dvh] w-full max-w-none translate-y-0 overflow-y-auto rounded-t-3xl rounded-b-none border-x-0 border-b-0 p-3 pb-8 zoom-in-100 zoom-out-100 slide-in-from-bottom-full slide-out-to-bottom-full lg:hidden"
+          dragToDismiss
+        >
           {event && (
             <div className="px-1 pt-2">
               <BlackFridayLink onClick={() => setSheetOpen(false)} />

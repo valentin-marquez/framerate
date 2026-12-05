@@ -45,8 +45,10 @@ export function CommentNode({ node, onLike, onReply, onEdit, onDelete, canReply 
   const liked = node.likedByMe;
   const displayName = isDeleted ? "[eliminado]" : (node.author?.username ?? "[anónimo]");
 
+  const [likeClicked, setLikeClicked] = useState(false);
   const handleLike = () => {
     if (!isAuthed || isDeleted) return;
+    setLikeClicked(true);
     onLike();
   };
 
@@ -101,7 +103,13 @@ export function CommentNode({ node, onLike, onReply, onEdit, onDelete, canReply 
                 liked && "text-rose-600 dark:text-rose-400",
               )}
             >
-              {liked ? <IconHeartFilled className="size-4" /> : <IconHeart className="size-4" />}
+              {liked ? (
+                <IconHeartFilled
+                  className={cn("size-4", likeClicked && "animate-in zoom-in-85 duration-fast ease-out")}
+                />
+              ) : (
+                <IconHeart className="size-4" />
+              )}
               <span className="tabular-nums">{node.likeCount}</span>
             </FooterAction>
 
@@ -192,7 +200,7 @@ function FooterAction({
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-1 -mx-1 py-0.5 transition-colors",
+        "inline-flex items-center gap-1.5 rounded-md px-1 -mx-1 py-0.5 transition-[color,scale] enabled:active:scale-[0.97]",
         "hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
         disabled && "opacity-50 cursor-not-allowed hover:text-muted-foreground/90",
         className,

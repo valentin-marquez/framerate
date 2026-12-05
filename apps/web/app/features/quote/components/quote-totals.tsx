@@ -43,7 +43,18 @@ export function QuoteTotals({ quote }: { quote: Pick<QuoteDetail, "items" | "tot
     <>
       {/* En teléfono, una columna: a media pantalla "Con advertencias" no cabe. */}
       <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <Stat label={t("total_cash")} value={formatCLP(totals.cash)}>
+        <Stat
+          label={t("total_cash")}
+          value={
+            // La key la vuelve a montar al cambiar: la cifra nueva entra desde abajo, como el conteo del catálogo.
+            <span
+              key={totals.cash}
+              className="inline-block slide-in-from-bottom-1 fade-in-0 animate-in duration-fast ease-out"
+            >
+              {formatCLP(totals.cash)}
+            </span>
+          }
+        >
           {t("total_normal")} <span className="tabular-nums">{formatCLP(totals.card)}</span>
           {outOfStock && <p className="text-warn">{t("some_items_out_of_stock")}</p>}
         </Stat>

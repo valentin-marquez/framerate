@@ -1,4 +1,5 @@
 import { IconHeart, IconHeartFilled } from "@tabler/icons-react";
+import { useState } from "react";
 import { useTranslation } from "~/shared/hooks/use-translation";
 import { cn } from "~/shared/lib/utils";
 
@@ -21,20 +22,29 @@ export function useLikeHint(isSignedIn: boolean, isOwner: boolean) {
 
 export function QuoteLikeButton({ liked, count, disabled, hint, onToggle }: QuoteLikeButtonProps) {
   const { t } = useTranslation();
+  // Sólo late al marcarlo con un clic, no al cargar una cotización que ya tenía el me gusta.
+  const [clicked, setClicked] = useState(false);
   return (
     <button
       type="button"
-      onClick={onToggle}
+      onClick={() => {
+        setClicked(true);
+        onToggle();
+      }}
       disabled={disabled}
       aria-pressed={liked}
       title={disabled ? hint : undefined}
       aria-label={t(liked ? "quote_unlike" : "quote_like")}
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border/50 px-3 text-sm tabular-nums transition-colors enabled:hover:text-rose-600 disabled:cursor-default dark:enabled:hover:text-rose-400",
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border/50 px-3 text-sm tabular-nums transition-[color,scale] enabled:active:scale-[0.97] enabled:hover:text-rose-600 disabled:cursor-default dark:enabled:hover:text-rose-400",
         liked ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground",
       )}
     >
-      {liked ? <IconHeartFilled className="size-4" /> : <IconHeart className="size-4" />}
+      {liked ? (
+        <IconHeartFilled className={cn("size-4", clicked && "animate-in zoom-in-85 duration-fast ease-out")} />
+      ) : (
+        <IconHeart className="size-4" />
+      )}
       {count}
     </button>
   );

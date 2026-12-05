@@ -18,7 +18,10 @@ export function FiltersButton({ data }: { data: CatalogData }) {
         Filtros{count > 0 && ` (${count})`}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="top-auto bottom-0 max-h-[85dvh] w-full max-w-none translate-y-0 overflow-hidden rounded-t-3xl rounded-b-none border-x-0 border-b-0 p-0 zoom-in-100 zoom-out-100 slide-in-from-bottom-24 slide-out-to-bottom-24 lg:hidden">
+        <DialogContent
+          className="top-auto bottom-0 max-h-[85dvh] w-full max-w-none translate-y-0 overflow-hidden rounded-t-3xl rounded-b-none border-x-0 border-b-0 p-0 zoom-in-100 zoom-out-100 slide-in-from-bottom-full slide-out-to-bottom-full lg:hidden"
+          dragToDismiss
+        >
           <DialogTitle className="px-5 pt-5 pb-2">Filtros</DialogTitle>
           {/* El dialog envuelve el contenido en un div sin alto: el scroll lleva su tope y el pie queda siempre a la vista. */}
           <div className="scrollbar-slim max-h-[calc(85dvh-9.5rem)] overflow-y-auto overflow-x-hidden px-3 pt-1">

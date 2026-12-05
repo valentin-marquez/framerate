@@ -599,6 +599,18 @@
   animation-delay: 150ms;
 }
 
+/* Desplegables <details>: al abrir, el contenido entra con un fundido y un desplazamiento corto en vez de aparecer de
+   golpe. Sin animar la altura (layout); la flecha del summary ya gira por su cuenta. */
+@keyframes details-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+details[open] > :not(summary) {
+  animation: details-in var(--transition-duration-fast) var(--ease-out);
+}
+
 /* Tienda verificada (momento raro: una vez por tienda): el ✓ aparece girando un poco y se asienta con rebote,
    cuando la pantalla del paso ya terminó de entrar. */
 @keyframes t-success {

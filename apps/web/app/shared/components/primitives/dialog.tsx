@@ -171,9 +171,73 @@ export type DialogContentProps = {
   children: React.ReactNode;
   className?: string;
   container?: HTMLElement;
+  /** Hoja inferior en teléfono: una manija arriba que, arrastrada hacia abajo, la cierra. */
+  dragToDismiss?: boolean;
 };
 
-function DialogContent({ children, className, container }: DialogContentProps) {
+const SNAP_BACK = "transform var(--transition-duration-base) var(--ease-out)";
+
+/**
+ * Manija de una hoja inferior. Sólo con el dedo (con mouse no se ve): se arrastra la manija y no el contenido, que
+ * tiene su propio scroll. Cierra si se suelta rápido (más de 0,11 px/ms) o tras un cuarto de su alto; si no, vuelve.
+ */
+function SheetHandle({
+  dialogRef,
+  onClose,
+}: {
+  dialogRef: React.RefObject<HTMLDialogElement | null>;
+  onClose: () => void;
+}) {
+  // `last`: la posición de hace ~100 ms, para medir la velocidad al soltar y no el promedio de todo el gesto.
+  const drag = useRef<{ y: number; dy: number; moved: number; last: { dy: number; t: number } } | null>(null);
+  const place = (dy: number, transition = "none") => {
+    const el = dialogRef.current;
+    if (!el) return;
+    el.style.transition = transition;
+    el.style.transform = dy ? `translateY(${dy}px)` : "";
+  };
+  const release = () => {
+    drag.current = null;
+    place(0, SNAP_BACK);
+  };
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-x-0 top-0 z-10 flex h-6 touch-none justify-center pt-2 pointer-fine:hidden"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { y: e.clientY, dy: 0, moved: e.timeStamp, last: { dy: 0, t: e.timeStamp } };
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (!d) return;
+        const raw = e.clientY - d.y;
+        // Hacia arriba resiste: cada vez se mueve menos, en vez de chocar con un tope.
+        d.dy = raw > 0 ? raw : -Math.sqrt(-raw) * 2;
+        d.moved = e.timeStamp;
+        if (e.timeStamp - d.last.t > 100) d.last = { dy: d.dy, t: e.timeStamp };
+        place(d.dy);
+      }}
+      onPointerUp={(e) => {
+        const d = drag.current;
+        const el = dialogRef.current;
+        if (!d || !el) return release();
+        // Con el dedo quieto no llegan movimientos: si el último fue hace más de 100 ms, soltó sin impulso.
+        const still = e.timeStamp - d.moved > 100;
+        const fast = !still && (d.dy - d.last.dy) / Math.max(1, e.timeStamp - d.last.t) > 0.11;
+        if (d.dy > 0 && (fast || d.dy > el.offsetHeight / 4)) {
+          drag.current = null;
+          onClose(); // la salida sigue desde donde quedó el dedo hasta el borde
+        } else release();
+      }}
+      onPointerCancel={release}
+    >
+      <div className="h-1.5 w-10 rounded-full bg-border" />
+    </div>
+  );
+}
+
+function DialogContent({ children, className, container, dragToDismiss }: DialogContentProps) {
   const context = use(DialogContext);
   if (!context) throw new Error("DialogContent must be used within Dialog");
   const { isOpen, setIsOpen, dialogRef, ids } = context;
@@ -224,6 +288,7 @@ function DialogContent({ children, className, container }: DialogContentProps) {
           className,
         )}
       >
+        {dragToDismiss && <SheetHandle dialogRef={dialogRef} onClose={() => setIsOpen(false)} />}
         <div className="w-full">{children}</div>
       </dialog>
     </DialogPortal>
