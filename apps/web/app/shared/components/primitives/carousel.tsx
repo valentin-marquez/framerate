@@ -197,7 +197,7 @@ export type CarouselNavigationProps = {
 function CarouselNavigation({ className, classNameButton, alwaysShow }: CarouselNavigationProps) {
   const { canPrev, canNext, scrollByPage } = useCarousel();
   const button = cn(
-    "pointer-events-auto size-fit rounded-full border border-border bg-background p-2 transition-[opacity,scale] duration-300 hover:bg-accent hover:text-accent-foreground active:scale-95",
+    "pointer-events-auto size-fit rounded-full border border-border bg-background p-2 transition-[opacity,scale] hover:bg-accent hover:text-accent-foreground active:scale-95",
     alwaysShow ? "opacity-100" : "opacity-0 group-hover/hover:opacity-100 focus-visible:opacity-100",
     "disabled:pointer-events-none disabled:opacity-0",
     classNameButton,
@@ -250,7 +250,7 @@ function CarouselIndicator({ className, classNameButton }: CarouselIndicatorProp
             aria-label={`Ir a la página ${i + 1}`}
             onClick={() => scrollToPage(i)}
             className={cn(
-              "size-2 rounded-full transition-opacity duration-300",
+              "size-2 rounded-full transition-opacity",
               page === i ? "bg-primary" : "bg-primary/50",
               classNameButton,
             )}

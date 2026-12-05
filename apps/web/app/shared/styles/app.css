@@ -604,22 +604,22 @@
   animation-name: t-results-in-rich;
 }
 .t-results > :nth-child(2) {
-  animation-delay: 25ms;
+  animation-delay: 30ms;
 }
 .t-results > :nth-child(3) {
-  animation-delay: 50ms;
+  animation-delay: 55ms;
 }
 .t-results > :nth-child(4) {
   animation-delay: 75ms;
 }
 .t-results > :nth-child(5) {
-  animation-delay: 100ms;
+  animation-delay: 90ms;
 }
 .t-results > :nth-child(6) {
-  animation-delay: 125ms;
+  animation-delay: 100ms;
 }
 .t-results > :nth-child(n + 7) {
-  animation-delay: 150ms;
+  animation-delay: 105ms;
 }
 
 /* Desplegables <details>: al abrir, el contenido entra con un fundido y un desplazamiento corto en vez de aparecer de
