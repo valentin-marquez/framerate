@@ -44,7 +44,7 @@ export const NavbarVisitante: Story = {
   name: "Navbar: visitante",
   render: () => (
     <div className="h-screen">
-      <Navbar categories={categories} freshness={freshness} initialCollapsed={false} />
+      <Navbar categories={categories} freshness={freshness} />
     </div>
   ),
 };
@@ -55,28 +55,18 @@ export const NavbarConSesion: Story = {
   parameters: { session: sessions.user, path: "/buscar" },
   render: () => (
     <div className="h-screen">
-      <Navbar categories={categories} freshness={freshness} initialCollapsed={false} />
+      <Navbar categories={categories} freshness={freshness} />
     </div>
   ),
 };
 
 export const NavbarCategoria: Story = {
-  name: "Navbar: en una categoría (riel compacto y panel de filtros a su derecha; F lo pliega)",
-  // `catalog` simula los datos del loader de la categoría, de donde el riel saca sus filtros.
+  name: "Navbar: en una categoría (panel de filtros bajo la barra; F lo pliega)",
+  // `catalog` simula los datos del loader de la categoría, de donde el panel saca sus filtros.
   parameters: { path: "/categoria/tarjetas-de-video?brand=msi&spec=vram:8", catalog: catalogData() },
   render: () => (
     <div className="h-screen">
-      <Navbar categories={categories} freshness={freshness} initialCollapsed={false} />
-    </div>
-  ),
-};
-
-export const NavbarPlegado: Story = {
-  name: "Navbar: riel plegado",
-  parameters: { session: sessions.user, path: "/categoria/tarjetas-de-video" },
-  render: () => (
-    <div className="h-screen">
-      <Navbar categories={categories} freshness={freshness} initialCollapsed />
+      <Navbar categories={categories} freshness={freshness} />
     </div>
   ),
 };
@@ -90,7 +80,7 @@ export const NavbarAdminConMenu: Story = {
   },
   render: () => (
     <div className="h-screen">
-      <Navbar categories={categories} freshness={freshness} initialCollapsed={false} />
+      <Navbar categories={categories} freshness={freshness} />
     </div>
   ),
 };
@@ -101,7 +91,7 @@ export const NavbarMovil: Story = {
   parameters: { session: sessions.user },
   render: () => (
     <div className="h-screen">
-      <Navbar categories={categories} freshness={freshness} initialCollapsed={false} />
+      <Navbar categories={categories} freshness={freshness} />
     </div>
   ),
 };
@@ -139,13 +129,13 @@ export const BuscadorConConsulta: Story = {
 export const Pie: Story = { render: () => <SiteFooter /> };
 
 /**
- * El armado de `root.tsx` con el home: riel fijo con el buscador y las categorías, contenido desplazado y pie.
+ * El armado de `root.tsx` con el home: barra superior con el buscador y las categorías, contenido y pie.
  */
 export const EstructuraDelSitio: Story = {
   name: "Estructura del sitio (home)",
   render: () => (
     <div className="flex min-h-screen flex-col pb-16">
-      <Navbar categories={categories} freshness={freshness} initialCollapsed={false} />
+      <Navbar categories={categories} freshness={freshness} />
       <div className="flex flex-1 flex-col lg:pl-64">
         <main className="container mx-auto flex-1 px-4 pt-6 lg:pt-11">
           <HomeContent

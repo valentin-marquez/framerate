@@ -529,28 +529,6 @@
  * Lo que cuesta más (desenfoque, transiciones de ancho que recalculan layout) sólo corre ahí; el resto es igual.
  */
 
-/* Card resize (transitions.dev): el riel cambia de ancho y el contenido lo acompaña con su padding, con la misma
-   curva y duración (un elemento que se mueve en pantalla: ease-in-out, base). Recalcula el layout en cada cuadro,
-   por eso sólo con equipo holgado. Antes el contenido saltaba de ancho y se deslizaba (FLIP): se veía en dos tiempos. */
-:root[data-motion="rich"] .t-resize {
-  transition: width var(--transition-duration-base) var(--ease-in-out);
-}
-/* Pie del riel: la cuenta le cede el lugar al botón de tema con el relleno (layout, dentro del riel), así que, igual que
-   el ancho, sólo con equipo holgado; el botón sube y baja con transform en todos. */
-:root[data-motion="rich"] .t-rail-foot {
-  transition: padding-top var(--transition-duration-base) var(--ease-in-out);
-}
-:root[data-motion="rich"] .t-rail-account {
-  transition: padding-right var(--transition-duration-base) var(--ease-in-out);
-}
-@media (prefers-reduced-motion: reduce) {
-  /* biome-ignore lint/style/noDescendingSpecificity: el !important ya le gana a la regla de arriba */
-  .t-resize {
-    /* biome-ignore lint/complexity/noImportantStyles: guard de movimiento reducido del snippet de transitions.dev */
-    transition: none !important;
-  }
-}
-
 /* Resultados nuevos al buscar: entran con un deslizamiento corto y escalonado (con desenfoque en equipos holgados),
    en vez de reemplazarse de golpe. */
 @keyframes t-results-in {
@@ -646,35 +624,18 @@ details[open] > :not(summary) {
 .page-content {
   transition: opacity var(--transition-duration-base) var(--ease-out);
 }
-/* La barra de carga va bajo la barra superior en teléfono (top-14) y, en escritorio, desde el borde del riel. */
+/* La barra de carga va bajo la barra superior en teléfono (top-14); en escritorio, sobre la barra. */
 .load-bar {
   left: 0;
 }
+/* En escritorio el contenido empieza bajo la barra fija (4 rem); en una categoría, con el panel de filtros abierto,
+   además a su derecha (16 rem). */
 @media (min-width: 64rem) {
   .page-content {
-    padding-left: 16rem;
-  }
-  :root[data-rail="collapsed"] .page-content {
-    padding-left: 4rem;
-  }
-  .load-bar {
-    left: 16rem;
-  }
-  :root[data-rail="collapsed"] .load-bar {
-    left: 4rem;
-  }
-  /* En una categoría el riel siempre es compacto (4 rem); con el panel de filtros abierto, éste suma 16 rem. */
-  :root[data-panel] .page-content {
-    padding-left: 4rem;
+    padding-top: 4rem;
   }
   :root[data-panel="open"] .page-content {
-    padding-left: 20rem;
-  }
-  :root[data-panel] .load-bar {
-    left: 4rem;
-  }
-  :root[data-panel="open"] .load-bar {
-    left: 20rem;
+    padding-left: 16rem;
   }
 }
 :root[data-search-spotlight] .page-content {
@@ -753,74 +714,91 @@ details[open] > :not(summary) {
 }
 
 /*
- * Riel lateral: un solo diseño para plegado y desplegado (navbar.tsx). Angosto, las etiquetas se desvanecen rápido
- * mientras el ancho se cierra; al abrir aparecen con un pequeño retraso, cuando ya hay espacio, así nunca se ven
- * apretadas. Sólo opacidad.
+ * Navbar de escritorio (navbar.tsx): barra completa arriba y, al bajar, una isla centrada. No se anima el ancho: el
+ * fondo se recorta con clip-path hasta la cápsula y los extremos se acercan con translate. `--shift` es cuánto viajan:
+ * del borde del contenido (máx. 80 rem) al de la cápsula (60 rem), medido en el ancho de la barra (cqw).
  */
-.rail-label,
-.rail-icon {
-  white-space: nowrap;
+.morph {
+  container-type: inline-size;
+  --half: 30rem;
+}
+.morph-row {
+  --shift: calc(min(50cqw, 40rem) - var(--half) - 0.25rem);
+}
+.morph-bg {
+  clip-path: inset(0 0 0 0 round 0px);
+}
+.morph-ring {
+  opacity: 0;
+}
+/* Sin transiciones hasta el primer cuadro (data-ready): una página que abre ya bajada pone la isla sin animarla. */
+.morph[data-ready] .morph-bg {
+  transition: clip-path var(--transition-duration-base) var(--ease-in-out);
+}
+.morph[data-ready] :is(.morph-ring, .morph-fade, .morph-wordmark) {
   transition: opacity var(--transition-duration-fast) var(--ease-out);
 }
-[data-wide="true"] .rail-label {
-  transition-delay: 120ms;
+.morph[data-ready] :is(.morph-start, .morph-end) {
+  transition: translate var(--transition-duration-base) var(--ease-in-out);
 }
-[data-wide="false"] .rail-label,
-[data-wide="true"] .rail-icon {
+/* Enlaces y buscador del centro se cruzan con un desplazamiento corto; abierto con el teclado, el cambio es seco. */
+.morph[data-ready] .morph-swap {
+  transition:
+    opacity var(--transition-duration-fast) var(--ease-out),
+    translate var(--transition-duration-fast) var(--ease-out);
+}
+.morph-swap[data-hidden] {
   opacity: 0;
-  pointer-events: none;
+  translate: 0 4px;
 }
-[data-wide="false"] [data-search-field]::placeholder {
+.morph [data-instant] .morph-swap {
+  transition: none;
+}
+.morph[data-island="true"] .morph-bg {
+  clip-path: inset(8px calc(50% - var(--half)) 8px calc(50% - var(--half)) round 24px);
+}
+.morph[data-island="true"] .morph-ring {
+  opacity: 1;
+  transition-delay: 150ms;
+}
+.morph[data-island="true"] .morph-start {
+  translate: var(--shift) 0;
+}
+.morph[data-island="true"] .morph-end {
+  translate: calc(var(--shift) * -1) 0;
+}
+.morph[data-island="true"] .morph-wordmark {
   opacity: 0;
 }
-/* Angosto, el buscador es sólo la lupa, como los demás íconos del riel: sin relleno lateral (pl-9, pr-9 lo ensanchaban
-   más que su caja), sin borde ni fondo, y el fondo suave sólo al pasar el cursor. Lo escrito queda oculto: sin el
-   relleno ya no se sale de la caja. */
-[data-wide="false"] [data-search-field] {
-  padding-inline: 0;
-  border-color: transparent;
-  background-color: transparent;
-  color: transparent;
-  caret-color: transparent;
-}
-@media (hover: hover) and (pointer: fine) {
-  [data-wide="false"] [data-search-field]:hover {
-    background-color: color-mix(in oklab, var(--color-secondary) 60%, transparent);
+@media (prefers-reduced-motion: reduce) {
+  .morph[data-ready] :is(.morph-bg, .morph-start, .morph-end) {
+    transition: none;
+  }
+  .morph-swap[data-hidden] {
+    translate: none;
   }
 }
-[data-wide="false"] [data-search-field] ~ button {
-  opacity: 0;
-  pointer-events: none;
-}
-/* Superficie del riel y del panel de filtros. En claro, un poco más claro que la página (≈0,940 frente a 0,93): la tarjeta
-   al 40 % que usaban quedaba demasiado brillante (≈0,945) y el gris secundario, demasiado hondo. En oscuro, la tarjeta al 40 % de siempre. Al asomarse el riel plegado lleva
-   `bg-card` en vez de esta clase. */
+/* Superficie del panel de filtros de la categoría. En claro, un poco más claro que la página (≈0,940 frente a 0,93);
+   en oscuro, la tarjeta al 40 %. */
 @layer components {
-  .rail-surface {
+  .panel-surface {
     background-color: color-mix(in oklab, var(--card) 26%, transparent);
   }
-  .dark .rail-surface {
+  .dark .panel-surface {
     background-color: color-mix(in oklab, var(--card) 40%, transparent);
   }
-  /* El riel principal, con el mismo color pero opaco: mezclado de antemano con el fondo, no se ve a través de él
-     mientras se anima (el panel de filtros que se desliza por detrás, o la página que se corre). */
-  .rail-solid {
-    background-color: color-mix(in oklab, var(--card) 26%, var(--background));
-  }
-  .dark .rail-solid {
-    background-color: color-mix(in oklab, var(--card) 40%, var(--background));
-  }
-  /* El texto atenuado del riel y del panel, más oscuro sólo en claro (≈6,5:1 sobre su fondo, como en oscuro): con el
-     0,52 global quedaba en 4,6:1. Los menús que se abren fuera del riel siguen con el token de siempre. */
-  :root:not(.dark) :is(aside[data-wide], .rail-surface) {
+  /* El texto atenuado del panel, más oscuro sólo en claro (≈6,5:1 sobre su fondo, como en oscuro): con el 0,52 global
+     quedaba en 4,6:1. Los menús que se abren fuera del panel siguen con el token de siempre. */
+  :root:not(.dark) .panel-surface {
     --muted-foreground: oklch(0.44 0 0);
   }
 }
-/* La manija sigue el borde del riel con transform (16rem o 4rem); con equipo holgado, al mismo ritmo que el ancho. */
-.t-rail-handle {
-  transform: translate(calc(var(--rail) - 50%), -50%);
+/* La manija sigue el borde del panel con transform (16 rem, o asomada en el borde); con equipo holgado, al ritmo del
+   panel. */
+.t-panel-handle {
+  transform: translate(calc(var(--panel) - 50%), -50%);
 }
-:root[data-motion="rich"] .t-rail-handle {
+:root[data-motion="rich"] .t-panel-handle {
   transition:
     transform var(--transition-duration-base) var(--ease-in-out),
     color var(--transition-duration-fast) var(--ease-out);
@@ -869,10 +847,6 @@ details[open] > :not(summary) {
 :focus-within > .beam {
   opacity: 1;
 }
-/* Con el riel plegado el buscador es sólo la lupa: sin luz (la especificidad le gana al hover y al foco de arriba). */
-[data-wide="false"] form > .beam {
-  opacity: 0;
-}
 .beam > span {
   position: absolute;
   bottom: 0;
@@ -899,7 +873,7 @@ details[open] > :not(summary) {
     transparent
   );
 }
-/* Evento destacado del riel: más presente en reposo, con una segunda línea arriba que va en contra. */
+/* Evento destacado (la hoja de categorías del teléfono): más presente en reposo, con una segunda línea arriba que va en contra. */
 .beam[data-variant="event"] {
   opacity: 0.8;
 }
@@ -982,23 +956,6 @@ details[open] > :not(summary) {
 ::view-transition-new(*) {
   animation-duration: var(--transition-duration-slow);
   animation-timing-function: var(--ease-out);
-}
-
-/* El riel no participa del fundido de las páginas que lo usan: se ve en vivo, sin la captura vieja encima. */
-::view-transition-old(nav-rail) {
-  display: none;
-}
-::view-transition-new(nav-rail) {
-  animation: none;
-}
-/* Si el riel cambia de ancho en la transición (inicio → ficha), el grupo no lo anima: estiraría la captura viva
-   mientras el riel anima su propio ancho con otra duración. Pasa al ancho nuevo de una vez, bajo el fundido. */
-::view-transition-group(nav-rail) {
-  animation: none;
-}
-/* biome-ignore lint/correctness/noUnknownPseudoClass: Biome aún no conoce :active-view-transition (Chrome 134+) */
-:root:active-view-transition .t-resize {
-  transition: none;
 }
 
 ::view-transition-group(product-photo) {

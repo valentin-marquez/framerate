@@ -57,7 +57,7 @@ export function AdSlot({ slot, className = "h-[100px] @3xl:h-[90px]" }: { slot: 
 }
 
 /**
- * Un bloque y el anuncio a su derecha. Responde al ancho de la columna (con el riel abierto o plegado), no al de la
+ * Un bloque y el anuncio a su derecha. Responde al ancho de la columna (con el panel de filtros abierto o plegado), no al de la
  * pantalla: si no caben los dos, el anuncio baja.
  */
 export function WithAd({ slot, children }: { slot: string; children: ReactNode }) {

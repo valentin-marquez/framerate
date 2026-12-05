@@ -64,6 +64,17 @@ ven en Storybook, Fundamentos/Movimiento.
   sólo los títulos lo cierran. Un estilo nuevo se agrega en `app.css` **y** en `TEXT_STYLES`
   (`shared/lib/cn.config.ts`), si no `cn` lo toma por color y descarta uno de los dos. Se ve en Storybook,
   Fundamentos/Tokens, Tipografía. Títulos de sección de 18 px: `text-label-lg`.
+- **La navegación del sitio va en una barra superior, nunca en un riel o sidebar a la izquierda (tampoco plegable).**
+  Las categorías se abren desde la barra ("Componentes", un panel que cae desde el botón). Por qué: a la izquierda es
+  poco efectivo; le quita ancho fijo al contenido en todas las páginas y las categorías no necesitan estar siempre a la
+  vista (inferido, confirmado).
+  <!-- 2026-12-05: "tenemos que sacar el sidebar dado que es poco efectivo a la izquierda, es mejor tener una navbar dinámica" -->
+- **Arriba de la página el navbar es una barra completa; al bajar se condensa en una isla flotante centrada (cápsula de
+  60 rem) y al volver arriba es barra otra vez.** Sin animar `width`: el fondo se recorta con `clip-path` y los extremos
+  se acercan con `translate`. Por qué: la barra completa da contexto al llegar y la isla le devuelve espacio al
+  contenido mientras se recorre (inferido, confirmado). Es la decisión vigente: no proponer otra vez el riel ni los
+  "dos pisos" sin preguntar. Vive en `shared/components/layout/navbar.tsx` y `.morph-*` en `app.css`.
+  <!-- 2026-12-05: "que partiera como una megamenu y al scrollear pasara a ser isla"; eligió "Megamenú a isla" ("de momento, esa será") sobre "Isla" y "Dos pisos" -->
 - **React Router 8 en modo framework** (`react-router.config.ts`). Sus docs oficiales vienen en el paquete:
   `node_modules/react-router/docs/{start,how-to,explanation,upgrading}`; leerlas antes que recordar la API. Los
   `loader`/`action` reciben el `request` crudo (en una navegación del cliente trae el sufijo `.data` y `_routes`):
@@ -73,8 +84,8 @@ ven en Storybook, Fundamentos/Movimiento.
 - **URLs públicas en español** (`/tiendas/:slug`, `/reclamar`, `/buscar`, `/categoria/:slug`, `/producto/:slug`,
   `/cotizacion/:slug`). Al renombrar una ruta, la versión vieja queda como redirect 301
   (`apps/web/app/features/stores/pages/redirect-old-*.tsx`). APIs, tablas y código, en inglés.
-- El estado de los filtros vive en los search params de la URL. En `/categoria/:slug` los filtros están en el **riel**:
-  el navbar lee los datos del loader de esa ruta (`useMatches`) y su zona de categorías muta a `RailFilters`
-  (`features/catalog`); `F` alterna con la lista y en teléfono es una hoja (`FiltersButton`). Marca y las facetas
+- El estado de los filtros vive en los search params de la URL. En `/categoria/:slug` los filtros van en un **panel a
+  la izquierda, bajo la barra**: el navbar lee los datos del loader de esa ruta (`useMatches`) y monta `CategoryPanel`
+  (`features/catalog`); `F` o `Ctrl B` lo pliegan y en teléfono es una hoja (`FiltersButton`). Marca y las facetas
   admiten varios valores (`brand` y `spec` repetibles, "o" dentro del mismo filtro). Un filtro nuevo es una faceta en
   `contracts` (`CATEGORY_FACETS`): el panel la dibuja solo.

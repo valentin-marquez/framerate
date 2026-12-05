@@ -317,7 +317,7 @@ export const freshness: Freshness = {
   nextUpdateAt: nextCrawlAt(new Date()).toISOString(),
 };
 
-/** Datos del loader de `/categoria/tarjetas-de-video`, para historias de la vista y del riel. */
+/** Datos del loader de `/categoria/tarjetas-de-video`, para historias de la vista y del panel de filtros. */
 export const catalogData = (overrides: Partial<CatalogData> = {}): CatalogData =>
   ({
     products: rowProducts,

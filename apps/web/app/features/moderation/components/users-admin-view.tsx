@@ -423,7 +423,7 @@ export function UsersAdminView({ data, q, filter, page, selected, history, curre
           )}
         </section>
         {selected && (
-          <div inert={navigating} className={cn("transition-opacity lg:sticky lg:top-6", navigating && "opacity-50")}>
+          <div inert={navigating} className={cn("transition-opacity lg:sticky lg:top-22", navigating && "opacity-50")}>
             <UserPanel
               key={`${selected.id}:${selected.role}:${selected.ban !== null}`}
               user={selected}

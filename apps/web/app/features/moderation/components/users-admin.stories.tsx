@@ -11,7 +11,7 @@ const meta = {
   decorators: [
     (Story) => (
       <div className="flex min-h-screen flex-col pb-16">
-        <Navbar categories={categories} freshness={freshness} initialCollapsed={false} />
+        <Navbar categories={categories} freshness={freshness} />
         <div className="flex flex-1 flex-col lg:pl-64">
           <Story />
         </div>

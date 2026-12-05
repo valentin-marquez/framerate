@@ -13,7 +13,6 @@ import {
   type ShouldRevalidateFunctionArgs,
   useLocation,
   useNavigation,
-  useRouteLoaderData,
 } from "react-router";
 
 import { AuthFlash } from "~/features/auth/components/auth-flash";
@@ -88,7 +87,7 @@ export async function loader({ request, url }: Route.LoaderArgs) {
       .get<AuthProviders>("/v1/auth/providers")
       .then((response) => response.items)
       .catch(() => []),
-    // Sin frescura el riel simplemente no la muestra.
+    // Sin frescura el navbar simplemente no la muestra.
     api
       .get<Freshness>("/v1/freshness")
       .catch(() => null),
@@ -123,9 +122,7 @@ export async function loader({ request, url }: Route.LoaderArgs) {
       providers,
       categories,
       freshness,
-      // Riel del navbar plegado: lo sabe el servidor para no mover el layout al hidratar.
-      railCollapsed: /(?:^|;\s*)rail=collapsed/.test(request.headers.get("Cookie") ?? ""),
-      // Un teléfono no recibe el riel ni el panel de filtros: ocultos igual se renderizaban y se hidrataban (#193).
+      // Un teléfono no recibe la barra de escritorio ni el panel de filtros: ocultos igual se renderizaban y se hidrataban (#193).
       mobile: isMobileRequest(request),
       requestInfo: {
         clientEnv,
@@ -148,9 +145,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
   // Tema guardado (cookie) para pintar el <html> ya correcto en el HTML del servidor. Se fija una sola vez: después
   // la clase la maneja el efecto de App, y así React no la pisa al cambiar de tema.
   const [savedTheme] = useState(() => requestInfo?.userPrefs.theme ?? null);
-  // Igual con el riel plegado: después lo cambia el Navbar directo en el <html>, sin volver a renderizar la página.
-  const rootData = useRouteLoaderData<typeof loader>("root");
-  const [railCollapsed] = useState(() => rootData?.railCollapsed ?? false);
 
   // URL canónica self-referencing: origin + pathname, sin query params, para
   // que las variantes con filtros (estado en search params) consoliden en una
@@ -163,10 +157,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       lang={lang}
       className={savedTheme ?? undefined}
       data-theme={savedTheme ?? "system"}
-      data-rail={railCollapsed ? "collapsed" : "open"}
-      // En una categoría el contenido deja sitio al panel de filtros desde el HTML del servidor, y en la ficha de un
-      // producto sólo al riel compacto ("none"); plegar el panel lo cambia el Navbar directo en el <html>, y React no lo
-      // pisa mientras la ruta no cambie de grupo.
+      // En una categoría el contenido deja sitio al panel de filtros desde el HTML del servidor; plegarlo lo cambia el
+      // Navbar directo en el <html>, y React no lo pisa mientras la ruta no cambie de grupo.
       data-panel={pathname.startsWith("/categoria/") ? "open" : undefined}
       suppressHydrationWarning
     >
@@ -220,7 +212,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
-  const { categories: initialCategories, railCollapsed, mobile } = loaderData;
+  const { categories: initialCategories, mobile } = loaderData;
   const theme = useTheme();
 
   const { data: categories } = useCategories({ initialData: initialCategories });
@@ -272,11 +264,11 @@ export default function App({ loaderData }: Route.ComponentProps) {
           navigating ? "scale-x-75 opacity-100 duration-[3000ms] ease-out" : "scale-x-100 opacity-0 duration-300",
         )}
       />
-      <Navbar categories={categories ?? []} freshness={freshness} initialCollapsed={railCollapsed} mobile={mobile} />
+      <Navbar categories={categories ?? []} freshness={freshness} mobile={mobile} />
 
-      {/* El hueco del riel (w-64, o w-16 plegado) sale de `data-rail` en app.css. */}
+      {/* El hueco de la barra y del panel de filtros sale de app.css (`.page-content`, `data-panel`). */}
       <div className="page-content flex flex-1 flex-col">
-        <main className="container mx-auto px-4 flex-1 pt-6 lg:pt-11">
+        <main className="container mx-auto px-4 flex-1 pt-6 lg:pt-8">
           <Outlet />
         </main>
 

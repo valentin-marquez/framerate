@@ -188,7 +188,7 @@ const trigger =
 /**
  * Un filtro como un campo: cerrado ocupa una sola fila. Abierto, la lista sale como flotante a la derecha del panel
  * (no empuja a los demás ni agranda el panel); en una hoja (`inline`), donde un flotante se recortaría, se despliega
- * debajo del campo. `data-rail-popup` avisa al riel de que el foco sigue dentro de él.
+ * debajo del campo.
  */
 export function FilterField({ inline, ...given }: FieldProps & { inline?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -239,10 +239,7 @@ export function FilterField({ inline, ...given }: FieldProps & { inline?: boolea
       </div>
       <Popover.Portal>
         <Popover.Positioner side="right" align="start" sideOffset={14} collisionPadding={8} className="isolate z-50">
-          <Popover.Popup
-            data-rail-popup=""
-            className="w-64 origin-(--transform-origin) rounded-2xl border border-border/60 bg-popover p-2 duration-fast ease-out data-closed:animate-out data-open:animate-in data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=right]:slide-in-from-left-2"
-          >
+          <Popover.Popup className="w-64 origin-(--transform-origin) rounded-2xl border border-border/60 bg-popover p-2 duration-fast ease-out data-closed:animate-out data-open:animate-in data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=right]:slide-in-from-left-2">
             <OptionList {...props} />
           </Popover.Popup>
         </Popover.Positioner>

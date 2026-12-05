@@ -55,7 +55,7 @@ const countdown = (ms: number) => {
 };
 
 function freshnessText({ updatedAt, nextUpdateAt }: Freshness, now: number) {
-  // Pasada la hora prevista (riel abierto mucho rato), la cuenta sigue con la vuelta siguiente del cron.
+  // Pasada la hora prevista (pestaña abierta mucho rato), la cuenta sigue con la vuelta siguiente del cron.
   const next = Date.parse(nextUpdateAt) > now ? Date.parse(nextUpdateAt) : nextCrawlAt(new Date(now)).getTime();
   const last = updatedAt ? Date.parse(updatedAt) : null;
   const remaining = next - now;
@@ -73,7 +73,7 @@ function freshnessText({ updatedAt, nextUpdateAt }: Freshness, now: number) {
   };
 }
 
-// En claro, tonos más hondos que en oscuro: sobre el gris del riel los -600 quedaban en 2,7:1 de contraste.
+// En claro, tonos más hondos que en oscuro: sobre el gris del panel los -600 quedaban en 2,7:1 de contraste.
 const HEAT_TEXT: Record<Heat, string> = {
   calm: "text-foreground/60 dark:text-foreground/40",
   warm: "text-amber-800 dark:text-amber-400",
@@ -88,8 +88,8 @@ const HEAT_BAR: Record<Heat, string> = {
 };
 
 /**
- * Frescura de las ofertas en el pie del riel. El tiempo relativo cambia entre el servidor y el cliente: se calcula
- * sólo en el cliente, una vez por minuto, y el servidor deja el alto reservado para no mover el riel al hidratar.
+ * Frescura de las ofertas en el menú de componentes. El tiempo relativo cambia entre el servidor y el cliente: se calcula
+ * sólo en el cliente, una vez por minuto, y el servidor deja el alto reservado para no mover el menú al hidratar.
  */
 export function OfferFreshness({ freshness, collapsed }: { freshness: Freshness; collapsed: boolean }) {
   const [now, setNow] = useState<number | null>(null);

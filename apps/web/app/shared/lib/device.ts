@@ -1,5 +1,5 @@
 /**
- * Teléfono según la petición, para no mandarle el riel ni el panel de filtros (sólo de escritorio): `Sec-CH-UA-Mobile`
+ * Teléfono según la petición, para no mandarle la barra de escritorio ni el panel de filtros (sólo de escritorio): `Sec-CH-UA-Mobile`
  * (Chromium; manda si viene, así "sitio de escritorio" en un teléfono cuenta como escritorio) y, si no viene, el user
  * agent (Safari). Una tableta no es teléfono: iPadOS se presenta como Mac y las de Android no dicen "Mobile".
  */

@@ -1,4 +1,4 @@
-import { IconLogin, IconLogout, IconPlus, IconSelector, IconSettings, IconUserCircle } from "@tabler/icons-react";
+import { IconLogout, IconPlus, IconSettings, IconUserCircle } from "@tabler/icons-react";
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router";
 import { useProfile, useUser } from "~/features/auth/hooks/useAuth";
@@ -26,22 +26,7 @@ const CreateQuoteDialog = lazy(() =>
 );
 
 /** Avatar con el menú de cuenta, o el botón de ingreso sin sesión. */
-export function UserMenu({
-  loginClassName,
-  railLabel,
-  align = "end",
-  side = "bottom",
-}: {
-  align?: "start" | "end";
-  side?: "top" | "bottom" | "right";
-  /** Clases extra del botón de ingreso (sin sesión). */
-  loginClassName?: string;
-  /**
-   * En el riel: con sesión, una tarjeta de perfil (foto, nombre y usuario) cuyo texto se desvanece cuando el riel está
-   * angosto (.rail-label) y la foto queda en la columna de íconos; sin sesión, ícono más etiqueta.
-   */
-  railLabel?: boolean;
-}) {
+export function UserMenu() {
   const user = useUser();
   const profile = useProfile();
   const { t } = useTranslation();
@@ -62,47 +47,26 @@ export function UserMenu({
       <DropdownMenu key="user-menu" open={userMenuOpen} onOpenChange={setUserMenuOpen}>
         <DropdownMenuTrigger
           aria-label={t("user")}
-          className={
-            railLabel
-              ? // La foto (32 px) queda centrada en la columna de íconos del riel: 12 px del riel más 4 de relleno.
-                "flex h-12 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-xl px-1 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20 data-[popup-open]:bg-secondary"
-              : cn(
-                  buttonVariants({ variant: "ghost", size: "icon" }),
-                  "rounded-full p-0",
-                  // Suaviza el foco: el ring de 3px + border-ring de buttonVariants
-                  // se ve muy fuerte (blanco puro en dark) alrededor del avatar.
-                  "focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-transparent",
-                )
-          }
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon" }),
+            "rounded-full p-0",
+            // Suaviza el foco: el ring de 3px + border-ring de buttonVariants
+            // se ve muy fuerte (blanco puro en dark) alrededor del avatar.
+            "focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:border-transparent",
+          )}
         >
           {profile?.avatar_url ? (
             <AsyncImage
               src={profile?.avatar_url}
               alt={profile?.full_name || user.email || "avatar"}
-              className={cn("shrink-0 rounded-full object-cover", railLabel ? "size-8" : "size-6")}
+              className="size-6 shrink-0 rounded-full object-cover"
             />
           ) : (
-            <IconUserCircle
-              className={cn("shrink-0 text-muted-foreground", railLabel ? "size-8" : "size-6")}
-              stroke={1.5}
-            />
-          )}
-          {railLabel && (
-            <>
-              <span className="rail-label flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-medium text-foreground text-sm">
-                  {profile?.full_name || profile?.username || t("user")}
-                </span>
-                <span className="truncate text-muted-foreground text-xs">
-                  {profile?.username ? `@${profile.username}` : user.email}
-                </span>
-              </span>
-              <IconSelector className="rail-label size-4 shrink-0 text-muted-foreground" />
-            </>
+            <IconUserCircle className="size-6 shrink-0 text-muted-foreground" stroke={1.5} />
           )}
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align={align} side={side} className="w-69 text-base rounded-xl">
+        <DropdownMenuContent align="end" side="bottom" className="w-69 text-base rounded-xl">
           <DropdownMenuItem
             className="flex items-center gap-3 p-3"
             render={<Link to={profileHref} prefetch="intent" />}
@@ -173,24 +137,13 @@ export function UserMenu({
     <>
       <button
         type="button"
-        aria-label={railLabel ? t("login") : undefined}
         onClick={() => {
           setLoginMounted(true);
           setLoginOpen(true);
         }}
-        className={cn(
-          "inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-secondary px-3.5 font-medium text-foreground text-sm transition-colors hover:bg-primary hover:text-primary-foreground",
-          loginClassName,
-        )}
+        className="inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-secondary px-3.5 font-medium text-foreground text-sm transition-colors hover:bg-primary hover:text-primary-foreground"
       >
-        {railLabel ? (
-          <>
-            <IconLogin className="size-[18px] shrink-0" stroke={1.75} />
-            <span className="rail-label">{t("login")}</span>
-          </>
-        ) : (
-          t("login")
-        )}
+        {t("login")}
       </button>
       {loginMounted && (
         <Suspense fallback={null}>

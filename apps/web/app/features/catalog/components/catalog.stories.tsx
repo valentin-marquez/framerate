@@ -44,7 +44,7 @@ export const CabeceraDeBusquedaConConsulta: Story = {
   render: () => <SearchHeader total={2} search="rtx 5060" />,
 };
 
-/** El panel de filtros tal como va en el riel: el precio es un slider y el resto, campos que abren su lista. */
+/** El panel de filtros tal como va en el panel lateral: el precio es un slider y el resto, campos que abren su lista. */
 export const PanelDeFiltros: Story = {
   name: "Panel de filtros",
   render: () => (
@@ -65,7 +65,7 @@ export const PanelConFiltrosActivos: Story = {
 };
 
 export const PanelDeCategoria: Story = {
-  name: "Panel de la categoría junto al riel (título, buscador, filtros y limpiar)",
+  name: "Panel de la categoría bajo la barra (título, buscador, filtros y limpiar)",
   parameters: { path: "/categoria/tarjetas-de-video?spec=vram:8&brand=msi" },
   render: () => (
     <div className="flex h-[34rem] w-64 flex-col gap-4 border border-border/60 bg-card/40 p-3">
@@ -188,7 +188,7 @@ export const PaginaConAnuncio: Story = {
     const data = catalog();
     return (
       <div className="flex min-h-screen flex-col">
-        <Navbar categories={categories} freshness={freshness} initialCollapsed={false} />
+        <Navbar categories={categories} freshness={freshness} />
         <div className="flex flex-1 flex-col lg:pl-64">
           <main className="container mx-auto flex-1 px-4 pt-6 lg:pt-11">
             <CatalogView data={data} />
