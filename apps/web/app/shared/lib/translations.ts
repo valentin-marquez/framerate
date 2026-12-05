@@ -242,7 +242,7 @@ export const dictionaries: Record<Lang, Record<string, string>> = {
     // Home
     popular_products: "Productos populares",
     popular_products_desc: "Los productos más vistos por la comunidad",
-    view_all: "Ver todos",
+    view_all: "Ver todo",
     no_products: "No hay productos disponibles",
     recent_offers: "Ofertas recientes",
     recent_offers_desc: "Productos con bajadas de precio",

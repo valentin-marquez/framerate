@@ -27,7 +27,7 @@ interface ProductRowProps {
 export function ProductRow({
   title,
   href,
-  more = "Ver todos",
+  more = "Ver todo",
   products,
   priority = false,
   trendingIds,

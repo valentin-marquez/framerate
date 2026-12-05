@@ -17,7 +17,7 @@ export function PublicQuotes({ quotes }: { quotes: PublicQuote[] }) {
           prefetch="intent"
           className="shrink-0 text-label-sm text-muted-foreground transition-colors hover:text-primary"
         >
-          Ver más
+          Ver todo
         </Link>
       </div>
       <ol className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">

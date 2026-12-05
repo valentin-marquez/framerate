@@ -29,7 +29,7 @@ export const FilaDeProductos: Story = {
 
 export const BajasDePrecio: Story = {
   name: "Fila de bajas de precio",
-  render: () => <ProductRow title="Bajadas de precio" href="/bajadas" more="Ver todas" products={dropProducts} />,
+  render: () => <ProductRow title="Bajadas de precio" href="/bajadas" more="Ver todo" products={dropProducts} />,
 };
 
 /**
