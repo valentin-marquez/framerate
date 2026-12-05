@@ -1,5 +1,6 @@
 import {
   IconArrowRight,
+  IconChevronDown,
   IconClipboard,
   IconCopy,
   IconCpu,
@@ -198,7 +199,10 @@ function SortSelect({ size, disabled }: { size?: "sm" | "default"; disabled?: bo
 function ExportMenu({ align }: { align: "start" | "center" | "end" }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button />}>Guardar como</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button />}>
+        Guardar como
+        <IconChevronDown className="opacity-50" />
+      </DropdownMenuTrigger>
       <DropdownMenuContent align={align}>
         <DropdownMenuItem>
           <IconFileTypePdf />
@@ -225,6 +229,7 @@ function AccountMenu() {
       <DropdownMenuTrigger render={<Button variant="secondary" />}>
         <IconUserCircle />
         Ana
+        <IconChevronDown className="opacity-50" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-64">
         <DropdownMenuGroup>
@@ -268,7 +273,10 @@ function AccountMenu() {
 function ItemVariantMenu({ variant }: { variant: "default" | "destructive" }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="secondary" />}>Abrir menú</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="secondary" />}>
+        Abrir menú
+        <IconChevronDown className="opacity-50" />
+      </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem variant={variant}>
           <IconTrash />
