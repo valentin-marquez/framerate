@@ -99,7 +99,7 @@ export function AddToQuote({ product, className, label }: AddToQuoteProps) {
             type="button"
             onClick={onClick}
             aria-label={t("add_to_quote")}
-            className="flex h-8 w-full cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-secondary/70 px-3 font-medium text-foreground text-sm outline-none transition-[color,background-color,scale] hover:bg-primary active:scale-[0.97] hover:text-primary-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="flex h-8 w-full cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-secondary/70 px-3 font-medium text-foreground text-sm outline-none transition-[background-color,scale] hover:bg-secondary active:scale-[0.97] active:bg-foreground/10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <IconReceipt className="size-4 shrink-0" />
             {t("quote_short")}
