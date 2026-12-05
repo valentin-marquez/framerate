@@ -13,7 +13,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { lazy, type ReactNode, Suspense, startTransition, useEffect, useRef, useState } from "react";
-import { Link, NavLink, useMatches } from "react-router";
+import { Link, NavLink, useLocation, useMatches } from "react-router";
 import { useProfile, useUser } from "~/features/auth/hooks/useAuth";
 import { CategoryPanel } from "~/features/catalog/components/category-panel";
 import type { CatalogData } from "~/features/catalog/load-catalog";
@@ -140,11 +140,50 @@ function BlackFridayLink({ onClick }: { onClick?: () => void }) {
 /** "Componentes" con las categorías en un panel que cae desde el botón, y los enlaces principales. */
 function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[]; freshness?: Freshness }) {
   const links = isBlackFriday() ? [...PRIMARY, { to: "/black-friday", label: "Black Friday" }] : PRIMARY;
+  const { pathname } = useLocation();
+  const listRef = useRef<HTMLUListElement | null>(null);
+  const [value, setValue] = useState<string | null>(null);
+  const open = value != null;
+  const close = () => setValue(null);
+
+  // La burbuja marca el ítem seleccionado: Componentes con su panel abierto o en una categoría; si no, la ruta activa.
+  // Se mide y se escribe en variables CSS (sin re-render): el fondo se recorta con clip-path, nunca se anima el ancho.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const place = () => {
+      const components = list.querySelector<HTMLElement>("[data-nav=components]");
+      const target =
+        (open || pathname.startsWith("/categoria/") ? components : null) ??
+        list.querySelector<HTMLElement>("[aria-current=page]")?.closest<HTMLElement>("[data-nav]");
+      if (!target) return list.removeAttribute("data-bubble");
+      list.style.setProperty("--l", `${target.offsetLeft}px`);
+      list.style.setProperty("--r", `${list.offsetWidth - target.offsetLeft - target.offsetWidth}px`);
+      list.setAttribute("data-bubble", "");
+    };
+    place();
+    const frame = requestAnimationFrame(() => list.setAttribute("data-ready", ""));
+    const observer = new ResizeObserver(place);
+    observer.observe(list);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [open, pathname]);
+
+  // El panel se cierra solo al llegar a otra página (también si la ruta no cambia, con el clic de cada enlace).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname no se lee, pero su cambio cierra el panel.
+  useEffect(close, [pathname]);
+
   return (
-    <NavigationMenu.Root>
-      <NavigationMenu.List className="flex items-center gap-0.5">
-        <NavigationMenu.Item>
-          <NavigationMenu.Trigger className="flex h-9 cursor-pointer items-center gap-1 rounded-full px-3 text-foreground/65 text-sm transition-[color,background-color,scale] hover:bg-secondary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] data-[popup-open]:bg-secondary/60 data-[popup-open]:text-foreground">
+    <NavigationMenu.Root value={value} onValueChange={setValue}>
+      <NavigationMenu.List ref={listRef} className="group/nav relative flex items-center gap-0.5">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 rounded-full bg-secondary/60 opacity-0 [clip-path:inset(0_var(--r,0px)_0_var(--l,0px)_round_9999px)] group-data-[bubble]/nav:opacity-100 group-data-[ready]/nav:transition-[clip-path,opacity] group-data-[ready]/nav:duration-base group-data-[ready]/nav:ease-in-out motion-reduce:transition-none"
+        />
+        <NavigationMenu.Item value="components" data-nav="components" className="relative z-10">
+          <NavigationMenu.Trigger className="flex h-9 cursor-pointer items-center gap-1 rounded-full px-3 text-foreground/65 text-sm transition-[color,scale] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] data-[popup-open]:text-foreground">
             Componentes
             <NavigationMenu.Icon className="transition-transform data-[popup-open]:rotate-180">
               <IconChevronDown className="size-3.5" stroke={2} />
@@ -160,7 +199,7 @@ function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[];
               {categories.map((c) => (
                 <li key={c.id}>
                   <NavigationMenu.Link
-                    render={<Link to={`/categoria/${c.slug}`} prefetch="intent" />}
+                    render={<Link to={`/categoria/${c.slug}`} prefetch="intent" onClick={close} />}
                     className="flex h-12 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none"
                   >
                     <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary/70 text-foreground/80">
@@ -185,7 +224,7 @@ function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[];
                 <span />
               )}
               <NavigationMenu.Link
-                render={<Link to="/buscar" prefetch="intent" />}
+                render={<Link to="/buscar" prefetch="intent" onClick={close} />}
                 className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-foreground text-sm hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Todo el catálogo
@@ -195,15 +234,15 @@ function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[];
           </NavigationMenu.Content>
         </NavigationMenu.Item>
         {links.map((l) => (
-          <NavigationMenu.Item key={l.to}>
+          <NavigationMenu.Item key={l.to} data-nav={l.to} className="relative z-10">
             <NavLink
               to={l.to}
               prefetch="intent"
               className={({ isActive }) =>
                 cn(
-                  "flex h-9 items-center rounded-full px-3 text-sm transition-[color,background-color,scale] active:scale-[0.97]",
+                  "flex h-9 items-center rounded-full px-3 text-sm transition-[color,scale] active:scale-[0.97]",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  isActive ? "text-foreground" : "text-foreground/65 hover:bg-secondary/60 hover:text-foreground",
+                  isActive ? "text-foreground" : "text-foreground/65 hover:text-foreground",
                 )
               }
             >
