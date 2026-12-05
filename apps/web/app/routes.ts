@@ -69,6 +69,9 @@ export default [
   // Soporte
   route("admin/support", "features/support/pages/admin-support-page.tsx"),
 
+  // Sólo en desarrollo (el loader responde 404 en producción).
+  route("lienzo", "features/canvas/pages/canvas-page.tsx"),
+
   route("theme-switcher", "shared/components/theme/theme-switcher.ts"),
   route("lang-switcher", "shared/components/lang/lang-switcher.ts"),
   route("robots.txt", "routes/robots.ts"),
