@@ -172,7 +172,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
     >
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* viewport-fit=cover: sin esto env(safe-area-inset-*) vale 0 y la barra inferior queda bajo la barra de inicio del
+            iPhone. resizes-content: en Android el teclado achica el viewport y lo fijado abajo sube con él. */}
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+        />
+        {/* Barra de estado del color del fondo (--background), uno por tema; root.tsx los iguala si eliges tema a mano. */}
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8e8e8" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101010" />
         <meta name="color-scheme" content="light dark" />
         <meta name="google-adsense-account" content="ca-pub-9835660497171893" />
         {canonical && <link rel="canonical" href={canonical} />}
@@ -241,6 +249,10 @@ export default function App({ loaderData }: Route.ComponentProps) {
     } else {
       root.classList.add(theme);
     }
+    const dark = root.classList.contains("dark");
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      meta.setAttribute("content", dark ? "#101010" : "#e8e8e8");
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -252,7 +264,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip pb-16">
+    <div className="flex min-h-svh flex-col overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))]">
       <div
         aria-hidden="true"
         className={cn(
@@ -299,7 +311,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const stack = import.meta.env.DEV && error instanceof Error ? error.stack : undefined;
 
   return (
-    <main className="container mx-auto flex min-h-screen flex-col items-center justify-center px-4 py-16 text-center">
+    <main className="container mx-auto flex min-h-svh flex-col items-center justify-center px-4 py-16 text-center">
       <Link to="/" aria-label="Framerate, ir al inicio" className="mb-10">
         <Logo className="size-9" />
       </Link>

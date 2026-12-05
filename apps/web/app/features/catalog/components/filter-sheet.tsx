@@ -24,10 +24,10 @@ export function FiltersButton({ data }: { data: CatalogData }) {
         >
           <DialogTitle className="px-5 pt-5 pb-2">Filtros</DialogTitle>
           {/* El dialog envuelve el contenido en un div sin alto: el scroll lleva su tope y el pie queda siempre a la vista. */}
-          <div className="scrollbar-slim max-h-[calc(85dvh-9.5rem)] overflow-y-auto overflow-x-hidden px-3 pt-1">
+          <div className="scrollbar-slim max-h-[calc(85dvh-9.5rem)] overscroll-contain overflow-y-auto overflow-x-hidden px-3 pt-1">
             <FilterPanel data={data} inline />
           </div>
-          <div className="flex gap-2 border-border/60 border-t p-4">
+          <div className="flex gap-2 border-border/60 border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <Button
               variant="outline"
               className="h-10 flex-1"

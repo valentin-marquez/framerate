@@ -343,7 +343,7 @@ export default function QuoteRoute({ loaderData }: Route.ComponentProps) {
   };
 
   return (
-    <div className="flex min-h-screen w-full justify-center p-4 md:p-8">
+    <div className="flex min-h-svh w-full justify-center p-4 md:p-8">
       <div className="w-full max-w-6xl space-y-4 pb-16">
         <QuoteHeader
           quote={quote}

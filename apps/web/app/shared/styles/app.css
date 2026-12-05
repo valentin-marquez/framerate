@@ -307,6 +307,23 @@
   html {
     @apply font-sans;
     scrollbar-gutter: stable;
+    /* Sin el destello gris de iOS/Android al tocar: cada control tiene su propio :active. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Los controles responden al toque sin esperar un posible doble toque, y mantenerlos apretados no selecciona su
+     texto. El texto de contenido sigue seleccionable. */
+  button,
+  a,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  button,
+  summary,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
   }
   /* Tailwind v4 dejó los botones con cursor de flecha: todo lo clicable vuelve a la mano, y lo deshabilitado lo dice. */
   button:not(:disabled),
@@ -791,8 +808,10 @@ details[open] > :not(summary) {
   color: transparent;
   caret-color: transparent;
 }
-[data-wide="false"] [data-search-field]:hover {
-  background-color: color-mix(in oklab, var(--color-secondary) 60%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  [data-wide="false"] [data-search-field]:hover {
+    background-color: color-mix(in oklab, var(--color-secondary) 60%, transparent);
+  }
 }
 [data-wide="false"] [data-search-field] ~ button {
   opacity: 0;
@@ -859,9 +878,17 @@ details[open] > :not(summary) {
   opacity: 0.45;
   transition: opacity var(--transition-duration-base) var(--ease-out);
 }
-/* Hover: un poco de luz; foco o búsqueda en curso: toda. */
-:hover > .beam {
-  opacity: 0.75;
+/* Hover: un poco de luz; foco o búsqueda en curso: toda. Sólo con mouse: en touch el hover queda pegado tras tocar. */
+@media (hover: hover) and (pointer: fine) {
+  :hover > .beam {
+    opacity: 0.75;
+  }
+  :hover > .beam > span {
+    animation-play-state: running;
+  }
+  :hover > .beam[data-variant="event"] {
+    opacity: 1;
+  }
 }
 .beam[data-active="true"],
 :focus-within > .beam {
@@ -880,7 +907,6 @@ details[open] > :not(summary) {
   /* Quieto en reposo: un brillo que se mueve siempre obliga a dibujar cuadros aunque nadie toque la página. */
   animation-play-state: paused;
 }
-:hover > .beam > span,
 :focus-within > .beam > span,
 .beam[data-active="true"] > span {
   animation-play-state: running;
@@ -905,9 +931,6 @@ details[open] > :not(summary) {
 /* El destacado tiene que llamar la atención: se mueve siempre, no sólo con hover. */
 .beam[data-variant="event"] > span {
   animation-play-state: running;
-}
-:hover > .beam[data-variant="event"] {
-  opacity: 1;
 }
 .beam[data-variant="event"] > .beam-line {
   background: linear-gradient(90deg, transparent, #f59e0b 25%, #ef4444 75%, transparent);

@@ -689,7 +689,7 @@ export function Navbar({
       <nav
         aria-label="Atajos"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-40 grid h-16 border-border/60 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden",
+          "fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] border-border/60 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden",
           event ? "grid-cols-5" : "grid-cols-4",
         )}
       >
@@ -727,7 +727,7 @@ export function Navbar({
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
         {/* Hoja que sube desde el borde de abajo y se cierra arrastrando su manija. */}
         <DialogContent
-          className="top-auto bottom-0 max-h-[80dvh] w-full max-w-none translate-y-0 overflow-y-auto rounded-t-3xl rounded-b-none border-x-0 border-b-0 p-3 pb-8 zoom-in-100 zoom-out-100 slide-in-from-bottom-full slide-out-to-bottom-full lg:hidden"
+          className="top-auto bottom-0 max-h-[80dvh] w-full max-w-none translate-y-0 overflow-y-auto rounded-t-3xl rounded-b-none border-x-0 border-b-0 p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] zoom-in-100 zoom-out-100 slide-in-from-bottom-full slide-out-to-bottom-full lg:hidden"
           dragToDismiss
         >
           {event && (

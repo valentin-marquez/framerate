@@ -86,7 +86,7 @@ function OptionList({ label, options, selected, onToggle, onClear, note, single 
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Buscar ${label.toLowerCase()}`}
             aria-label={`Buscar ${label.toLowerCase()}`}
-            className="h-8 w-full rounded-xl border border-border/60 bg-background pr-3 pl-8 text-paragraph-sm outline-none focus:border-primary"
+            className="h-8 w-full rounded-xl border border-border/60 bg-background pr-3 pl-8 text-base outline-none md:text-paragraph-sm focus:border-primary"
           />
         </div>
       )}

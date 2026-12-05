@@ -138,7 +138,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         // biome-ignore lint/security/noDangerouslySetInnerHtml: Safe JSON-LD injection
         dangerouslySetInnerHTML={{ __html: JSON.stringify(generateJsonLd()) }}
       />
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-svh flex-col">
         <HomeContent {...loaderData} />
       </div>
     </>
