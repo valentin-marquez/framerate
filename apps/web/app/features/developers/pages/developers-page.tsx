@@ -110,7 +110,7 @@ function Section({ icon, title, children }: { icon: ReactNode; title: string; ch
     <section className="grid gap-6 md:grid-cols-[200px_1fr]">
       <div className="flex items-start gap-2 pt-1 text-primary">
         {icon}
-        <h2 className="pt-1 font-semibold text-xs uppercase tracking-wider">{title}</h2>
+        <h2 className="pt-1 font-medium text-xs uppercase tracking-wider">{title}</h2>
       </div>
       <div className="min-w-0 space-y-4">{children}</div>
     </section>

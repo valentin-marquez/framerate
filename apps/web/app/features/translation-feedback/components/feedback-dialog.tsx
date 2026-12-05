@@ -197,7 +197,7 @@ export function FeedbackDialog({ open, onOpenChange, lang }: FeedbackDialogProps
                       <div className="flex items-center justify-between gap-3">
                         <code className="text-xs text-muted-foreground font-mono shrink-0">{e.key}</code>
                         {e.reference && e.reference !== e.current && (
-                          <span className="text-[10px] text-muted-foreground/70 truncate">es: {e.reference}</span>
+                          <span className="text-label-2xs text-muted-foreground/70 truncate">es: {e.reference}</span>
                         )}
                       </div>
                       <div className="text-sm mt-0.5 line-clamp-2">

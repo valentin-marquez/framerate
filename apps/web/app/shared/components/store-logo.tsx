@@ -40,7 +40,7 @@ export function StoreLogo({ store, className }: StoreLogoProps) {
   return (
     <span
       role="img"
-      className={cn(box, "items-center justify-center select-none font-semibold text-white text-sm")}
+      className={cn(box, "items-center justify-center select-none font-medium text-white text-sm")}
       style={{ backgroundColor: `hsl(${hueFrom(store.slug || store.name)} 42% 42%)` }}
       aria-label={store.name}
       title={store.name}

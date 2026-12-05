@@ -344,7 +344,7 @@ function TourPopover({
       style={pos ? { translate: `${pos.x}px ${pos.y}px` } : undefined}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="font-semibold text-foreground text-sm">{s.title}</p>
+        <p className="font-medium text-foreground text-sm">{s.title}</p>
         <button
           type="button"
           onClick={onClose}

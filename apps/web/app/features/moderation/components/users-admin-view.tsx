@@ -160,7 +160,7 @@ function UserPanel({
       <div className="flex items-start gap-3">
         <Avatar user={user} className="size-12 text-lg" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{user.displayName}</p>
+          <p className="truncate font-medium">{user.displayName}</p>
           <Link to={`/u/${user.username}`} className="truncate text-muted-foreground text-sm hover:underline">
             @{user.username}
           </Link>

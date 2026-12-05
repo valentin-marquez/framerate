@@ -326,7 +326,7 @@ function Stepper({ current }: { current: number }) {
           <li key={label} className="flex flex-1 items-center gap-2">
             <span
               className={[
-                "flex size-6 shrink-0 items-center justify-center rounded-full font-semibold text-xs transition-colors",
+                "flex size-6 shrink-0 items-center justify-center rounded-full font-medium text-xs transition-colors",
                 done || active ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-muted-foreground",
               ].join(" ")}
             >

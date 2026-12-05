@@ -185,7 +185,7 @@ export function CommentForm({
               <div className="flex items-center justify-between gap-2 px-3 py-2 border-t border-border/40">
                 <span
                   className={cn(
-                    "text-[11px]",
+                    "text-label-2xs",
                     tooLong ? "text-rose-600 dark:text-rose-400 font-medium" : "text-muted-foreground/80",
                   )}
                 >

@@ -36,7 +36,7 @@ export default function TicketPage({ loaderData }: Route.ComponentProps) {
       <div className="container mx-auto max-w-3xl px-6 py-12 lg:py-20">
         <div className="rounded-2xl border border-dashed border-border/60 p-10 text-center">
           <IconLifebuoy className="mx-auto mb-2 size-8 text-muted-foreground" />
-          <h1 className="font-semibold text-lg">No encontramos este ticket o el enlace no es válido</h1>
+          <h1 className="font-medium text-lg">No encontramos este ticket o el enlace no es válido</h1>
           <p className="mt-1 text-muted-foreground text-sm">
             Revisa que el enlace esté completo. Si el problema sigue, escríbenos a{" "}
             <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-foreground underline">

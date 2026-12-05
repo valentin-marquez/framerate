@@ -46,13 +46,13 @@ export default function Terms() {
         <section className="grid gap-6 md:grid-cols-[200px_1fr]">
           <div className="flex items-start gap-2 pt-1 text-primary">
             <IconShoppingBag className="size-5" />
-            <h2 className="font-semibold uppercase tracking-wider text-xs pt-1">El Servicio</h2>
+            <h2 className="font-medium uppercase tracking-wider text-xs pt-1">El Servicio</h2>
           </div>
           <div className="space-y-4">
             <p className="text-lg leading-relaxed">
-              Framerate.cl es una plataforma de <span className="font-bold">comparación de precios</span> de componentes
-              de PC en Chile. No vendemos productos: agregamos información publicada por tiendas como PC Express, PC
-              Factory, MyShop, TecTec y Central Gamer.
+              Framerate.cl es una plataforma de <span className="font-medium">comparación de precios</span> de
+              componentes de PC en Chile. No vendemos productos: agregamos información publicada por tiendas como PC
+              Express, PC Factory, MyShop, TecTec y Central Gamer.
             </p>
             <div className="rounded-lg bg-destructive/5 border border-destructive/20 p-4 text-sm flex gap-3">
               <IconAlertTriangleFilled className="size-5 text-destructive shrink-0" />
@@ -70,7 +70,7 @@ export default function Terms() {
         <section className="grid gap-6 md:grid-cols-[200px_1fr]">
           <div className="flex items-start gap-2 pt-1 text-primary">
             <IconUserCircle className="size-5" />
-            <h2 className="font-semibold uppercase tracking-wider text-xs pt-1">Cuentas</h2>
+            <h2 className="font-medium uppercase tracking-wider text-xs pt-1">Cuentas</h2>
           </div>
           <div className="space-y-4">
             <p>
@@ -100,11 +100,11 @@ export default function Terms() {
         <section className="grid gap-6 md:grid-cols-[200px_1fr]">
           <div className="flex items-start gap-2 pt-1 text-primary">
             <IconBuildingStore className="size-5" />
-            <h2 className="font-semibold uppercase tracking-wider text-xs pt-1">Tiendas verificadas</h2>
+            <h2 className="font-medium uppercase tracking-wider text-xs pt-1">Tiendas verificadas</h2>
           </div>
           <div className="space-y-4">
             <p>
-              Si representas una tienda listada, puedes <span className="font-bold">verificar</span> su perfil
+              Si representas una tienda listada, puedes <span className="font-medium">verificar</span> su perfil
               comprobando el dominio mediante un registro DNS TXT. Una vez verificada, tú y tu equipo pueden editar el
               perfil público (logo, descripción, redes), pero no los datos de catálogo, precios ni reseñas de usuarios.
             </p>
@@ -135,7 +135,7 @@ export default function Terms() {
         <section className="grid gap-6 md:grid-cols-[200px_1fr]">
           <div className="flex items-start gap-2 pt-1 text-primary">
             <IconCode className="size-5" />
-            <h2 className="font-semibold uppercase tracking-wider text-xs pt-1">Código abierto</h2>
+            <h2 className="font-medium uppercase tracking-wider text-xs pt-1">Código abierto</h2>
           </div>
           <div className="space-y-4">
             <p>
@@ -177,16 +177,16 @@ export default function Terms() {
         <section className="grid gap-6 md:grid-cols-[200px_1fr]">
           <div className="flex items-start gap-2 pt-1 text-primary">
             <IconCopyright className="size-5" />
-            <h2 className="font-semibold uppercase tracking-wider text-xs pt-1">Marca y BD curada</h2>
+            <h2 className="font-medium uppercase tracking-wider text-xs pt-1">Marca y BD curada</h2>
           </div>
           <div className="space-y-4">
             <p>
-              La licencia del código <span className="font-bold">no</span> incluye el nombre Framerate, el dominio
+              La licencia del código <span className="font-medium">no</span> incluye el nombre Framerate, el dominio
               framerate.cl, el logo, la paleta de colores, la tipografía ni la identidad visual del frontend. Son
               propiedad del titular del copyright.
             </p>
             <p>
-              La <span className="font-bold">base de datos curada</span> (productos canónicos, especificaciones
+              La <span className="font-medium">base de datos curada</span> (productos canónicos, especificaciones
               normalizadas, relaciones con tiendas) tampoco se licencia: es resultado de operar la infraestructura de
               Framerate y se reserva el derecho de uso comercial.
             </p>
@@ -202,7 +202,7 @@ export default function Terms() {
         <section className="grid gap-6 md:grid-cols-[200px_1fr]">
           <div className="flex items-start gap-2 pt-1 text-primary">
             <IconDatabase className="size-5" />
-            <h2 className="font-semibold uppercase tracking-wider text-xs pt-1">Contenido que publicas</h2>
+            <h2 className="font-medium uppercase tracking-wider text-xs pt-1">Contenido que publicas</h2>
           </div>
           <div className="space-y-4">
             <p>

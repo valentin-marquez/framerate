@@ -71,9 +71,5 @@ export function SettingsRow({
 
 /** Insignia pequeña para una fila ("Principal", "Conectado"). */
 export function SettingsBadge({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="rounded-md bg-secondary px-1.5 py-0.5 font-medium text-[11px] text-muted-foreground">
-      {children}
-    </span>
-  );
+  return <span className="rounded-md bg-secondary px-1.5 py-0.5 text-label-2xs text-muted-foreground">{children}</span>;
 }

@@ -100,7 +100,7 @@ export function ReviewCard({ storeSlug, review, canManage = false, hasMarkedHelp
                   loading="lazy"
                 />
               ) : (
-                <div className="flex size-10 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">
+                <div className="flex size-10 items-center justify-center rounded-full bg-secondary text-sm font-medium text-secondary-foreground">
                   {authorName.charAt(0).toUpperCase()}
                 </div>
               )}

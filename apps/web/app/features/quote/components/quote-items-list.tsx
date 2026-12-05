@@ -201,7 +201,7 @@ function SlotRow({
                 {product.name}
               </Link>
               {alternatives.length > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-secondary px-1.5 py-0.5 text-label-2xs text-muted-foreground">
                   <IconStack2 className="size-3" aria-hidden />
                   {alternatives.length} {alternatives.length === 1 ? "alternativa" : "alternativas"}
                 </span>
@@ -227,7 +227,7 @@ function SlotRow({
               title={`Ver el artículo en ${offer.store.name}`}
               className="pointer-events-auto relative z-10 flex min-w-0 items-center gap-2 transition-colors hover:text-primary hover:underline underline-offset-2"
             >
-              <StoreLogo store={offer.store} className="size-5 rounded-sm text-[9px]" />
+              <StoreLogo store={offer.store} className="size-5 rounded-sm text-label-2xs" />
               <span className="truncate text-label-xs text-muted-foreground">{offer.store.name}</span>
             </OutboundLink>
           )}

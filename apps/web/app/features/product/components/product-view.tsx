@@ -384,7 +384,7 @@ function StoreRow({ offer: o, productId, now }: { offer: Offer; productId: numbe
         </p>
       </div>
       <div className="shrink-0 text-right tabular-nums">
-        <p className={cn("font-semibold", o.inStock ? "text-foreground" : "text-muted-foreground")}>
+        <p className={cn("font-medium", o.inStock ? "text-foreground" : "text-muted-foreground")}>
           {formatCLP(o.priceCash)}
         </p>
         <p className="text-muted-foreground text-xs">Tarjeta {formatCLP(o.priceCard)}</p>

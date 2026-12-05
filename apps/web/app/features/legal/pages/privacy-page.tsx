@@ -65,9 +65,9 @@ export default function Privacy() {
                   <IconUserShield className="size-4" /> Si creas una cuenta
                 </h3>
                 <p className="text-sm">
-                  Entras con <span className="font-bold">Discord o Google</span>; no tenemos contraseñas propias. De tu
-                  proveedor recibimos tu correo, tu nombre y tu foto de perfil. Con eso armamos tu perfil: un nombre de
-                  usuario, un nombre visible y la foto, que son públicos en{" "}
+                  Entras con <span className="font-medium">Discord o Google</span>; no tenemos contraseñas propias. De
+                  tu proveedor recibimos tu correo, tu nombre y tu foto de perfil. Con eso armamos tu perfil: un nombre
+                  de usuario, un nombre visible y la foto, que son públicos en{" "}
                   <code className="bg-muted/10 px-1 rounded">/u/tu-usuario</code> junto con las reseñas que publiques.
                   Tu correo nunca se muestra.
                 </p>
@@ -78,7 +78,7 @@ export default function Privacy() {
                 </h3>
                 <p className="text-sm">
                   No necesitas cuenta. Cloudflare, donde funciona el sitio, procesa tu{" "}
-                  <span className="font-bold">dirección IP</span> para entregarte las páginas, limitar el exceso de
+                  <span className="font-medium">dirección IP</span> para entregarte las páginas, limitar el exceso de
                   peticiones y frenar abusos. Contamos cuántas veces se ve cada producto por día, como un total que no
                   identifica a nadie.
                 </p>
@@ -117,9 +117,9 @@ export default function Privacy() {
               <IconDatabase className="size-5 text-primary" /> Dónde viven tus datos
             </h2>
             <p className="text-muted-foreground leading-relaxed">
-              El sitio y la base de datos funcionan en <span className="font-bold">Cloudflare</span>. Cloudflare es una
-              empresa de Estados Unidos, así que tus datos pueden procesarse fuera de Chile. Aparte de Cloudflare, de
-              Discord o Google para iniciar sesión y de Google AdSense (ver Cookies), no compartimos tus datos con
+              El sitio y la base de datos funcionan en <span className="font-medium">Cloudflare</span>. Cloudflare es
+              una empresa de Estados Unidos, así que tus datos pueden procesarse fuera de Chile. Aparte de Cloudflare,
+              de Discord o Google para iniciar sesión y de Google AdSense (ver Cookies), no compartimos tus datos con
               nadie.
             </p>
           </div>
@@ -165,7 +165,7 @@ export default function Privacy() {
             <p className="text-muted-foreground leading-relaxed">
               Nuestras cookies son técnicas: la de tu sesión, tu idioma, tu tema (claro u oscuro) y tu zona horaria,
               para que la página llegue bien desde el servidor. Las páginas de categoría muestran un anuncio de{" "}
-              <span className="font-bold">Google AdSense</span>: Google y sus socios pueden usar cookies e
+              <span className="font-medium">Google AdSense</span>: Google y sus socios pueden usar cookies e
               identificadores del dispositivo para mostrar anuncios según tus visitas a este y otros sitios. Puedes
               desactivar los anuncios personalizados en{" "}
               <a

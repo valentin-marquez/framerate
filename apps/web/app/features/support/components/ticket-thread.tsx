@@ -93,12 +93,12 @@ function Bubble({ message, isFirst }: { message: TicketMessage; isFirst: boolean
         )}
       >
         <div className="mb-1 flex flex-wrap items-center gap-x-2">
-          <span className="font-medium text-[11px] uppercase tracking-wider opacity-80">
+          <span className="text-label-2xs uppercase tracking-wider opacity-80">
             {isStaff ? "Soporte" : message.authorRole === "system" ? "Sistema" : "Tú"}
             {isFirst && <span className="ml-2 opacity-70">consulta</span>}
           </span>
           {/* Zona fija: la página de seguimiento se renderiza en el servidor (UTC) y no debe cambiar al hidratar. */}
-          <span className="whitespace-nowrap text-[11px] opacity-60">{formatDateTime(message.createdAt)}</span>
+          <span className="whitespace-nowrap text-label-2xs opacity-60">{formatDateTime(message.createdAt)}</span>
         </div>
         {/* Texto claro sobre fondo oscuro se ve más fino de lo que es: un peso más en la burbuja propia. */}
         <p className={cn("whitespace-pre-wrap text-sm leading-relaxed", !isStaff && "font-medium")}>{message.body}</p>

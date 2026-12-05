@@ -180,7 +180,7 @@ function CondenseChooser({ quote, onApply, onClose, data }: PanelProps & { data:
                   <span className="flex items-center justify-between gap-2">
                     <StoreDots used={p.option.stores} max={dots} />
                     {p.option.stores === applied && (
-                      <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[11px] text-foreground leading-none">
+                      <span className="rounded-md bg-secondary px-1.5 py-0.5 text-label-2xs text-foreground leading-none">
                         Aplicada
                       </span>
                     )}
@@ -390,7 +390,7 @@ function Riel({
               ) : (
                 "No disponible"
               )}
-              {o.stores === applied && <span className="block text-[11px] text-foreground">Aplicada</span>}
+              {o.stores === applied && <span className="block text-label-2xs text-foreground">Aplicada</span>}
             </button>
           );
         })}

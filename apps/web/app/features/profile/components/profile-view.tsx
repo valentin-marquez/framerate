@@ -101,7 +101,7 @@ export function ProfileView({
                   to={`/cotizacion/${quote.id}`}
                   className="block space-y-2 rounded-2xl border border-border bg-card px-5 py-4 transition-colors hover:bg-secondary/60 focus-visible:outline-2 focus-visible:outline-ring"
                 >
-                  <h3 className="truncate font-semibold text-base text-foreground tracking-tight">{quote.name}</h3>
+                  <h3 className="truncate font-medium text-base text-foreground tracking-tight">{quote.name}</h3>
                   {quote.description && (
                     <p className="line-clamp-2 text-muted-foreground text-sm">{quote.description}</p>
                   )}
@@ -131,7 +131,7 @@ const Chip = ({ children }: { children: React.ReactNode }) => (
 /** Foto del proveedor de inicio de sesión o la inicial sobre la superficie del sistema (sin colores inventados). */
 function Avatar({ src, name }: { src: string | null; name: string }) {
   const initial = (
-    <span className="flex size-full items-center justify-center font-semibold text-2xl text-muted-foreground">
+    <span className="flex size-full items-center justify-center font-medium text-2xl text-muted-foreground">
       {name.charAt(0).toUpperCase()}
     </span>
   );

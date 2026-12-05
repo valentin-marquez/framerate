@@ -86,9 +86,12 @@ function ProviderHeader({
           <IconWorld className="size-3.5" />
           Detectamos tu DNS
         </div>
-        <div className="mt-0.5 truncate font-semibold text-sm">{provider.name}</div>
+        <div className="mt-0.5 truncate font-medium text-sm">{provider.name}</div>
         {nameservers.length > 0 && (
-          <div className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground" title={nameservers.join(", ")}>
+          <div
+            className="mt-0.5 truncate font-mono text-label-2xs text-muted-foreground"
+            title={nameservers.join(", ")}
+          >
             {nameservers.slice(0, 2).join(", ")}
             {nameservers.length > 2 && ` +${nameservers.length - 2}`}
           </div>
@@ -120,7 +123,7 @@ function ProviderSteps({ steps }: { steps: string[] }) {
     <ol className="mt-3 space-y-1.5 text-sm">
       {steps.map((step, i) => (
         <li key={step} className="flex gap-2">
-          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 font-semibold text-[11px] text-primary">
+          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-label-2xs text-primary">
             {i + 1}
           </span>
           <span className="text-muted-foreground">{step}</span>
@@ -140,7 +143,7 @@ function ProviderLogo({ provider }: { provider: DnsProviderUi }) {
       {provider.logo ? (
         <img src={`/dns-providers/${provider.logo}`} alt="" className="size-7 object-contain" loading="lazy" />
       ) : (
-        <span className="font-bold text-[11px]" style={{ color: `#${provider.brandColor}` }} aria-hidden>
+        <span className="text-label-2xs" style={{ color: `#${provider.brandColor}` }} aria-hidden>
           {provider.monogram}
         </span>
       )}

@@ -160,18 +160,18 @@ export default function AdminSupportPage({ loaderData }: Route.ComponentProps) {
                           <div className="flex items-center gap-2">
                             <span
                               className={cn(
-                                "inline-block rounded-full px-1.5 py-0 text-[10px] font-medium",
+                                "inline-block rounded-full px-1.5 py-0 text-label-2xs",
                                 STATUS_COLORS[ticket.status],
                               )}
                             >
                               {STATUS_LABELS[ticket.status]}
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <span className="inline-flex items-center gap-1 text-label-2xs text-muted-foreground">
                               <source.Icon className="size-3" aria-hidden />
                               {source.label}
                             </span>
                             {ticket.assignedTo && (
-                              <span className="text-[10px] text-muted-foreground">
+                              <span className="text-label-2xs text-muted-foreground">
                                 para {nameOf(ticket.assignedTo)}
                               </span>
                             )}
@@ -180,7 +180,7 @@ export default function AdminSupportPage({ loaderData }: Route.ComponentProps) {
                           <p className="text-xs text-muted-foreground truncate" title={ticket.email}>
                             {ticket.email}
                           </p>
-                          <p className="text-[11px] text-muted-foreground/70 mt-0.5">
+                          <p className="text-label-2xs text-muted-foreground/70 mt-0.5">
                             {formatDateTime(ticket.lastMessageAt)}
                           </p>
                         </div>
@@ -330,7 +330,7 @@ function TicketThread({ ticketId, team, currentUserId }: TicketThreadProps) {
                     {source.label}
                   </span>
                 </div>
-                <h2 className="text-lg font-semibold mt-1">{ticket.subject}</h2>
+                <h2 className="text-lg font-medium mt-1">{ticket.subject}</h2>
                 <p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground mt-0.5">
                   <span className="break-all text-foreground">{ticket.email}</span>
                   <span>{ticket.userId ? "Con cuenta" : "Sin cuenta"}</span>
@@ -474,9 +474,9 @@ function MessageBubble({ authorRole, body, createdAt, isInternalNote, isOriginal
       <div className="rounded-xl border border-warn/20 border-l-2 border-l-warn bg-warn/5 px-4 py-3">
         <div className="flex items-center gap-1.5 mb-1">
           <IconLock className="size-3.5 text-warn-ink" />
-          <span className="text-[11px] uppercase tracking-wider font-semibold text-warn-ink">Nota interna</span>
-          <span className="text-[11px] text-muted-foreground">Sólo el equipo</span>
-          <span className="text-[11px] text-muted-foreground">{timestamp}</span>
+          <span className="text-label-2xs uppercase tracking-wider text-warn-ink">Nota interna</span>
+          <span className="text-label-2xs text-muted-foreground">Sólo el equipo</span>
+          <span className="text-label-2xs text-muted-foreground">{timestamp}</span>
         </div>
         <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{body}</p>
       </div>
@@ -494,11 +494,11 @@ function MessageBubble({ authorRole, body, createdAt, isInternalNote, isOriginal
         )}
       >
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-[11px] uppercase tracking-wider font-medium opacity-80">
+          <span className="text-label-2xs uppercase tracking-wider opacity-80">
             {authorRole === "user" ? "Usuario" : authorRole === "staff" ? "Equipo" : "Sistema"}
             {isOriginalMessage && <span className="ml-2 opacity-70">consulta</span>}
           </span>
-          <span className="text-[11px] opacity-60">{timestamp}</span>
+          <span className="text-label-2xs opacity-60">{timestamp}</span>
         </div>
         <p className="whitespace-pre-wrap text-sm leading-relaxed">{body}</p>
       </div>

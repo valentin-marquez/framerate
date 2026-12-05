@@ -46,7 +46,12 @@ export function ProductFamily({ product, className }: { product: ProductDetail; 
                     : "border-border",
                 )}
               />
-              <span className={cn("min-w-0 flex-1 truncate text-sm", v.current ? "font-semibold" : "font-medium")}>
+              <span
+                className={cn(
+                  "min-w-0 flex-1 truncate text-sm",
+                  v.current ? "font-medium text-foreground" : "text-muted-foreground",
+                )}
+              >
                 {v.name}
               </span>
               <span

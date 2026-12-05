@@ -31,7 +31,7 @@ interface QuoteCardProps {
 }
 
 /** La misma etiqueta que lleva `ProductCard` bajo el nombre (A520, MATX). */
-const CHIP = "rounded-md bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground";
+const CHIP = "rounded-md bg-secondary px-1.5 py-0.5 text-label-2xs text-muted-foreground";
 
 const capacity = (gb: number) => (gb >= 1000 ? `${+(gb / 1000).toFixed(1)}TB` : `${gb}GB`);
 

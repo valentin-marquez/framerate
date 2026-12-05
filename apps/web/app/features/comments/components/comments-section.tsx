@@ -58,7 +58,7 @@ export function CommentsSection({ productId, className }: CommentsSectionProps) 
     <LazyMotion features={domMax}>
       <section className={cn("space-y-5", className)} aria-labelledby="comments-heading">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 id="comments-heading" className="text-base font-semibold text-foreground">
+          <h2 id="comments-heading" className="text-base font-medium text-foreground">
             Comentarios{count > 0 ? ` (${count}${count === 50 ? "+" : ""})` : ""}
           </h2>
 

@@ -189,7 +189,7 @@ function QuoteQuickViewContent({ quote, quoteId, onClose, titleId }: QuoteQuickV
           <IconLayoutList className="size-5 text-white/90 drop-" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 id={titleId} className="text-base font-semibold text-foreground truncate">
+          <h3 id={titleId} className="text-base font-medium text-foreground truncate">
             {quote.name}
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-3">
@@ -247,7 +247,7 @@ function QuoteQuickViewContent({ quote, quoteId, onClose, titleId }: QuoteQuickV
       <footer className="border-t border-border/60 p-4 space-y-3 bg-background/40">
         <div className="flex items-baseline justify-between">
           <span className="text-xs text-muted-foreground">Total efectivo</span>
-          <span className="text-lg font-semibold font-mono tabular-nums text-foreground">{formatCLP(totalCash)}</span>
+          <span className="text-lg font-medium font-mono tabular-nums text-foreground">{formatCLP(totalCash)}</span>
         </div>
         {totalCard > 0 && totalCard !== totalCash && (
           <div className="flex items-baseline justify-between text-xs text-muted-foreground">

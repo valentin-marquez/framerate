@@ -73,9 +73,9 @@ export function SlashQuotePicker({ state, onSelect, onActiveChange, onClose, ori
       role="listbox"
       aria-label="Cotizaciones para insertar"
     >
-      <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground/80 font-medium border-b border-border/60 flex items-center justify-between">
+      <div className="px-3 py-1.5 text-label-2xs uppercase tracking-wider text-muted-foreground/80 border-b border-border/60 flex items-center justify-between">
         <span>{query ? `Tus cotizaciones con "${query}"` : "Tus cotizaciones"}</span>
-        <kbd className="text-[10px] text-muted-foreground/70 font-mono">esc</kbd>
+        <kbd className="text-label-2xs text-muted-foreground/70 font-mono">esc</kbd>
       </div>
       <ul ref={listRef} className="scrollbar-slim max-h-72 overflow-y-auto p-1">
         {isLoading && (
@@ -102,7 +102,7 @@ export function SlashQuotePicker({ state, onSelect, onActiveChange, onClose, ori
                 onClick={() => onSelect({ id: quote.id, name: quote.name })}
                 className={active ? "bg-secondary/60" : undefined}
               >
-                <span className="text-[10px] text-muted-foreground/70 font-mono shrink-0">
+                <span className="text-label-2xs text-muted-foreground/70 font-mono shrink-0">
                   {origin.replace(/^https?:\/\//, "")}
                 </span>
               </QuoteRow>
@@ -110,7 +110,7 @@ export function SlashQuotePicker({ state, onSelect, onActiveChange, onClose, ori
           );
         })}
       </ul>
-      <div className="border-t border-border/60 px-3 py-1.5 text-[10px] text-muted-foreground/70 flex items-center gap-3">
+      <div className="border-t border-border/60 px-3 py-1.5 text-label-2xs text-muted-foreground/70 flex items-center gap-3">
         <span>
           <kbd className="font-mono">↑↓</kbd> mover
         </span>

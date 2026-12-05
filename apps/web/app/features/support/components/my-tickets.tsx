@@ -179,7 +179,5 @@ function TicketGroup({
 }
 
 const StatusBadge = ({ status }: { status: Ticket["status"] }) => (
-  <span className={cn("rounded-md px-1.5 py-0.5 font-medium text-[11px]", STATUS_COLORS[status])}>
-    {STATUS_LABELS[status]}
-  </span>
+  <span className={cn("rounded-md px-1.5 py-0.5 text-label-2xs", STATUS_COLORS[status])}>{STATUS_LABELS[status]}</span>
 );

@@ -106,7 +106,7 @@ export default function PreferencesSettings() {
                     <SelectItem key={code} value={code}>
                       {LANG_LABELS[code]}
                       {BETA_LANGS.has(code) && (
-                        <span className="ml-2 text-[10px] text-muted-foreground uppercase">beta</span>
+                        <span className="ml-2 text-label-2xs text-muted-foreground uppercase">beta</span>
                       )}
                     </SelectItem>
                   ))}

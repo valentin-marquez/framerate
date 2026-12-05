@@ -39,13 +39,13 @@ export function VerifyStatus({ status, found, expected, lastCheckedAt, checking,
         </div>
         <div className="mt-3 space-y-2">
           <div>
-            <div className="text-[11px] text-muted-foreground uppercase tracking-wide">Esperado</div>
+            <div className="text-label-2xs text-muted-foreground uppercase tracking-wide">Esperado</div>
             <div className="mt-0.5 break-all rounded-md border border-border bg-background px-2 py-1 font-mono text-primary text-xs">
               {expected}
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-muted-foreground uppercase tracking-wide">Encontrado</div>
+            <div className="text-label-2xs text-muted-foreground uppercase tracking-wide">Encontrado</div>
             <div className="mt-0.5 break-all rounded-md border border-border bg-background px-2 py-1 font-mono text-muted-foreground text-xs">
               {prefix}
               {diff && <span className="rounded-sm bg-warn/30 text-warn">{diff}</span>}
@@ -54,7 +54,7 @@ export function VerifyStatus({ status, found, expected, lastCheckedAt, checking,
           </div>
         </div>
         {hint && <p className="mt-2 text-muted-foreground text-xs">{hint}</p>}
-        <p className="mt-2 text-[11px] text-muted-foreground">
+        <p className="mt-2 text-label-2xs text-muted-foreground">
           Lo seguimos revisando cada pocos segundos.{lastText ? ` Último intento: ${lastText}.` : ""}
         </p>
       </div>
@@ -76,7 +76,7 @@ export function VerifyStatus({ status, found, expected, lastCheckedAt, checking,
               ? `Encontramos el TXT en ${domain}. Terminando de verificar…`
               : `Esperando que aparezca el TXT en ${domain}…`}
         </div>
-        <div className="text-[11px] text-muted-foreground">
+        <div className="text-label-2xs text-muted-foreground">
           Lo revisamos cada pocos segundos.{lastText ? ` Último intento: ${lastText}.` : ""}
         </div>
       </div>

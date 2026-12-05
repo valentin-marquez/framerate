@@ -124,7 +124,7 @@ export default function HealthPage({ loaderData }: Route.ComponentProps) {
       <section aria-label="Incidencias" className="rounded-3xl bg-secondary/30 p-2">
         <div className="space-y-3 p-3">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-lg font-semibold">Incidencias</h2>
+            <h2 className="text-lg font-medium">Incidencias</h2>
             <span className="text-sm text-muted-foreground tabular-nums">
               {incidents.length} {incidents.length === 1 ? "abierta" : "abiertas"}
             </span>

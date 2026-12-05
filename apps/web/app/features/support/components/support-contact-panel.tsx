@@ -292,7 +292,7 @@ export function SupportContactPanel({
                             >
                               {label}
                             </span>
-                            <span className="block text-[11px] text-muted-foreground leading-snug">{hint}</span>
+                            <span className="block text-label-2xs text-muted-foreground leading-snug">{hint}</span>
                           </span>
                         </button>
                       );
@@ -362,7 +362,7 @@ export function SupportContactPanel({
                     minLength={10}
                     maxLength={5000}
                   />
-                  <p className="text-[11px] text-muted-foreground text-right">{body.length}/5000</p>
+                  <p className="text-label-2xs text-muted-foreground text-right">{body.length}/5000</p>
                 </div>
 
                 {!isAuthed && (

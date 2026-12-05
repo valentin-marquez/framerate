@@ -85,9 +85,7 @@ export function ClaimView({
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-foreground">{c.store_name}</span>
-                      <span className={cn("rounded-md px-1.5 py-0.5 font-medium text-[11px]", status.tone)}>
-                        {status.label}
-                      </span>
+                      <span className={cn("rounded-md px-1.5 py-0.5 text-label-2xs", status.tone)}>{status.label}</span>
                     </p>
                     <p className="flex flex-wrap gap-x-3 text-muted-foreground text-xs">
                       <span>{c.claimed_domain}</span>

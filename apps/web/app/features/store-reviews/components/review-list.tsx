@@ -42,7 +42,7 @@ export function ReviewList({ storeSlug, canManage = false }: ReviewListProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">
+        <h3 className="text-lg font-medium">
           Reseñas {total > 0 && <span className="text-muted-foreground">({total})</span>}
         </h3>
         <div className="flex items-center gap-2">

@@ -174,7 +174,7 @@ export function PriceChart({
                     y={g.y(tick)}
                     dy="0.32em"
                     textAnchor="end"
-                    className="fill-muted-foreground text-[10px] tabular-nums"
+                    className="fill-muted-foreground text-label-2xs tabular-nums"
                   >
                     {formatCLP(tick)}
                   </text>
@@ -186,7 +186,7 @@ export function PriceChart({
                   x={g.x(i) + g.innerW / n / 2}
                   y={height - 8}
                   textAnchor={k === 0 ? "start" : k === g.xLabels.length - 1 ? "end" : "middle"}
-                  className="fill-muted-foreground text-[10px]"
+                  className="fill-muted-foreground text-label-2xs"
                 >
                   {i === n - 1 ? "hoy" : dayLabel(days[i]?.day ?? "")}
                 </text>
@@ -194,7 +194,7 @@ export function PriceChart({
             </g>
 
             {g.minP && g.maxP && (
-              <g {...mark("bounds")} className="text-[10px]">
+              <g {...mark("bounds")} className="text-label-2xs">
                 {[g.maxP, ...(g.minP.v !== g.maxP.v ? [g.minP] : [])].map((p, k) => (
                   <g key={p.v}>
                     <line
@@ -262,7 +262,7 @@ export function PriceChart({
           {g.today !== undefined && (
             <span
               {...mark("line")}
-              className="pointer-events-none absolute right-0 -translate-y-1/2 rounded-md bg-foreground px-1.5 py-0.5 font-medium text-[10px] text-background tabular-nums"
+              className="pointer-events-none absolute right-0 -translate-y-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-label-2xs text-background tabular-nums"
               style={{ top: g.y(g.today) }}
             >
               {formatCLP(g.today)}
@@ -280,7 +280,7 @@ export function PriceChart({
               </p>
               {shownMain ? (
                 <>
-                  <p className="font-semibold text-foreground text-sm tabular-nums">{formatCLP(shownMain[kind])}</p>
+                  <p className="font-medium text-foreground text-sm tabular-nums">{formatCLP(shownMain[kind])}</p>
                   <p className="text-muted-foreground">en {shownMain.storeName}</p>
                 </>
               ) : (

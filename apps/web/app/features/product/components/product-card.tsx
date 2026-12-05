@@ -173,13 +173,13 @@ export function ProductCard({ product, priority = false, trending = false, class
               // lee en el pie (precio actual y habitual tachado) y en el title.
               <span
                 title={`Bajó ${formatCLP(drop.amount)}`}
-                className="shrink-0 rounded-full bg-emerald-500/10 px-1.5 py-0.5 font-medium text-[11px] text-emerald-700 tabular-nums dark:text-emerald-400"
+                className="shrink-0 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-label-2xs text-emerald-700 tabular-nums dark:text-emerald-400"
               >
                 Bajó {drop.percent}%
               </span>
             )}
             {trending && !drop && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-1.5 py-0.5 font-medium text-[11px] text-foreground">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-1.5 py-0.5 text-label-2xs text-foreground">
                 <IconTrendingUp className="size-3" stroke={2} />
                 Tendencia
               </span>
@@ -205,7 +205,7 @@ export function ProductCard({ product, priority = false, trending = false, class
           {specs.length > 0 && (
             <ul className="flex flex-wrap gap-1">
               {specs.map((s) => (
-                <li key={s} className="rounded-md bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                <li key={s} className="rounded-md bg-secondary px-1.5 py-0.5 text-label-2xs text-muted-foreground">
                   {s}
                 </li>
               ))}

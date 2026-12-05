@@ -66,7 +66,7 @@ const RailTarget = createContext<{ target: string; select: (to: string) => void 
 
 const tabClass = (active: boolean) =>
   cn(
-    "flex flex-col items-center justify-center gap-0.5 font-medium text-[11px] transition-[color,scale] active:scale-[0.94]",
+    "flex flex-col items-center justify-center gap-0.5 text-label-2xs transition-[color,scale] active:scale-[0.94]",
     active ? "text-foreground" : "text-foreground/50",
   );
 
@@ -98,7 +98,7 @@ function RailBadge({ n, className }: { n: number; className?: string }) {
   return (
     <span
       className={cn(
-        "grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground tabular-nums",
+        "grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-label-2xs text-primary-foreground tabular-nums",
         className,
       )}
     >
@@ -135,7 +135,7 @@ function BlackFridayLink({ collapsed, onClick }: { collapsed?: boolean; onClick?
         </span>
         <IconRosetteDiscount className="size-[18px] shrink-0 text-amber-600 dark:text-amber-400" stroke={1.75} />
         <span className="rail-label flex min-w-0 flex-col">
-          <span className="truncate font-bold text-foreground text-sm tracking-tight">Black Friday</span>
+          <span className="truncate font-medium text-foreground text-sm">Black Friday</span>
           <span className="truncate text-muted-foreground text-xs">Bajas de precio</span>
         </span>
       </NavLink>
@@ -596,7 +596,7 @@ export function Navbar({
               <nav aria-label="Categorías" className="absolute inset-0 flex flex-col">
                 {/* Angosto, el título cede su lugar a una línea en la columna de íconos. */}
                 <div className="relative shrink-0">
-                  <p className="rail-label px-2.5 pb-1 font-medium text-[11px] text-muted-foreground uppercase tracking-wider">
+                  <p className="rail-label px-2.5 pb-1 text-label-2xs text-muted-foreground uppercase tracking-wider">
                     Categorías
                   </p>
                   <span aria-hidden="true" className="rail-icon absolute top-1/2 left-2 h-px w-6 bg-border" />
