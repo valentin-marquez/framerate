@@ -154,7 +154,7 @@ function ThemeCard({
         onClick={onClick}
         aria-pressed={active}
         className={cn(
-          "group flex flex-col items-stretch gap-2 rounded-2xl p-1.5 text-left transition-all cursor-pointer",
+          "group flex flex-col items-stretch gap-2 rounded-2xl p-1.5 text-left transition-colors cursor-pointer",
           "border-2 bg-card",
           active ? "border-primary shadow-sm" : "border-transparent hover:border-border focus-visible:border-border",
         )}

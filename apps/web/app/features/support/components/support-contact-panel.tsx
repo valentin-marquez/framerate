@@ -275,7 +275,7 @@ export function SupportContactPanel({
                           disabled={submitting}
                           aria-pressed={active}
                           className={cn(
-                            "flex items-start gap-2 rounded-xl border p-2.5 text-left transition-all cursor-pointer",
+                            "flex items-start gap-2 rounded-xl border p-2.5 text-left transition-colors cursor-pointer",
                             active
                               ? "border-primary/40 bg-primary/5 ring-1 ring-primary/20"
                               : "border-border/60 bg-background/40 hover:bg-background/70 hover:border-border",

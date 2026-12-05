@@ -1,9 +1,7 @@
 import { IconLoader2 } from "@tabler/icons-react";
-import { AnimatePresence, domAnimation, LazyMotion, m } from "motion/react";
 import { useEffect, useMemo, useRef } from "react";
 import { QuoteRow } from "~/features/quote/components/quote-row";
 import { useQuotes } from "~/features/quote/hooks/useQuotes";
-import { DURATION, EASE_OUT } from "~/shared/lib/motion";
 
 export interface SlashState {
   /** Range in the textarea to be replaced on select (e.g. "/cot"). */
@@ -66,80 +64,69 @@ export function SlashQuotePicker({ state, onSelect, onActiveChange, onClose, ori
     el?.scrollIntoView({ block: "nearest" });
   }, [open, activeIndex]);
 
-  if (query.length < MIN_QUERY_FOR_OPEN) return null;
+  if (query.length < MIN_QUERY_FOR_OPEN || !open) return null;
 
+  // Sin animación: se abre al escribir "/", y lo que responde al teclado aparece al instante.
   return (
-    <LazyMotion features={domAnimation}>
-      <AnimatePresence>
-        {open && (
-          <m.div
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: DURATION.fast, ease: EASE_OUT }}
-            className="absolute left-0 right-0 top-full mt-1 z-30 rounded-xl border border-border bg-card shadow-xl overflow-hidden"
-            role="listbox"
-            aria-label="Cotizaciones para insertar"
-          >
-            <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground/80 font-medium border-b border-border/60 flex items-center justify-between">
-              <span>{query ? `Tus cotizaciones con "${query}"` : "Tus cotizaciones"}</span>
-              <kbd className="text-[10px] text-muted-foreground/70 font-mono">esc</kbd>
-            </div>
-            <ul ref={listRef} className="scrollbar-slim max-h-72 overflow-y-auto p-1">
-              {isLoading && (
-                <li className="px-3 py-3 text-sm text-muted-foreground inline-flex items-center gap-2">
-                  <IconLoader2 className="size-3.5 animate-spin" />
-                  Cargando…
-                </li>
-              )}
-              {isError && (
-                <li className="px-3 py-3 text-sm text-rose-600 dark:text-rose-400">No se pudieron cargar.</li>
-              )}
-              {!isLoading && !isError && filtered.length === 0 && (
-                <li className="px-3 py-3 text-sm text-muted-foreground italic">
-                  {all.length === 0 ? "Aún no tienes cotizaciones." : "Sin coincidencias."}
-                </li>
-              )}
-              {filtered.map((quote, idx) => {
-                const active = idx === activeIndex;
-                return (
-                  <li key={quote.id} data-row-index={idx}>
-                    <QuoteRow
-                      quote={quote}
-                      role="option"
-                      aria-selected={active}
-                      onMouseEnter={() => onActiveChange(idx)}
-                      onClick={() => onSelect({ id: quote.id, name: quote.name })}
-                      className={active ? "bg-secondary/60" : undefined}
-                    >
-                      <span className="text-[10px] text-muted-foreground/70 font-mono shrink-0">
-                        {origin.replace(/^https?:\/\//, "")}
-                      </span>
-                    </QuoteRow>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="border-t border-border/60 px-3 py-1.5 text-[10px] text-muted-foreground/70 flex items-center gap-3">
-              <span>
-                <kbd className="font-mono">↑↓</kbd> mover
-              </span>
-              <span>
-                <kbd className="font-mono">↵</kbd> insertar
-              </span>
-              <button
-                type="button"
-                onClick={onClose}
-                className="ml-auto hover:text-foreground transition-colors"
-                aria-label="Cerrar lista"
-              >
-                cerrar
-              </button>
-            </div>
-          </m.div>
+    <div
+      className="absolute left-0 right-0 top-full mt-1 z-30 rounded-xl border border-border bg-card shadow-xl overflow-hidden"
+      role="listbox"
+      aria-label="Cotizaciones para insertar"
+    >
+      <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground/80 font-medium border-b border-border/60 flex items-center justify-between">
+        <span>{query ? `Tus cotizaciones con "${query}"` : "Tus cotizaciones"}</span>
+        <kbd className="text-[10px] text-muted-foreground/70 font-mono">esc</kbd>
+      </div>
+      <ul ref={listRef} className="scrollbar-slim max-h-72 overflow-y-auto p-1">
+        {isLoading && (
+          <li className="px-3 py-3 text-sm text-muted-foreground inline-flex items-center gap-2">
+            <IconLoader2 className="size-3.5 animate-spin" />
+            Cargando…
+          </li>
         )}
-      </AnimatePresence>
-    </LazyMotion>
+        {isError && <li className="px-3 py-3 text-sm text-rose-600 dark:text-rose-400">No se pudieron cargar.</li>}
+        {!isLoading && !isError && filtered.length === 0 && (
+          <li className="px-3 py-3 text-sm text-muted-foreground italic">
+            {all.length === 0 ? "Aún no tienes cotizaciones." : "Sin coincidencias."}
+          </li>
+        )}
+        {filtered.map((quote, idx) => {
+          const active = idx === activeIndex;
+          return (
+            <li key={quote.id} data-row-index={idx}>
+              <QuoteRow
+                quote={quote}
+                role="option"
+                aria-selected={active}
+                onMouseEnter={() => onActiveChange(idx)}
+                onClick={() => onSelect({ id: quote.id, name: quote.name })}
+                className={active ? "bg-secondary/60" : undefined}
+              >
+                <span className="text-[10px] text-muted-foreground/70 font-mono shrink-0">
+                  {origin.replace(/^https?:\/\//, "")}
+                </span>
+              </QuoteRow>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="border-t border-border/60 px-3 py-1.5 text-[10px] text-muted-foreground/70 flex items-center gap-3">
+        <span>
+          <kbd className="font-mono">↑↓</kbd> mover
+        </span>
+        <span>
+          <kbd className="font-mono">↵</kbd> insertar
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="ml-auto hover:text-foreground transition-colors"
+          aria-label="Cerrar lista"
+        >
+          cerrar
+        </button>
+      </div>
+    </div>
   );
 }
 

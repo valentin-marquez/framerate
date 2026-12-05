@@ -112,7 +112,7 @@ export function AddToQuote({ product, className, label }: AddToQuoteProps) {
                   variant="secondary"
                   // "long" acompaña al botón grande de la tienda en la ficha: misma altura y padding.
                   size={label ? "lg" : "icon"}
-                  className={cn(label && "w-full gap-1.5 text-foreground", "transition-all")}
+                  className={cn(label && "w-full gap-1.5 text-foreground")}
                   onClick={onClick}
                   aria-label={t("add_to_quote")}
                   type="button"

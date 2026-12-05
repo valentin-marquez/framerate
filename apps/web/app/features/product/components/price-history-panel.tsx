@@ -200,10 +200,7 @@ export function PriceHistoryPanel({
               <IconHelp className="size-4" />
               Cómo leerlo
               {unseen && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 right-1 size-1.5 animate-pulse rounded-full bg-primary"
-                />
+                <span aria-hidden="true" className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
               )}
             </button>
             <button
@@ -362,7 +359,10 @@ function TourPopover({
           {TOUR.map((t, i) => (
             <span
               key={t.title}
-              className={cn("h-1.5 rounded-full transition-all", i === step ? "w-4 bg-foreground" : "w-1.5 bg-border")}
+              className={cn(
+                "h-1.5 rounded-full transition-[width,background-color]",
+                i === step ? "w-4 bg-foreground" : "w-1.5 bg-border",
+              )}
             />
           ))}
         </div>
