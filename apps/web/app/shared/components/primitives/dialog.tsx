@@ -128,7 +128,7 @@ function DialogTrigger({ children, className, asChild }: DialogTriggerProps) {
       type="button"
       onClick={context.handleTrigger}
       className={cn(
-        "inline-flex items-center justify-center rounded-md text-sm font-medium",
+        "inline-flex items-center justify-center rounded-md text-label-sm",
         "transition-colors focus-visible:ring-2 focus-visible:outline-hidden",
         "focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
         className,
@@ -330,7 +330,7 @@ function DialogDescription({ children, className }: DialogDescriptionProps) {
   if (!context) throw new Error("DialogDescription must be used within Dialog");
 
   return (
-    <p id={context.ids.description} className={cn("text-sm text-muted-foreground", className)}>
+    <p id={context.ids.description} className={cn("text-paragraph-sm text-muted-foreground", className)}>
       {children}
     </p>
   );

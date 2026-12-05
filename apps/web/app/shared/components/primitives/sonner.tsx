@@ -31,13 +31,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
         style: { transitionTimingFunction: "var(--ease-out)" },
         classNames: {
           toast:
-            "group toast font-sans text-sm md:text-base group-[.toaster]:bg-primary group-[.toaster]:text-primary-foreground group-[.toaster]:border-border min-w-[280px] md:min-w-[400px] p-4 md:p-5 select-none",
-          title: "font-semibold text-sm md:text-base text-primary-foreground",
-          description: "group-[.toast]:text-muted-foreground text-xs md:text-sm font-normal",
+            "group toast font-sans text-paragraph-sm md:text-paragraph-md group-[.toaster]:bg-primary group-[.toaster]:text-primary-foreground group-[.toaster]:border-border min-w-[280px] md:min-w-[400px] p-4 md:p-5 select-none",
+          title: "text-label-sm md:text-label-md text-primary-foreground",
+          description: "group-[.toast]:text-muted-foreground text-paragraph-xs md:text-paragraph-sm",
           actionButton:
-            "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground font-medium text-sm md:text-base px-3 md:px-4",
+            "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground text-label-sm md:text-label-md px-3 md:px-4",
           cancelButton:
-            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground font-medium text-sm md:text-base px-3 md:px-4",
+            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground text-label-sm md:text-label-md px-3 md:px-4",
           success: "!bg-success !text-success-foreground !border-success",
           error: "!bg-destructive !text-destructive-foreground !border-destructive",
           warning: "!bg-warning !text-warning-foreground !border-warning",

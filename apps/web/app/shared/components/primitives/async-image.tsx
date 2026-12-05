@@ -57,7 +57,7 @@ export function AsyncImage({
   if (!imageSrc || status === "error") {
     return (
       <div className={cn("flex size-full items-center justify-center text-muted-foreground", className)}>
-        {errorFallback ?? <span className="text-xs">Sin imagen</span>}
+        {errorFallback ?? <span className="text-paragraph-xs">Sin imagen</span>}
       </div>
     );
   }
