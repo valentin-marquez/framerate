@@ -53,7 +53,9 @@ ven en Storybook, Fundamentos/Movimiento.
 
 - Sistema de diseño en `.github/instructions/web.instructions.md` y en Storybook (`apps/web`): tipografía Satoshi,
   paleta neutra estilo Luma, superficies en capas (`bg-background` / `bg-card` / `bg-secondary`), radios squircle
-  (`rounded-md` inputs, `rounded-xl`/`rounded-2xl` tarjetas, `rounded-3xl` modales).
+  (`rounded-md` inputs, `rounded-xl`/`rounded-2xl` tarjetas, `rounded-3xl` modales). Un elemento dentro de otro redondeado usa
+  **radio interno = radio externo − relleno (y borde)**: un menú `rounded-xl` (14 px) con `p-1` lleva ítems `rounded-lg`
+  (10 px). Si no calza con un token, `rounded-[calc(var(--radius-lg)-6px)]`.
 - **Texto con estilos con nombre** (escala de AlignUI, tokens de `@theme` en `app.css`): `text-title-h1` a `h6`, `text-label-xl` a `xs`, `text-paragraph-xl` a `xs`, `text-subheading-md` a `2xs` (la escala no fija mayúsculas; su interletrado de 4 a 6% pide `uppercase`) y `text-doc-label`/`text-doc-paragraph`. Una clase lleva tamaño, alto de línea, interletrado y peso: no sumarle `font-*` ni `tracking-*`. Un estilo nuevo se agrega en `app.css` **y** en `TEXT_STYLES` (`shared/lib/cn.config.ts`), si no `cn` lo toma por color y descarta uno de los dos. Se ve en Storybook, Fundamentos/Tokens, Tipografía. Títulos y cifras grandes: `xl` a `title-h6`, `2xl` a `h5`, `3xl` a `h4`, `4xl` a `h3`, `5xl` a `h2`; títulos de sección de 18 px, `text-label-lg`.
 - **React Router 8 en modo framework** (`react-router.config.ts`). Sus docs oficiales vienen en el paquete:
   `node_modules/react-router/docs/{start,how-to,explanation,upgrading}`; leerlas antes que recordar la API. Los
