@@ -1,5 +1,6 @@
 import { IconLifebuoy } from "@tabler/icons-react";
 import { Link } from "react-router";
+import { buttonVariants } from "~/shared/components/primitives/button";
 import { ApiError } from "~/shared/lib/api";
 import { cn } from "~/shared/lib/utils";
 import { TicketThread } from "../components/ticket-thread";
@@ -43,10 +44,7 @@ export default function TicketPage({ loaderData }: Route.ComponentProps) {
             </a>
             .
           </p>
-          <Link
-            to="/"
-            className="mt-4 inline-flex h-9 items-center justify-center rounded-xl bg-secondary px-4 font-medium text-secondary-foreground text-sm transition-colors hover:bg-primary hover:text-primary-foreground"
-          >
+          <Link to="/" className={buttonVariants({ variant: "secondary", className: "mt-4" })}>
             Ir al inicio
           </Link>
         </div>

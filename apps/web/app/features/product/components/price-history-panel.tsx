@@ -1,6 +1,7 @@
 import type { Offer, PricePoint } from "@framerate/contracts";
 import { IconArrowsMaximize, IconHelp, IconX } from "@tabler/icons-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Button } from "~/shared/components/primitives/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "~/shared/components/primitives/dialog";
 import { StoreLogo } from "~/shared/components/store-logo";
 import { cn } from "~/shared/lib/utils";
@@ -378,13 +379,9 @@ function TourPopover({
               Atrás
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => (last ? onClose() : onStep(step + 1))}
-            className="h-8 cursor-pointer rounded-lg bg-foreground px-3 font-medium text-background text-xs transition-opacity hover:opacity-85"
-          >
+          <Button type="button" size="sm" onClick={() => (last ? onClose() : onStep(step + 1))}>
             {last ? "Listo" : "Siguiente"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ProviderIcon } from "~/features/auth/components/provider-icons";
 import { useAuthProviders } from "~/features/auth/hooks/useAuth";
+import { Button } from "~/shared/components/primitives/button";
 import { useTranslation } from "~/shared/hooks/use-translation";
 import { cn } from "~/shared/lib/utils";
 
@@ -31,19 +32,10 @@ export function AuthProvidersList({ returnTo, className }: AuthProvidersListProp
           <input type="hidden" name="action" value="login" />
           <input type="hidden" name="provider" value={id} />
           <input type="hidden" name="returnTo" value={path} />
-          <button
-            type="submit"
-            className={cn(
-              "flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-medium text-sm transition-colors",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              i === 0
-                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                : "bg-secondary text-foreground/70 hover:bg-secondary/70 hover:text-foreground",
-            )}
-          >
+          <Button type="submit" size="lg" variant={i === 0 ? "default" : "secondary"} className="w-full gap-2">
             <ProviderIcon id={id} />
             <span>{t("continue_with", { provider: label })}</span>
-          </button>
+          </Button>
         </form>
       ))}
     </div>

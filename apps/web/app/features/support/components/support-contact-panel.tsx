@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { LoginDialog } from "~/features/auth/components/login-dialog";
 import { useUser } from "~/features/auth/hooks/useAuth";
 import { CopyField } from "~/shared/components/copy-field";
-import { Button } from "~/shared/components/primitives/button";
+import { Button, buttonVariants } from "~/shared/components/primitives/button";
 import { Input } from "~/shared/components/primitives/input";
 import { Label } from "~/shared/components/primitives/label";
 import { Textarea } from "~/shared/components/primitives/textarea";
@@ -192,7 +192,7 @@ export function SupportContactPanel({
           title="Inicia sesión para escribir"
           description="Con tu cuenta, tus consultas y nuestras respuestas quedan en Mis tickets."
           trigger={
-            <Button type="button" size="lg" className="mx-auto px-8">
+            <Button type="button" size="lg" className="px-8">
               <IconLogin2 className="size-4" />
               Iniciar sesión
             </Button>
@@ -402,11 +402,7 @@ export function SupportContactPanel({
             <div className="absolute inset-0 grid place-items-center bg-card p-6 text-center" inert={wipe !== null}>
               <div>
                 <p className="text-sm text-muted-foreground mb-4">¿Tienes dudas sobre cómo manejamos tu información?</p>
-                <Button
-                  type="button"
-                  onClick={() => transitionTo("form")}
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-primary px-8 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-                >
+                <Button type="button" size="lg" onClick={() => transitionTo("form")} className="px-8">
                   <IconMessageCircle className="size-4" />
                   {triggerLabel}
                 </Button>
@@ -443,18 +439,12 @@ export function SupportContactPanel({
                   )}
                   <div className="flex flex-wrap gap-2 pt-2">
                     {trackingPath && (
-                      <Link
-                        to={trackingPath}
-                        className="inline-flex h-8 items-center justify-center gap-1 rounded-xl bg-secondary/70 px-3 text-sm font-medium text-secondary-foreground/80 transition-colors hover:bg-primary hover:text-primary-foreground"
-                      >
+                      <Link to={trackingPath} className={buttonVariants({ variant: "secondary", size: "sm" })}>
                         Abrir el ticket
                       </Link>
                     )}
                     {isAuthed && (
-                      <Link
-                        to="/ajustes/tickets"
-                        className="inline-flex h-8 items-center justify-center gap-1 rounded-xl bg-secondary/70 px-3 text-sm font-medium text-secondary-foreground/80 transition-colors hover:bg-primary hover:text-primary-foreground"
-                      >
+                      <Link to="/ajustes/tickets" className={buttonVariants({ variant: "secondary", size: "sm" })}>
                         Ver mis tickets
                       </Link>
                     )}

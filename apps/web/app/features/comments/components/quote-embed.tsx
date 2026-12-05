@@ -8,6 +8,7 @@ import { Link } from "react-router";
 import { useQuote } from "~/features/quote/hooks/useQuotes";
 import { AsyncImage } from "~/shared/components/primitives/async-image";
 import { Badge } from "~/shared/components/primitives/badge";
+import { buttonVariants } from "~/shared/components/primitives/button";
 import { DURATION, EASE_IN_OUT, EASE_OUT } from "~/shared/lib/motion";
 import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
@@ -258,11 +259,7 @@ function QuoteQuickViewContent({ quote, quoteId, onClose, titleId }: QuoteQuickV
           to={`/cotizacion/${quoteId}`}
           prefetch="intent"
           onClick={onClose}
-          className={cn(
-            "w-full inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5",
-            "bg-primary text-primary-foreground text-sm font-medium",
-            "hover:bg-primary/90 transition-colors",
-          )}
+          className={buttonVariants({ size: "lg", className: "w-full" })}
         >
           Ver cotización completa
           <IconArrowUpRight className="size-4" />
