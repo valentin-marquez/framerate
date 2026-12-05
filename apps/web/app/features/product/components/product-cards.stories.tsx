@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { cardCases } from "~/shared/storybook/fixtures";
+import { cardCases, worstCardCases } from "~/shared/storybook/fixtures";
 import { ProductCard, ProductCardSkeleton } from "./product-card";
 
 const meta = { title: "Producto/Tarjeta", id: "tarjeta", parameters: { layout: "padded" } } satisfies Meta;
@@ -48,6 +48,32 @@ export const Cargando: Story = {
       <ProductCardSkeleton />
       <ProductCardSkeleton />
       <ProductCardSkeleton />
+    </div>
+  ),
+};
+
+/** Datos extremos reales (ver `worstCardCases`): en la grilla de tres columnas, que es la más angosta por tarjeta. */
+export const PeorCaso: Story = {
+  name: "Peor caso",
+  render: () => (
+    <div className="grid gap-x-3 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+      {worstCardCases.map((c) => (
+        <div key={c.label} className="space-y-2">
+          <ProductCard product={c.product} trending={c.trending} priority />
+          <p className="text-center text-[11px] text-muted-foreground">{c.label}</p>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const PeorCasoMovil: Story = {
+  name: "Peor caso, 320 px",
+  render: () => (
+    <div className="grid w-[320px] gap-3">
+      {worstCardCases.map((c) => (
+        <ProductCard key={c.label} product={c.product} trending={c.trending} />
+      ))}
     </div>
   ),
 };

@@ -106,6 +106,73 @@ export const cardCases: { label: string; product: ProductSummary; trending?: boo
   { label: "Nombre largo", product: productStates.nombreLargo },
 ];
 
+/**
+ * Peor caso realista para la tarjeta, sacado de los extremos del catálogo en producción (diciembre de 2026): el nombre
+ * más largo (108 caracteres, sin marca, como 659 productos), la marca más larga, una tarjeta de video de estación de
+ * trabajo con baja de siete cifras, una sola tienda y RAM con tres specs. Repartidos, no todos en la primera tarjeta.
+ */
+export const worstCardCases: { label: string; product: ProductSummary; trending?: boolean }[] = [
+  {
+    label: "Nombre de 108 caracteres, sin marca ni foto",
+    product: {
+      ...productStates.fuenteDePoder,
+      id: 901,
+      slug: "nexxt-gabinete-pared",
+      category: "case",
+      brand: null,
+      attributes: {},
+      name: "NEXXT SOLUTIONS - Gabinete de Pared Fijo Nexxt Solutions NEC-FXU66B 4U, para Redes y Servidores (NEC-F4U66B)",
+      bestPrice: 189_990,
+      bestCardPrice: 199_990,
+      offerCount: 1,
+    },
+  },
+  {
+    label: "Marca larga y baja de siete cifras",
+    product: {
+      ...base0,
+      id: 902,
+      slug: "rtx-pro-6000",
+      brand: "Western Digital",
+      name: "Nvidia RTX PRO 6000 Blackwell 96GB GDDR7 Workstation Edition",
+      attributes: { chipset: "rtx pro 6000", vram: 96 },
+      bestPrice: 12_499_990,
+      bestCardPrice: 13_124_990,
+      referencePrice: 13_999_990,
+      offerCount: 36,
+    },
+  },
+  {
+    label: "RAM con tres specs y código del fabricante",
+    product: {
+      ...base0,
+      id: 903,
+      slug: "xpg-lancer-blade",
+      category: "ram",
+      brand: "ADATA",
+      imageUrl: null,
+      name: "DIMM 16 GB - DDR5 6000 MT/s - XPG Lancer Blade White - Intel XMP/AMD EXPO (AX5U6000C4816G- SLABWH)",
+      attributes: { capacity: 16, type: "ddr5", speed: 6000 },
+      bestPrice: 64_990,
+      bestCardPrice: 64_990,
+      referencePrice: null,
+      offerCount: 12,
+    },
+  },
+  {
+    label: "Sin stock, marca larga, tendencia",
+    trending: true,
+    product: {
+      ...base1,
+      id: 904,
+      slug: "fractal-sin-stock",
+      brand: "Iceberg Thermal",
+      bestPrice: null,
+      bestCardPrice: null,
+    },
+  },
+];
+
 const category = (id: CategoryItem["id"], productCount: number): CategoryItem => ({
   id,
   slug: CATEGORY_SLUGS[id],

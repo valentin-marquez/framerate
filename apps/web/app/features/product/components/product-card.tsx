@@ -169,8 +169,13 @@ export function ProductCard({ product, priority = false, trending = false, class
           <div className="flex h-5 items-center gap-2">
             {product.brand && <span className="truncate text-muted-foreground text-xs">{product.brand}</span>}
             {drop && (
-              <span className="shrink-0 rounded-full bg-emerald-500/10 px-1.5 py-0.5 font-medium text-[11px] text-emerald-700 tabular-nums dark:text-emerald-400">
-                Bajó {formatCLP(drop.amount)} ({drop.percent}%)
+              // Sólo el porcentaje: con el monto, en la grilla de tres columnas la marca quedaba en "W…". El monto se
+              // lee en el pie (precio actual y habitual tachado) y en el title.
+              <span
+                title={`Bajó ${formatCLP(drop.amount)}`}
+                className="shrink-0 rounded-full bg-emerald-500/10 px-1.5 py-0.5 font-medium text-[11px] text-emerald-700 tabular-nums dark:text-emerald-400"
+              >
+                Bajó {drop.percent}%
               </span>
             )}
             {trending && !drop && (
@@ -209,7 +214,8 @@ export function ProductCard({ product, priority = false, trending = false, class
         </div>
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-3 border-border border-t px-3 py-2.5">
+      {/* Envuelve en vez de encimar: con zoom o en una columna angosta, el botón baja antes de tapar el precio. */}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-border border-t px-3 py-2.5">
         <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-baseline gap-x-2">
             {bestPrice ? (
