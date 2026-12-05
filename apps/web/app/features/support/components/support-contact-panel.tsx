@@ -209,14 +209,15 @@ export function SupportContactPanel({
   const covered = wipe === "cover";
 
   // Onda 1 (primary): entra primero al cubrir, sale última al revelar.
-  const layer1Scale = covered ? 1 : 0;
+  // Transform en texto y no `scale`: en motion 12 el atajo corre en el hilo principal, y el barrido coincide con el envío.
+  const layer1Transform = covered ? "scale(1)" : "scale(0)";
   const layer1Transition: Transition = {
     duration: covered ? DURATION.fast : DURATION.base,
     ease: EASE_OUT,
     delay: covered ? 0 : REVEAL_LAYER_GAP,
   };
   // Onda 2 (card): entra última al cubrir, sale primera al revelar.
-  const layer2Scale = covered ? 1 : 0;
+  const layer2Transform = covered ? "scale(1)" : "scale(0)";
   const layer2Transition: Transition = {
     duration: covered ? DURATION.fast : DURATION.base,
     ease: EASE_OUT,
@@ -470,19 +471,17 @@ export function SupportContactPanel({
           <m.div
             aria-hidden
             initial={false}
-            animate={{ scale: layer1Scale }}
+            animate={{ transform: layer1Transform }}
             transition={layer1Transition}
             onAnimationComplete={onRevealLayerDone}
-            style={{ willChange: "transform" }}
             className={cn(WIPE_CIRCLE_CLASS, "z-20 bg-primary")}
           />
           <m.div
             aria-hidden
             initial={false}
-            animate={{ scale: layer2Scale }}
+            animate={{ transform: layer2Transform }}
             transition={layer2Transition}
             onAnimationComplete={onCoverLayerDone}
-            style={{ willChange: "transform" }}
             className={cn(WIPE_CIRCLE_CLASS, "z-30 bg-card")}
           />
         </div>
