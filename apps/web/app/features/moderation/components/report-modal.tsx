@@ -13,6 +13,7 @@ import {
 } from "~/shared/components/primitives/dialog";
 import { Label } from "~/shared/components/primitives/label";
 import { Textarea } from "~/shared/components/primitives/textarea";
+import { SwapText } from "~/shared/components/swap-text";
 import { ApiError } from "~/shared/lib/api";
 import { cn } from "~/shared/lib/utils";
 import { REASON_LABELS, REASONS_BY_TARGET, reportsClient } from "../services/reports";
@@ -119,7 +120,7 @@ export function ReportModal({ open, onOpenChange, targetType, targetId, contextL
             </Button>
             <Button type="submit" disabled={submitting || !reason}>
               {submitting ? <IconLoader2 className="size-4 animate-spin" /> : null}
-              {submitting ? "Enviando..." : "Enviar reporte"}
+              <SwapText busy={submitting} idle="Enviar reporte" busyText="Enviando…" />
             </Button>
           </DialogFooter>
         </form>

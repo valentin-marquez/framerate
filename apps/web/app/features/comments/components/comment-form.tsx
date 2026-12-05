@@ -8,6 +8,7 @@ import {
   type SlashState,
 } from "~/features/comments/components/slash-quote-picker";
 import { Button } from "~/shared/components/primitives/button";
+import { SwapText } from "~/shared/components/swap-text";
 import { cn } from "~/shared/lib/utils";
 
 interface CommentFormProps {
@@ -197,7 +198,7 @@ export function CommentForm({
                     </Button>
                   )}
                   <Button size="sm" onClick={handle} disabled={!canSubmit}>
-                    {submitting || busy ? "Enviando…" : submitLabel}
+                    <SwapText busy={submitting || !!busy} idle={submitLabel} busyText="Enviando…" />
                   </Button>
                 </div>
               </div>

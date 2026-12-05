@@ -8,6 +8,7 @@ import {
 import { Button } from "~/shared/components/primitives/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/shared/components/primitives/card";
 import { Textarea } from "~/shared/components/primitives/textarea";
+import { SwapText } from "~/shared/components/swap-text";
 import { RatingStars } from "./rating-stars";
 
 interface ReviewFormProps {
@@ -113,7 +114,7 @@ export function ReviewForm({ storeSlug, existing, onDone }: ReviewFormProps) {
               </Button>
             )}
             <Button type="submit" disabled={submitting || rating === 0}>
-              {submitting ? "Guardando..." : existing ? "Actualizar" : "Publicar"}
+              <SwapText busy={submitting} idle={existing ? "Actualizar" : "Publicar"} busyText="Guardando…" />
             </Button>
           </div>
         </form>

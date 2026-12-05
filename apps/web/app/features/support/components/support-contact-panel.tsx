@@ -11,6 +11,7 @@ import { Button, buttonVariants } from "~/shared/components/primitives/button";
 import { Input } from "~/shared/components/primitives/input";
 import { Label } from "~/shared/components/primitives/label";
 import { Textarea } from "~/shared/components/primitives/textarea";
+import { SwapText } from "~/shared/components/swap-text";
 import { ApiError } from "~/shared/lib/api";
 import { DURATION, EASE_OUT } from "~/shared/lib/motion";
 import { cn } from "~/shared/lib/utils";
@@ -390,7 +391,7 @@ export function SupportContactPanel({
                   </Button>
                   <Button type="submit" size="sm" disabled={submitting || (!isAuthed && !turnstileToken)}>
                     {submitting ? <IconLoader2 className="size-4 animate-spin" /> : <IconCheck className="size-4" />}
-                    {submitting ? "Enviando…" : "Enviar"}
+                    <SwapText busy={submitting} idle="Enviar" busyText="Enviando…" />
                   </Button>
                 </div>
               </form>

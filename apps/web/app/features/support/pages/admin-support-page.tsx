@@ -17,6 +17,7 @@ import { Label } from "~/shared/components/primitives/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shared/components/primitives/select";
 import { Switch } from "~/shared/components/primitives/switch";
 import { Textarea } from "~/shared/components/primitives/textarea";
+import { SwapText } from "~/shared/components/swap-text";
 import { ApiError, api } from "~/shared/lib/api";
 import { cn } from "~/shared/lib/utils";
 import { formatDateTime } from "~/shared/utils/format";
@@ -443,7 +444,7 @@ function TicketThread({ ticketId, team, currentUserId }: TicketThreadProps) {
               </div>
               <Button size="sm" onClick={sendReply} disabled={sending || reply.trim().length === 0}>
                 {sending ? <IconLoader2 className="size-4 animate-spin" /> : <IconCheck className="size-4" />}
-                {sending ? "Enviando…" : "Enviar"}
+                <SwapText busy={sending} idle="Enviar" busyText="Enviando…" />
               </Button>
             </div>
           </footer>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { type StoreReview, useUpdateStoreReview } from "~/features/store-reviews/services/store-reviews";
 import { Button } from "~/shared/components/primitives/button";
 import { Textarea } from "~/shared/components/primitives/textarea";
+import { SwapText } from "~/shared/components/swap-text";
 
 interface OwnerResponseFormProps {
   storeSlug: string;
@@ -62,7 +63,11 @@ export function OwnerResponseForm({ storeSlug, review, onDone }: OwnerResponseFo
           </Button>
         )}
         <Button type="submit" size="sm" disabled={updateMut.isPending}>
-          {updateMut.isPending ? "Guardando..." : review.owner_response ? "Actualizar" : "Publicar"}
+          <SwapText
+            busy={updateMut.isPending}
+            idle={review.owner_response ? "Actualizar" : "Publicar"}
+            busyText="Guardando…"
+          />
         </Button>
       </div>
     </form>

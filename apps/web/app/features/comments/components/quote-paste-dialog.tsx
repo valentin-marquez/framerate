@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/shared/components/primitives/dialog";
+import { SwapText } from "~/shared/components/swap-text";
 
 // ponytail: hacer pública una cotización necesita PATCH /v1/quotes/:id, que llega con la entrega 2 de #25. Hasta entonces
 // el aviso queda apagado para no llamar a una ruta que no existe.
@@ -135,7 +136,7 @@ export function useQuotePasteWatcher() {
           </Button>
           <Button onClick={confirm} disabled={publish.isPending} className="gap-1.5">
             <IconLockOpen className="size-4" />
-            {publish.isPending ? "Publicando…" : "Hacer pública"}
+            <SwapText busy={publish.isPending} idle="Hacer pública" busyText="Publicando…" />
           </Button>
         </DialogFooter>
       </DialogContent>

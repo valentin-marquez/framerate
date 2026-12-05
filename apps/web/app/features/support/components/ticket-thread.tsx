@@ -5,6 +5,7 @@ import { useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { Button } from "~/shared/components/primitives/button";
 import { Textarea } from "~/shared/components/primitives/textarea";
+import { SwapText } from "~/shared/components/swap-text";
 import { ApiError } from "~/shared/lib/api";
 import { cn } from "~/shared/lib/utils";
 import { formatDateTime } from "~/shared/utils/format";
@@ -70,7 +71,7 @@ export function TicketThread({ ticket, token }: TicketThreadProps) {
           <div className="flex justify-end">
             <Button size="sm" onClick={sendReply} disabled={sending || reply.trim().length === 0}>
               {sending ? <IconLoader2 className="size-4 animate-spin" /> : <IconCheck className="size-4" />}
-              {sending ? "Enviando…" : "Responder"}
+              <SwapText busy={sending} idle="Responder" busyText="Enviando…" />
             </Button>
           </div>
         </div>
