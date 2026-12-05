@@ -7,22 +7,14 @@ export const TEXT_STYLES = [
   "title-h4",
   "title-h5",
   "title-h6",
-  "label-xl",
-  "paragraph-xl",
   "label-lg",
-  "paragraph-lg",
   "label-md",
   "paragraph-md",
   "label-sm",
   "paragraph-sm",
   "label-xs",
   "paragraph-xs",
-  "subheading-md",
-  "subheading-sm",
-  "subheading-xs",
-  "subheading-2xs",
-  "doc-label",
-  "doc-paragraph",
+  "label-2xs",
 ] as const;
 
 export default { extend: { classGroups: { "font-size": [{ text: [...TEXT_STYLES] }] } } };

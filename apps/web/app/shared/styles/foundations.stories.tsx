@@ -61,13 +61,8 @@ export const Estados: Story = {
 
 const TYPE_GROUPS = [
   ["Title", ["text-title-h1", "text-title-h2", "text-title-h3", "text-title-h4", "text-title-h5", "text-title-h6"]],
-  ["Label", ["text-label-xl", "text-label-lg", "text-label-md", "text-label-sm", "text-label-xs"]],
-  [
-    "Paragraph",
-    ["text-paragraph-xl", "text-paragraph-lg", "text-paragraph-md", "text-paragraph-sm", "text-paragraph-xs"],
-  ],
-  ["Subheading", ["text-subheading-md", "text-subheading-sm", "text-subheading-xs", "text-subheading-2xs"]],
-  ["Doc", ["text-doc-label", "text-doc-paragraph"]],
+  ["Label", ["text-label-lg", "text-label-md", "text-label-sm", "text-label-xs", "text-label-2xs"]],
+  ["Paragraph", ["text-paragraph-md", "text-paragraph-sm", "text-paragraph-xs"]],
 ] as const;
 
 /** Lee los valores ya aplicados, así la historia no repite lo que dice app.css. */
@@ -90,9 +85,6 @@ function TypeRow({ style }: { style: string }) {
       <p ref={ref} className={cn("text-foreground", style)}>
         Compara precios de PC en Chile
       </p>
-      {style.startsWith("text-subheading") && (
-        <p className={cn("text-foreground uppercase sm:col-start-2", style)}>Tarjetas de video</p>
-      )}
     </div>
   );
 }
@@ -102,19 +94,19 @@ export const Tipografia: Story = {
   render: () => (
     <div className="space-y-10">
       <p className="max-w-prose text-paragraph-sm text-muted-foreground">
-        Escala de AlignUI: cada estilo lleva tamaño, alto de línea, interletrado y peso en una sola clase. Las escalas
-        de Tailwind que coinciden (text-sm, text-base, text-lg) toman su interletrado.
+        Cada estilo lleva tamaño, alto de línea, interletrado y peso en una sola clase. Calibrada para Satoshi: el texto
+        va sin interletrado y sólo los títulos lo cierran; h1 a h4 se achican con el ancho de la pantalla.
       </p>
       {TYPE_GROUPS.map(([group, styles]) => (
         <section key={group} className="space-y-5">
-          <h3 className="text-subheading-sm text-muted-foreground uppercase">{group}</h3>
+          <h3 className="text-label-xs text-muted-foreground">{group}</h3>
           {styles.map((style) => (
             <TypeRow key={style} style={style} />
           ))}
         </section>
       ))}
       <section className="space-y-3">
-        <h3 className="text-subheading-sm text-muted-foreground uppercase">Cifras</h3>
+        <h3 className="text-label-xs text-muted-foreground">Cifras</h3>
         <p className="font-medium text-base tabular-nums">$1.279.990 $879.990 $89.990</p>
       </section>
     </div>
