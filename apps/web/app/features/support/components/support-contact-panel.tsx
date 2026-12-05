@@ -192,7 +192,7 @@ export function SupportContactPanel({
           title="Inicia sesión para escribir"
           description="Con tu cuenta, tus consultas y nuestras respuestas quedan en Mis tickets."
           trigger={
-            <Button type="button" className="h-10 rounded-xl px-8">
+            <Button type="button" size="lg" className="mx-auto px-8">
               <IconLogin2 className="size-4" />
               Iniciar sesión
             </Button>
