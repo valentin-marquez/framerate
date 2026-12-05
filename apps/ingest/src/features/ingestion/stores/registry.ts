@@ -1029,6 +1029,8 @@ export const STORES: readonly StoreDefinition[] = [
     slug: "kdtec",
     name: "KDTEC",
     url: "https://kdtec.cl",
+    // Anti-bot activo: se respeta, no se salta. Vuelve si la tienda lo quita.
+    pausedReason: "Cloudflare responde con desafío anti-bot a todo el sitio, Store API incluida (desde el 04-12-2026)",
     // Desde la red residencial (la del relay) no abre ni el TCP; desde los Workers responde (19-10-2026).
     // La Store API responde en ~1 s, pero algunas fichas dan 524 tras dos minutos: el listado no las pide.
     minIntervalMs: 5000,
