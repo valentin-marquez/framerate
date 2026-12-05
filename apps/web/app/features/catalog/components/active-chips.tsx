@@ -87,7 +87,7 @@ export function ActiveChips({ brands, definitions }: { brands: BrandCount[]; def
             aria-hidden="true"
             onAnimationEnd={() => setGhosts((gs) => gs.filter((g) => g.label !== item.label))}
             style={{ animationDelay: `${item.delay}ms` }}
-            className="pointer-events-none inline-flex items-center gap-1 rounded-full bg-secondary/60 px-3 py-1 text-foreground text-xs fade-out-0 zoom-out-90 animate-out fill-mode-forwards duration-100"
+            className="pointer-events-none inline-flex items-center gap-1 rounded-full bg-secondary/60 px-3 py-1 text-foreground text-xs fade-out-0 zoom-out-90 animate-out fill-mode-forwards duration-100 ease-out"
           >
             {item.label}
             <IconX className="size-3 text-muted-foreground" />
@@ -97,7 +97,7 @@ export function ActiveChips({ brands, definitions }: { brands: BrandCount[]; def
             key={item.label}
             type="button"
             onClick={() => remove([item.label], item.clear)}
-            className="inline-flex items-center gap-1 rounded-full bg-secondary/60 px-3 py-1 text-foreground text-xs transition-colors hover:bg-secondary fade-in-0 zoom-in-90 animate-in duration-fast"
+            className="inline-flex items-center gap-1 rounded-full bg-secondary/60 px-3 py-1 text-foreground text-xs transition-colors hover:bg-secondary fade-in-0 zoom-in-90 animate-in duration-fast ease-out"
           >
             {item.label}
             <IconX className="size-3 text-muted-foreground" />

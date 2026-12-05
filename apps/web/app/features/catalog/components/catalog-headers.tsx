@@ -68,12 +68,15 @@ export function SearchHeader({
       {/* Al buscar mientras se escribe, título y conteo cambian en el lugar: la key los vuelve a montar y entran
           con un deslizamiento corto (transitions.dev, "text states swap" y "number pop-in", sin desenfoque). */}
       <h1 className="text-title-h4 text-foreground md:text-title-h3">
-        <span key={search ?? ""} className="inline-block slide-in-from-bottom-1 fade-in-0 animate-in duration-fast">
+        <span
+          key={search ?? ""}
+          className="inline-block slide-in-from-bottom-1 fade-in-0 animate-in duration-fast ease-out"
+        >
           {search ? `“${search}”` : view ? VIEW_TITLES[view] : "Todo el catálogo"}
         </span>
       </h1>
       <p className="text-muted-foreground text-sm">
-        <span key={total} className="inline-block slide-in-from-bottom-1 fade-in-0 animate-in duration-fast">
+        <span key={total} className="inline-block slide-in-from-bottom-1 fade-in-0 animate-in duration-fast ease-out">
           {total > 0
             ? `${total.toLocaleString("es-CL")} ${total === 1 ? "producto" : "productos"} de las tiendas de Chile`
             : search

@@ -326,7 +326,7 @@ function RailGroup({ className, children }: { className?: string; children: Reac
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute inset-x-0 top-0 rounded-xl bg-secondary",
-          indicator.animate && "transition-[transform,opacity] duration-300 ease-[var(--badge-pop-ease)]",
+          indicator.animate && "transition-[transform,opacity] duration-base ease-in-out",
         )}
         style={{
           height: indicator.height,

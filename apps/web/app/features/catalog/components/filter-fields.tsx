@@ -51,7 +51,7 @@ function Option({
       {/* El conteo nuevo entra con un pop corto al filtrar. */}
       <span
         key={option.count}
-        className="text-muted-foreground text-paragraph-xs tabular-nums fade-in-0 zoom-in-90 animate-in duration-fast"
+        className="text-muted-foreground text-paragraph-xs tabular-nums fade-in-0 zoom-in-90 animate-in duration-fast ease-out"
       >
         {option.count.toLocaleString("es-CL")}
       </span>
@@ -221,7 +221,7 @@ export function FilterField({ inline, ...given }: FieldProps & { inline?: boolea
           {chips}
         </div>
         {open && (
-          <div className="mt-1 rounded-2xl border border-border/60 bg-card/40 p-2 fade-in-0 animate-in duration-fast">
+          <div className="mt-1 rounded-2xl border border-border/60 bg-card/40 p-2 fade-in-0 animate-in duration-fast ease-out">
             <OptionList {...props} />
           </div>
         )}

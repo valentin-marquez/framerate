@@ -296,7 +296,7 @@ function TourPopover({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [pos, setPos] = useState<{ x: number; y: number; moving: boolean } | null>(null);
   const s = TOUR[step];
   const last = step === TOUR.length - 1;
 
@@ -313,7 +313,8 @@ function TourPopover({
     if (t.bottom + 10 + h > window.innerHeight) y = t.top - r.top - h - 10;
     if (t.top - h - 10 < 0 && y < 0) y = Math.min(Math.max(t.top - r.top + 12, 8), r.height - h - 8);
     const x = Math.min(Math.max(t.left - r.left, 8), r.width - pop.offsetWidth - 8);
-    setPos({ x, y });
+    // La primera ubicación es instantánea; sólo los pasos siguientes se deslizan.
+    setPos((prev) => ({ x, y, moving: prev !== null && (prev.x !== x || prev.y !== y) }));
   }, [rootRef, s]);
 
   useEffect(() => {
@@ -337,10 +338,11 @@ function TourPopover({
       aria-label={`Cómo leer el gráfico, paso ${step + 1} de ${TOUR.length}`}
       tabIndex={-1}
       className={cn(
-        "absolute top-0 left-0 z-20 w-72 max-w-[calc(100%-16px)] rounded-2xl border border-border bg-card p-4 shadow-xl outline-none transition-transform duration-base ease-in-out",
-        pos ? "animate-in fade-in-0 zoom-in-95" : "invisible",
+        "absolute top-0 left-0 z-20 w-72 max-w-[calc(100%-16px)] rounded-2xl border border-border bg-card p-4 shadow-xl outline-none",
+        pos?.moving && "transition-[translate] duration-base ease-in-out",
+        pos ? "animate-in fade-in-0 zoom-in-95 ease-out" : "invisible",
       )}
-      style={pos ? { transform: `translate(${pos.x}px, ${pos.y}px)` } : undefined}
+      style={pos ? { translate: `${pos.x}px ${pos.y}px` } : undefined}
     >
       <div className="flex items-start justify-between gap-2">
         <p className="font-semibold text-foreground text-sm">{s.title}</p>
@@ -360,7 +362,7 @@ function TourPopover({
             <span
               key={t.title}
               className={cn(
-                "h-1.5 rounded-full transition-[width,background-color]",
+                "h-1.5 rounded-full transition-colors",
                 i === step ? "w-4 bg-foreground" : "w-1.5 bg-border",
               )}
             />

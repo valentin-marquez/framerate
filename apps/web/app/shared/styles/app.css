@@ -527,9 +527,8 @@
   animation-delay: var(--delay, 0ms);
 }
 
-/* Curvas con rebote para los momentos raros (aviso nuevo en el riel, ícono de "sin resultados"). */
+/* Curva con rebote para un momento raro: el ícono de "sin resultados". */
 :root {
-  --badge-pop-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
   --check-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 

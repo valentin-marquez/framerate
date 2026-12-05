@@ -199,7 +199,7 @@ export function AddToQuoteDialog({ product, closing, onClose, onClosed }: AddToQ
       <div
         aria-hidden
         className={cn(
-          "absolute inset-0 bg-black/50 duration-200 fill-mode-forwards",
+          "absolute inset-0 bg-black/50 duration-200 ease-out fill-mode-forwards",
           closing ? "animate-out fade-out-0" : "animate-in fade-in-0",
         )}
         onClick={onClose}

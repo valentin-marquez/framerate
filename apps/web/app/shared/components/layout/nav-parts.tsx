@@ -36,7 +36,7 @@ export function TimeGradient() {
     <div
       key={time}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-50 fade-in-0 animate-in duration-700 ease-out"
+      className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-50 fade-in-0 animate-in duration-slow ease-out"
       style={{ background: GRADIENTS[time] }}
     />
   );
