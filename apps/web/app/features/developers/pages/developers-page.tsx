@@ -1,8 +1,9 @@
 import { MCP_TOOLS, MCP_URL } from "@framerate/contracts";
-import { IconCheck, IconCopy, IconGauge, IconMessageQuestion, IconPlug, IconTool } from "@tabler/icons-react";
+import { IconGauge, IconMessageQuestion, IconPlug, IconTool } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 import { z } from "zod";
 import { CopyField } from "~/shared/components/copy-field";
+import { CopyIcon } from "~/shared/components/copy-icon";
 import { Button } from "~/shared/components/primitives/button";
 import { Separator } from "~/shared/components/primitives/separator";
 import { cn } from "~/shared/lib/utils";
@@ -133,7 +134,7 @@ function CodeBlock({ file, text }: { file?: string; text: string }) {
             setTimeout(() => setCopied(false), 1500);
           }}
         >
-          {copied ? <IconCheck className="size-3.5 text-primary" /> : <IconCopy className="size-3.5" />}
+          <CopyIcon copied={copied} />
         </Button>
       </div>
       <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed">{text}</pre>

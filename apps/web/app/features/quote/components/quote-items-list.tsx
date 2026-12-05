@@ -447,7 +447,7 @@ export function QuoteItemsList({ quote, isOwner, onChooseCheapest, onCondense, .
           <span />
         </div>
       )}
-      <ul className="divide-y divide-border">
+      <ul data-quote-rows className="divide-y divide-border">
         {filled.flatMap((slot) => {
           const inSlot = items.filter((i) => i.slot === slot);
           const shown = isAdditiveSlot(slot) ? inSlot : inSlot.filter((i) => i.isSelected);
@@ -471,7 +471,7 @@ export function QuoteItemsList({ quote, isOwner, onChooseCheapest, onCondense, .
         )}
       </ul>
       {count > 0 && (
-        <div className="flex items-center justify-end gap-3 border-border border-t px-3 py-2.5">
+        <div data-quote-rows-footer className="flex items-center justify-end gap-3 border-border border-t px-3 py-2.5">
           <span className="text-muted-foreground text-label-xs">
             Total ({t(count === 1 ? "quote_components_one" : "profile_components_count", { count })})
           </span>

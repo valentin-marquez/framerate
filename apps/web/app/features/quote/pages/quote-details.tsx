@@ -8,6 +8,7 @@ import {
 } from "@framerate/contracts";
 import { IconShare } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { useUser } from "~/features/auth/hooks/useAuth";
@@ -278,7 +279,7 @@ export default function QuoteRoute({ loaderData }: Route.ComponentProps) {
   };
 
   const handleRemove = (item: QuoteItem) => {
-    showItems(quote.items.filter((i) => i.id !== item.id));
+    withRowsTransition(() => showItems(quote.items.filter((i) => i.id !== item.id)));
     inFlight.current += 1;
     removeItem.mutate(
       { quoteId: quote.id, itemId: item.id },
@@ -308,7 +309,7 @@ export default function QuoteRoute({ loaderData }: Route.ComponentProps) {
       if (back && Object.keys(data).length > 0) {
         detail = await updateItem.mutateAsync({ quoteId: quote.id, itemId: back.id, data });
       }
-      settle(detail);
+      withRowsTransition(() => settle(detail));
     } catch {
       fail(t("quote_update_error"));
     }
@@ -394,4 +395,13 @@ export default function QuoteRoute({ loaderData }: Route.ComponentProps) {
       </div>
     </div>
   );
+}
+
+/**
+ * Quitar o devolver una fila: la que sale se desvanece y las de abajo se deslizan a su lugar (reglas
+ * `quote-rows` en app.css). Sin el tipo de View Transition (navegadores viejos), el cambio es instantáneo.
+ */
+function withRowsTransition(update: () => void) {
+  if (typeof ViewTransition === "undefined" || !("types" in ViewTransition.prototype)) return update();
+  document.startViewTransition({ update: () => flushSync(update), types: ["quote-rows"] });
 }

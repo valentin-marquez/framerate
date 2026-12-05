@@ -250,7 +250,7 @@ export function ClaimWizard({ initialClaim, initialStore, onDone, onCancel }: Cl
             {step === "verified" ? (
               <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
                 <div className="flex items-center gap-2 font-medium text-primary text-sm">
-                  <IconCircleCheckFilled className="size-4" />
+                  <IconCircleCheckFilled className="t-success size-4" />
                   Dominio verificado
                 </div>
                 <p className="mt-1 text-muted-foreground text-sm">
@@ -299,7 +299,7 @@ export function ClaimWizard({ initialClaim, initialStore, onDone, onCancel }: Cl
 
         {step === "confirmed" && (
           <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 text-center">
-            <IconCircleCheckFilled className="mx-auto size-8 text-primary" />
+            <IconCircleCheckFilled className="t-success mx-auto size-8 text-primary" />
             <p className="mt-2 font-medium">¡Propiedad confirmada!</p>
             <p className="mt-1 text-muted-foreground text-sm">
               Ya puedes editar la tienda desde su panel de administración.

@@ -527,7 +527,7 @@
   animation-delay: var(--delay, 0ms);
 }
 
-/* Curva con rebote para un momento raro: el ícono de "sin resultados". */
+/* Curva con rebote para momentos raros: el ícono de "sin resultados" y el ✓ de una tienda verificada. */
 :root {
   --check-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
 }
@@ -597,6 +597,18 @@
 }
 .t-results > :nth-child(n + 7) {
   animation-delay: 150ms;
+}
+
+/* Tienda verificada (momento raro: una vez por tienda): el ✓ aparece girando un poco y se asienta con rebote,
+   cuando la pantalla del paso ya terminó de entrar. */
+@keyframes t-success {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(0.9);
+  }
+}
+.t-success {
+  animation: t-success var(--transition-duration-slow) var(--check-ease-bob) 100ms both;
 }
 
 /* Sin resultados (momento raro: se permite rebote): el ícono cae girando y se asienta, el texto lo sigue. */
@@ -988,6 +1000,44 @@
 ::view-transition-new(product-photo) {
   height: 100%;
   object-fit: cover;
+}
+
+/* Filas de la cotización al quitar o deshacer (withRowsTransition en quote-details.tsx). Los nombres existen sólo
+   durante esa transición, así no chocan con los cambios de página. El resto de la página cambia sin fundido. */
+:root:active-view-transition-type(quote-rows) [data-quote-rows] > li,
+:root:active-view-transition-type(quote-rows) [data-quote-rows-footer] {
+  view-transition-name: match-element;
+  view-transition-class: quote-row;
+}
+/* biome-ignore-start lint/correctness/noUnknownTypeSelector: `root` es el argumento del pseudo-elemento, no un tipo; Biome se confunde tras :active-view-transition-type */
+:root:active-view-transition-type(quote-rows)::view-transition-old(root),
+:root:active-view-transition-type(quote-rows)::view-transition-new(root) {
+  animation: none;
+}
+/* biome-ignore-end lint/correctness/noUnknownTypeSelector: fin */
+:root:active-view-transition-type(quote-rows)::view-transition-group(*.quote-row),
+:root:active-view-transition-type(quote-rows)::view-transition-old(*.quote-row),
+:root:active-view-transition-type(quote-rows)::view-transition-new(*.quote-row) {
+  animation-duration: var(--transition-duration-base);
+  animation-timing-function: var(--ease-in-out);
+}
+:root:active-view-transition-type(quote-rows)::view-transition-old(*.quote-row):only-child {
+  animation: quote-row-out var(--transition-duration-fast) var(--ease-out) both;
+}
+:root:active-view-transition-type(quote-rows)::view-transition-new(*.quote-row):only-child {
+  animation: quote-row-in var(--transition-duration-base) var(--ease-out) both;
+}
+@keyframes quote-row-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes quote-row-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
 }
 
 /* biome-ignore-start lint/complexity/noImportantStyles: le gana a las clases de este archivo (.enter-up, .stage-*), que pesan más que `*` */

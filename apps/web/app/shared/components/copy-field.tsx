@@ -1,5 +1,5 @@
-import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { useState } from "react";
+import { CopyIcon } from "~/shared/components/copy-icon";
 import { Button } from "~/shared/components/primitives/button";
 
 /** Valor de una línea con su etiqueta y un botón para copiarlo. */
@@ -23,7 +23,7 @@ export function CopyField({ label, value }: { label: string; value: string }) {
             setTimeout(() => setCopied(false), 1500);
           }}
         >
-          {copied ? <IconCheck className="size-3.5 text-primary" /> : <IconCopy className="size-3.5" />}
+          <CopyIcon copied={copied} />
         </Button>
       </div>
     </div>
