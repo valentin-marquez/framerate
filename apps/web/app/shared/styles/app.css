@@ -296,6 +296,12 @@
   --text-doc-paragraph--font-weight: 400;
 }
 
+/* El Cotizar de la tarjeta (96 en la home): la variante secondary de Button en reposo y la de default en hover, como
+   clase para no repetir sus clases en cada tarjeta. El degradado se va con el hover (bg-none) y el fondo pasa a negro. */
+@utility quote-button {
+  @apply border-black/10 bg-card bg-linear-to-b from-white to-black/[0.04] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_1px_2px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08)] hover:bg-primary hover:bg-none hover:text-primary-foreground dark:border-white/10 dark:bg-secondary dark:from-white/8 dark:to-transparent dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.4)] dark:hover:bg-primary dark:hover:bg-none;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
