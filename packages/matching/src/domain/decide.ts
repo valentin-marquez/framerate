@@ -45,6 +45,7 @@ const FREE_TEXT: Partial<Record<Category, readonly string[]>> = {
   case_fan: ["model"],
   keyboard: ["model"],
   mouse: ["model"],
+  microphone: ["model"],
 };
 
 export const freeTextFields = (category: string): readonly string[] => FREE_TEXT[category as Category] ?? [];

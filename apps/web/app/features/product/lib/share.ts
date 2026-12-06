@@ -96,6 +96,7 @@ const ONE: Record<Category, string> = {
   case_fan: "Ventilador",
   keyboard: "Teclado",
   mouse: "Mouse",
+  microphone: "Micrófono",
 };
 
 const ACCENT = 0x171717;

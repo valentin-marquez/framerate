@@ -310,3 +310,35 @@ describe("teclados y mouses", () => {
     expect(cheap).toMatchObject({ ok: false, reason: "price:out_of_range" });
   });
 });
+
+describe("micrófonos", () => {
+  const reason = (title: string) => {
+    const r = normalizeOffer(
+      { ...base, category: "microphone", title, mpn: null, priceCash: 60_000, priceCard: 60_000 },
+      "microphone",
+    );
+    return r.ok ? "ok" : r.reason;
+  };
+
+  test.each([
+    "Micrófono HyperX QuadCast S RGB USB",
+    "Microfono Shure MV7+ USB-C y XLR Podcast",
+    "Micrófono Condensador Fifine K669B USB para PC y Laptop",
+    "Rode PodMic Micrófono Dinámico XLR",
+  ])("de escritorio pasa: %s", (title) => {
+    expect(reason(title)).toBe("ok");
+  });
+
+  test.each([
+    "Micrófono de Solapa Boya BY-M1",
+    "Micrófono Inalámbrico DJI Mic 2",
+    "Micrófono Shotgun Rode VideoMic GO II para cámara",
+    "Audífonos Gamer HyperX Cloud II con Micrófono",
+    "Brazo Articulado para Micrófono Elgato Wave Mic Arm",
+    "Filtro Anti Pop para Micrófono",
+    "Micrófono Fifine AM8 con Brazo",
+    "Kit Micrófono con Interfaz Focusrite Scarlett Solo Studio",
+  ])("fuera de alcance va a cuarentena: %s", (title) => {
+    expect(reason(title)).not.toBe("ok");
+  });
+});

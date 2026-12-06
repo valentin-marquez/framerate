@@ -20,6 +20,7 @@ const SEARCH_NOUN: Record<Category, string> = {
   case_fan: "ventilador",
   keyboard: "teclado",
   mouse: "mouse",
+  microphone: "micrófono",
 };
 
 /** Lo que va en el panel a la derecha del riel compacto, en una categoría: su título, el buscador y los filtros. */

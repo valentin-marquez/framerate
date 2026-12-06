@@ -610,4 +610,5 @@ export const PROFILES: Record<Category, CategoryProfile> = {
   case_fan: withColor(generic, "said"),
   keyboard: withColor(generic, "said"),
   mouse: withColor(generic, "said"),
+  microphone: withColor(generic, "said"),
 };

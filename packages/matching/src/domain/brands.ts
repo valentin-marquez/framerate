@@ -140,6 +140,15 @@ const BRANDS: Record<string, string[]> = {
   Lamzu: ["lamzu"],
   Zowie: ["zowie", "benq zowie"],
   Alienware: ["alienware"],
+  // Micrófonos (#248).
+  Shure: ["shure"],
+  Rode: ["rode", "røde"],
+  "Audio-Technica": ["audio technica", "audio-technica", "audiotechnica"],
+  Blue: ["blue yeti", "blue snowball"],
+  Elgato: ["elgato"],
+  Fifine: ["fifine"],
+  Maono: ["maono"],
+  Trust: ["trust gaming", "trust gxt"],
 };
 
 /** Texto comparable: sin tildes, minúsculas, separadores unificados a un espacio. */

@@ -152,6 +152,7 @@ const FOLD_INTO: Partial<Record<Category, string>> = {
   case_fan: "model",
   keyboard: "model",
   mouse: "model",
+  microphone: "model",
   gpu: "line",
 };
 

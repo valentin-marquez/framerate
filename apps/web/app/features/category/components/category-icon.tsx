@@ -95,6 +95,12 @@ const PATHS: Record<Category, React.ReactNode> = {
       <path d="M12 2.5v6.5M6.5 9h11" />
     </>
   ),
+  microphone: (
+    <>
+      <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7" />
+    </>
+  ),
 };
 
 export function CategoryIcon({ category, className }: { category: Category; className?: string }) {

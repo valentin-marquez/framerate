@@ -32,6 +32,7 @@ export const SLOT_BY_CATEGORY: Record<Category, QuoteSlot> = {
   case_fan: "case_fan",
   keyboard: "peripherals",
   mouse: "peripherals",
+  microphone: "peripherals",
 };
 
 export const QUOTE_SLOT_LABELS: Record<QuoteSlot, string> = {

@@ -99,6 +99,14 @@ const SPECS: Record<string, [label: string, unit?: string]> = {
   width_mm: ["Ancho", "mm"],
   shape: ["Forma"],
   hand: ["Mano"],
+  // Micrófonos
+  capsule: ["Cápsula"],
+  polar_pattern: ["Patrón polar"],
+  sample_rate_khz: ["Frecuencia de muestreo", "kHz"],
+  bit_depth: ["Profundidad de bits", "bits"],
+  headphone_output: ["Salida de audífonos"],
+  mute_button: ["Botón de silencio"],
+  rgb: ["RGB"],
 };
 
 // Los códigos que escribe la referencia de ventiladores (#181); lo que no está aquí se muestra tal cual.
@@ -122,6 +130,17 @@ const VALUES: Record<string, string> = {
   "2.4ghz": "2,4 GHz",
   bluetooth: "Bluetooth",
   "2.4ghz_bluetooth": "2,4 GHz y Bluetooth",
+  // `connection`, `capsule` y `polar_pattern` de micrófonos.
+  usb: "USB",
+  xlr: "XLR",
+  usb_xlr: "USB y XLR",
+  condenser: "Condensador",
+  dynamic: "Dinámica",
+  cardioid: "Cardioide",
+  supercardioid: "Supercardioide",
+  omnidirectional: "Omnidireccional",
+  bidirectional: "Bidireccional",
+  multipattern: "Multipatrón",
   // `grip` de mouses.
   palm: "Palm",
   claw: "Claw",

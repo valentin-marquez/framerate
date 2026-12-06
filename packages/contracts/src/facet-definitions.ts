@@ -462,6 +462,38 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
       steps: [3, 5, 6, 8, 12],
     },
   ],
+  microphone: [
+    {
+      key: "connection",
+      label: "Conexión",
+      source: "specs",
+      values: { USB: "USB", XLR: "XLR" },
+      combined: { USB_XLR: ["USB", "XLR"] },
+      closed: true,
+    },
+    {
+      key: "capsule",
+      label: "Cápsula",
+      source: "specs",
+      values: { CONDENSER: "Condensador", DYNAMIC: "Dinámica" },
+      closed: true,
+    },
+    {
+      key: "polar_pattern",
+      label: "Patrón polar",
+      source: "specs",
+      values: {
+        CARDIOID: "Cardioide",
+        SUPERCARDIOID: "Supercardioide",
+        OMNIDIRECTIONAL: "Omnidireccional",
+        BIDIRECTIONAL: "Bidireccional",
+        MULTIPATTERN: "Multipatrón",
+      },
+      order: ["CARDIOID", "SUPERCARDIOID", "OMNIDIRECTIONAL", "BIDIRECTIONAL", "MULTIPATTERN"],
+      closed: true,
+    },
+    { key: "rgb", label: "RGB", values: YES_NO("Con RGB", "Sin RGB"), source: "specs" },
+  ],
 };
 
 /**

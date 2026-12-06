@@ -452,6 +452,9 @@ const EFFICIENCY: Record<string, string> = {
 const MODULAR: Record<string, string> = { full: "Modular", semi: "Semimodular" };
 const INTERFACES: Record<string, string> = { nvme: "NVMe", sata: "SATA", sas: "SAS", usb: "USB" };
 
+const MIC_CONNECTION: Record<string, string> = { usb: "USB", xlr: "XLR", usb_xlr: "USB y XLR" };
+const MIC_CAPSULE: Record<string, string> = { condenser: "Condensador", dynamic: "Dinámico" };
+
 /** Hasta cuatro datos clave de un producto para mostrar como chips en la cotización ("AM5", "8 núcleos"). */
 export function highlights(category: Category, f: Record<string, unknown>): string[] {
   const n = (key: string, unit: string) => {
@@ -490,6 +493,10 @@ export function highlights(category: Category, f: Record<string, unknown>): stri
     case_fan: () => [n("size_mm", "mm"), (num(f.quantity) ?? 1) > 1 && `${num(f.quantity)} unidades`],
     keyboard: () => [wireless, typeof f.layout === "string" && `Layout ${f.layout.toUpperCase()}`],
     mouse: () => [wireless],
+    microphone: () => [
+      MIC_CONNECTION[String(f.connection).toLowerCase()],
+      MIC_CAPSULE[String(f.capsule).toLowerCase()],
+    ],
   };
   return byCategory[category]()
     .filter((x): x is string => typeof x === "string" && x.length > 0)

@@ -213,6 +213,18 @@ export const MouseSpecsSchema = z.object({
   color: list(text),
 });
 
+export const MicrophoneSpecsSchema = z.object({
+  connection: str,
+  capsule: str,
+  polar_pattern: str,
+  sample_rate_khz: num,
+  bit_depth: int,
+  headphone_output: bool,
+  mute_button: bool,
+  rgb: bool,
+  color: list(text),
+});
+
 export const SPEC_SCHEMAS = {
   gpu: GpuSpecsSchema,
   cpu: CpuSpecsSchema,
@@ -226,6 +238,7 @@ export const SPEC_SCHEMAS = {
   case_fan: CaseFanSpecsSchema,
   keyboard: KeyboardSpecsSchema,
   mouse: MouseSpecsSchema,
+  microphone: MicrophoneSpecsSchema,
 } as const satisfies Record<Category, z.ZodObject>;
 
 export type SpecsFor<C extends Category> = z.infer<(typeof SPEC_SCHEMAS)[C]>;

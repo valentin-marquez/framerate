@@ -42,6 +42,7 @@ export const IDENTITY_FIELDS: Record<Category, readonly string[]> = {
   case_fan: ["model", "size_mm", "quantity", "color", "rgb"],
   keyboard: ["model", "layout", "wireless", "color"],
   mouse: ["model", "wireless", "color"],
+  microphone: ["model", "color"],
 };
 
 export const SPEC_FIELDS: Record<Category, readonly string[]> = {
@@ -140,6 +141,16 @@ export const SPEC_FIELDS: Record<Category, readonly string[]> = {
     "shape",
     "hand",
   ],
+  microphone: [
+    "connection",
+    "capsule",
+    "polar_pattern",
+    "sample_rate_khz",
+    "bit_depth",
+    "headphone_output",
+    "mute_button",
+    "rgb",
+  ],
 };
 
 const CONNECTIONS = ["wired", "2.4ghz", "bluetooth", "2.4ghz_bluetooth"] as const;
@@ -163,6 +174,14 @@ export const SPEC_ENUMS: Partial<Record<Category, Record<string, readonly string
     grip: ["palm", "claw", "fingertip"],
     shape: ["symmetrical", "ergonomic", "asymmetrical", "vertical"],
     hand: ["right", "left", "ambidextrous"],
+  },
+  microphone: {
+    connection: ["usb", "xlr", "usb_xlr"],
+    capsule: ["condenser", "dynamic"],
+    polar_pattern: ["cardioid", "supercardioid", "omnidirectional", "bidirectional", "multipattern"],
+    headphone_output: ["true", "false"],
+    mute_button: ["true", "false"],
+    rgb: ["true", "false"],
   },
 };
 
