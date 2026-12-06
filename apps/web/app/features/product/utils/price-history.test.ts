@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Offer, PricePoint } from "@framerate/contracts";
-import { bestOf, historyDays, niceTicks, periodFromParam, priceVerdict, summarizeHistory } from "./price-history";
+import { bestOf, historyDays, periodFromParam, priceVerdict, summarizeHistory } from "./price-history";
 
 const NOW = Date.parse("2026-09-10T15:00:00Z");
 
@@ -80,14 +80,5 @@ describe("historyDays y bestOf", () => {
     const gone = { ...point("t", 7, 300), until: "2026-09-08T18:00:00.000Z" };
     const ds = historyDays([gone, point("m", 7, 500)], [offer("m", 500)], 30, NOW);
     expect(ds.map((d) => bestOf(d, "cash")?.store)).toEqual(["t", "t", "m", "m"]);
-  });
-});
-
-describe("niceTicks", () => {
-  test("marcas redondas que cubren el rango", () => {
-    expect(niceTicks(514_299, 738_591)).toEqual([500_000, 550_000, 600_000, 650_000, 700_000, 750_000]);
-    expect(niceTicks(100, 100).length).toBeGreaterThan(1);
-    // Un rango angosto (precio casi plano) no se llena de marcas.
-    expect(niceTicks(525_000, 570_000).length).toBeLessThanOrEqual(6);
   });
 });

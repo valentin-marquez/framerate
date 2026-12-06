@@ -45,18 +45,6 @@ export function summarizeHistory(
   };
 }
 
-/** Marcas redondas del eje (1, 2, 2,5 o 5 por potencia de diez) que cubren [min, max] con unas `count` divisiones. */
-export function niceTicks(min: number, max: number, count = 4): number[] {
-  const raw = (max - min) / count || Math.abs(max) / 10 || 1;
-  const pow = 10 ** Math.floor(Math.log10(raw));
-  const m = [1, 2, 2.5, 5, 10].reduce((a, b) => (Math.abs(b * pow - raw) < Math.abs(a * pow - raw) ? b : a));
-  const step = m * pow;
-  const ticks: number[] = [];
-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) ticks.push(v);
-  while (ticks.length < 2 || (ticks.at(-1) ?? 0) < max) ticks.push((ticks.at(-1) ?? 0) + step);
-  return ticks;
-}
-
 export type Verdict = { label: string; tone: "good" | "neutral" | "bad" };
 
 export function priceVerdict(today: number, h: HistorySummary): Verdict {

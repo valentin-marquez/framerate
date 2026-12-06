@@ -1,5 +1,6 @@
 import { CATEGORY_LABELS, CATEGORY_SLUGS, type Offer, type PricePoint, type ProductDetail } from "@framerate/contracts";
 import {
+  IconArrowDown,
   IconArrowLeft,
   IconChevronDown,
   IconChevronRight,
@@ -14,7 +15,7 @@ import { useUser } from "~/features/auth/hooks/useAuth";
 import { ReportButton } from "~/features/moderation";
 import { AddToQuote } from "~/features/product/components/add-to-quote";
 import { PriceHistoryPanel } from "~/features/product/components/price-history-panel";
-import { ProductFamily } from "~/features/product/components/product-variants";
+import { ProductSpecs } from "~/features/product/components/product-specs";
 import {
   type HistorySummary,
   PERIODS,
@@ -27,7 +28,8 @@ import { StoreScore } from "~/features/store-reviews/components/store-score";
 import { AdSlot } from "~/shared/components/ad-slot";
 import { OutboundLink } from "~/shared/components/outbound-link";
 import { AsyncImage } from "~/shared/components/primitives/async-image";
-import { buttonVariants } from "~/shared/components/primitives/button";
+import { Button, buttonVariants } from "~/shared/components/primitives/button";
+import { Card, CardContent } from "~/shared/components/primitives/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shared/components/primitives/select";
 import { StoreLogo } from "~/shared/components/store-logo";
 import { useTranslation } from "~/shared/hooks/use-translation";
@@ -63,7 +65,6 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
   const outOfStock = offers.filter((o) => !o.inStock);
   const best = offers[0];
   const specs = withoutRepeats([...specRows(product.attributes, product.category), ...specLines(product.specs)]);
-  const fromKnowledge = specs.some((s) => s.knowledge);
   const summary = summarizeHistory(history, offers, period.days, now);
 
   const choosePeriod = (key: string) =>
@@ -106,79 +107,85 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
             <h1 className="text-balance text-title-h4 text-foreground">{product.name}</h1>
           </header>
 
-          <section aria-label="Precio" className="space-y-5 rounded-3xl border border-border bg-card p-5">
-            {best?.inStock ? (
-              <div className="space-y-1">
-                <p className="text-title-h3 text-foreground tabular-nums">{formatCLP(best.priceCash)}</p>
-                <PriceDropLine price={best.priceCash} reference={product.referencePrice} />
-                <p className="text-muted-foreground text-sm">
-                  Con transferencia en {best.store.name}
-                  {product.bestCardPrice !== null && product.bestCardPrice > best.priceCash && (
-                    <span className="block tabular-nums">Con tarjeta desde {formatCLP(product.bestCardPrice)}</span>
-                  )}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-1">
-                <p className="text-title-h5 text-foreground">Sin stock por ahora</p>
-                {best && (
-                  <p className="text-muted-foreground text-sm">
-                    Ninguna tienda lo tiene disponible. El último precio fue {formatCLP(best.priceCash)} en{" "}
-                    {best.store.name}.
+          <Card role="region" aria-label="Precio">
+            <CardContent className="grid gap-5 pt-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
+              {best?.inStock ? (
+                <div>
+                  <p className="text-muted-foreground text-paragraph-xs">Mejor precio hoy, en {best.store.name}</p>
+                  <p className="text-title-h3 text-foreground tabular-nums">{formatCLP(best.priceCash)}</p>
+                  <PriceDropLine price={best.priceCash} reference={product.referencePrice} />
+                  <p className="text-muted-foreground text-paragraph-sm tabular-nums">
+                    Con transferencia
+                    {product.bestCardPrice !== null && product.bestCardPrice > best.priceCash && (
+                      <span className="block">Con tarjeta desde {formatCLP(product.bestCardPrice)}</span>
+                    )}
                   </p>
-                )}
-              </div>
-            )}
-
-            {best?.inStock &&
-              (summary ? (
-                <PriceContext
-                  today={best.priceCash}
-                  summary={summary}
-                  period={period}
-                  onPeriod={choosePeriod}
-                  busy={changingPeriod}
-                />
+                </div>
               ) : (
-                <p className="rounded-2xl bg-secondary/60 px-4 py-3 text-muted-foreground text-sm">
-                  {history.length > 0
-                    ? `Lo seguimos desde el ${shortDate(history[0]?.observedAt ?? "")}. Con una semana de datos te vamos a decir si es buen precio.`
-                    : "Todavía no tenemos historial para decirte si es buen precio. Lo empezamos a seguir hoy."}
-                </p>
-              ))}
-
-            {best && (
-              <div className="flex flex-wrap gap-2">
-                <OutboundLink
-                  href={best.url}
-                  source="product_details_hero"
-                  listingId={String(best.id)}
-                  productId={String(product.id)}
-                  className={cn(
-                    buttonVariants({ variant: best.inStock ? "default" : "secondary", size: "lg" }),
-                    "flex-1 sm:flex-none",
+                <div className="space-y-1 sm:col-span-2">
+                  <p className="text-title-h5 text-foreground">Sin stock por ahora</p>
+                  {best && (
+                    <p className="text-muted-foreground text-sm">
+                      Ninguna tienda lo tiene disponible. El último precio fue {formatCLP(best.priceCash)} en{" "}
+                      {best.store.name}.
+                    </p>
                   )}
-                >
-                  {best.inStock ? `Ir a ${best.store.name}` : `Ver en ${best.store.name}`}
-                  <IconExternalLink className="size-4" />
-                </OutboundLink>
-                <AddToQuote product={product} label="long" className="h-10 flex-1 sm:flex-none" />
-              </div>
-            )}
-          </section>
+                </div>
+              )}
+
+              {best?.inStock &&
+                (summary ? (
+                  <PriceContext
+                    today={best.priceCash}
+                    summary={summary}
+                    period={period}
+                    onPeriod={choosePeriod}
+                    busy={changingPeriod}
+                  />
+                ) : (
+                  <p className="text-muted-foreground text-paragraph-sm sm:pb-1">
+                    {history.length > 0
+                      ? `Lo seguimos desde el ${shortDate(history[0]?.observedAt ?? "")}. Con una semana de datos te vamos a decir si es buen precio.`
+                      : "Todavía no tenemos historial para decirte si es buen precio. Lo empezamos a seguir hoy."}
+                  </p>
+                ))}
+
+              {best && (
+                <div className="flex flex-wrap gap-2 sm:col-span-2">
+                  <OutboundLink
+                    href={best.url}
+                    source="product_details_hero"
+                    listingId={String(best.id)}
+                    productId={String(product.id)}
+                    className={cn(
+                      buttonVariants({ variant: best.inStock ? "default" : "secondary", size: "lg" }),
+                      "flex-1 sm:flex-none",
+                    )}
+                  >
+                    {best.inStock ? `Ir a ${best.store.name}` : `Ver en ${best.store.name}`}
+                    <IconExternalLink className="size-4" />
+                  </OutboundLink>
+                  <AddToQuote product={product} label="long" className="h-10 flex-1 sm:flex-none" />
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           <section className="space-y-3">
             <h2 className="text-foreground text-label-lg">
-              {offers.length > 1 && inStock.length > 0
-                ? `Dónde comprarlo (${inStock.length} con stock)`
-                : "Dónde comprarlo"}
+              {inStock.length > 0 ? (
+                <>
+                  {inStock.length === 1 ? "1 tienda con stock" : `${inStock.length} tiendas con stock`}
+                  {outOfStock.length > 0 && (
+                    <span className="text-muted-foreground text-paragraph-sm"> y {outOfStock.length} sin stock</span>
+                  )}
+                </>
+              ) : (
+                "Dónde comprarlo"
+              )}
             </h2>
             {inStock.length > 0 && (
-              <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-                {inStock.map((o) => (
-                  <StoreRow key={o.id} offer={o} productId={product.id} now={now} />
-                ))}
-              </ul>
+              <StoreTable offers={inStock} productId={product.id} now={now} compare={inStock.length > 1} />
             )}
             {outOfStock.length > 0 && (
               <details open={inStock.length === 0} className="group">
@@ -188,11 +195,7 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
                     ? `1 tienda sin stock (${outOfStock[0]?.store.name})`
                     : `${outOfStock.length} tiendas sin stock`}
                 </summary>
-                <ul className="mt-2 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-                  {outOfStock.map((o) => (
-                    <StoreRow key={o.id} offer={o} productId={product.id} now={now} />
-                  ))}
-                </ul>
+                <StoreTable offers={outOfStock} productId={product.id} now={now} className="mt-2" />
               </details>
             )}
             {repeated.length > 0 && (
@@ -203,11 +206,7 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
                     ? `1 publicación repetida (${repeated[0]?.store.name} lo publica dos veces)`
                     : `${repeated.length} publicaciones repetidas de las mismas tiendas`}
                 </summary>
-                <ul className="mt-2 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-                  {repeated.map((o) => (
-                    <StoreRow key={o.id} offer={o} productId={product.id} now={now} />
-                  ))}
-                </ul>
+                <StoreTable offers={repeated} productId={product.id} now={now} className="mt-2" />
               </details>
             )}
             {offers.length === 0 && (
@@ -244,42 +243,13 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
           )}
         </div>
 
-        {(specs.length > 0 || product.mpn) && (
-          <section className="space-y-3 lg:col-start-1 lg:row-start-2">
-            {specs.length > 0 && (
-              <>
-                <h2 className="text-foreground text-label-lg">Ficha técnica</h2>
-                <dl className="grid grid-cols-2 gap-2">
-                  {specs.map(({ label, value, knowledge }) => (
-                    <div key={label} className="min-w-0 rounded-2xl bg-secondary/60 px-3 py-2.5">
-                      <dt className="text-muted-foreground text-xs">{label}</dt>
-                      <dd className="break-words font-medium text-foreground text-sm">
-                        {value}
-                        {knowledge && <span className="text-muted-foreground"> *</span>}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
-            )}
-            <p className="text-muted-foreground text-xs">
-              {specs.length > 0 && "Sacada de las fichas de las tiendas."}
-              {fromKnowledge && (
-                <span className="block">* Ninguna tienda lo indica: es el dato conocido del modelo.</span>
-              )}
-              {product.mpn && (
-                <span className="block">
-                  Código del fabricante <span className="font-mono">{product.mpn}</span>
-                </span>
-              )}
-            </p>
-          </section>
-        )}
+        <div className="lg:col-start-1 lg:row-start-2">
+          <ProductSpecs product={product} specs={specs} />
+        </div>
 
         {/* Bajo la ficha técnica: en teléfono queda después de precio y tiendas, que es lo que se viene a ver. En
             escritorio el anuncio ocupa el hueco que deja la columna izquierda junto a las tiendas y el historial. */}
-        <div className="space-y-6 lg:col-start-1 lg:row-start-3">
-          <ProductFamily product={product} />
+        <div className="lg:col-start-1 lg:row-start-3">
           <AdSlot slot="5052860512" className="h-[250px]" />
         </div>
       </div>
@@ -305,28 +275,25 @@ function PriceContext({
   const span = summary.max - summary.min;
   const at = span > 0 ? Math.min(1, Math.max(0, (today - summary.min) / span)) : 0.5;
   return (
-    <div
-      aria-busy={busy}
-      className={cn("space-y-3 rounded-2xl bg-secondary/60 p-4 transition-opacity", busy && "opacity-60")}
-    >
+    <div aria-busy={busy} className={cn("space-y-3 transition-opacity sm:pb-1", busy && "opacity-60")}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span
           className={cn(
-            "rounded-full px-2 py-0.5 font-medium text-xs",
-            verdict.tone === "good" && "bg-success/15 text-success",
-            verdict.tone === "neutral" && "bg-background text-foreground",
-            verdict.tone === "bad" && "bg-destructive/15 text-destructive",
+            "rounded-full px-2 py-0.5 text-label-xs",
+            verdict.tone === "good" && "bg-success/12 text-success",
+            verdict.tone === "neutral" && "bg-foreground/[0.06] text-foreground",
+            verdict.tone === "bad" && "bg-destructive/12 text-destructive",
           )}
         >
           {verdict.label}
         </span>
         {/* Si el producto se sigue hace menos que el período, se dice desde cuándo: si no, cambiar a 12 meses
             parecería no hacer nada. */}
-        <span className="text-muted-foreground">
+        <span className="order-last basis-full text-muted-foreground text-paragraph-xs">
           {summary.coversPeriod ? `Comparado con ${period.text}.` : `Con datos desde el ${shortDate(summary.since)}.`}
         </span>
         <Select value={period.key} onValueChange={(value) => onPeriod(value as string)}>
-          <SelectTrigger size="sm" aria-label="Período para comparar" className="ml-auto bg-background">
+          <SelectTrigger size="sm" aria-label="Período para comparar" className="ml-auto">
             <SelectValue>{(value: string) => periodFromParam(value).label}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -341,56 +308,144 @@ function PriceContext({
       <div className="space-y-1.5">
         <div className="relative h-1.5 rounded-full bg-gradient-to-r from-success/60 via-foreground/15 to-destructive/60">
           <span
-            className="-translate-x-1/2 -translate-y-1/2 absolute top-1/2 size-3.5 rounded-full border-2 border-card bg-foreground"
+            className="-translate-x-1/2 -translate-y-1/2 absolute top-1/2 size-3.5 rounded-full border-2 border-card bg-foreground shadow-[0_1px_2px_rgb(0_0_0/0.2)]"
             style={{ left: `${at * 100}%` }}
             title={`Hoy ${formatCLP(today)}`}
           />
         </div>
-        <div className="flex justify-between text-muted-foreground text-xs tabular-nums">
-          <span>{formatCLP(summary.min)}</span>
-          <span>{formatCLP(summary.max)}</span>
+        <div className="flex justify-between text-muted-foreground text-paragraph-xs tabular-nums">
+          <span>Más bajo {formatCLP(summary.min)}</span>
+          <span>Más alto {formatCLP(summary.max)}</span>
         </div>
       </div>
     </div>
   );
 }
 
-function StoreRow({ offer: o, productId, now }: { offer: Offer; productId: number; now: number }) {
+type PriceSort = "priceCash" | "priceCard";
+
+/**
+ * Tabla de tiendas: se ordena por transferencia o por tarjeta (quien paga en cuotas compara otra columna). Con
+ * `compare`, la diferencia contra la más barata. En teléfono sólo cabe una columna de precio: la otra va debajo.
+ */
+function StoreTable({
+  offers,
+  productId,
+  now,
+  compare,
+  className,
+}: {
+  offers: Offer[];
+  productId: number;
+  now: number;
+  compare?: boolean;
+  className?: string;
+}) {
+  const [sort, setSort] = useState<PriceSort>("priceCash");
+  const rows = offers.toSorted((a, b) => a[sort] - b[sort]);
+  const top = rows[0]?.[sort] ?? 0;
+  const other: PriceSort = sort === "priceCash" ? "priceCard" : "priceCash";
   return (
-    <li className="relative flex items-center gap-2.5 px-3 py-3 transition-colors hover:bg-secondary/40 sm:gap-3 sm:px-4">
-      <StoreLogo store={o.store} className={cn("size-9", !o.inStock && "opacity-50")} />
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <OutboundLink
-            href={o.url}
-            source="product_details_comparison"
-            listingId={String(o.id)}
-            productId={String(productId)}
-            className="block min-w-0 truncate font-medium text-foreground text-sm after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-          >
-            {o.store.name}
-          </OutboundLink>
-          <StoreScore store={o.store} link />
-        </div>
-        <p className="flex flex-wrap items-center gap-x-3 text-muted-foreground text-xs">
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span
-              aria-hidden
-              className={cn("size-1.5 shrink-0 rounded-full", o.inStock ? "bg-success" : "bg-foreground/25")}
-            />
-            {stockText(o)}
-          </span>
-          <span>{seenAgo(o.lastSeenAt, now)}</span>
-        </p>
-      </div>
-      <div className="shrink-0 text-right tabular-nums">
-        <p className={cn("font-medium", o.inStock ? "text-foreground" : "text-muted-foreground")}>
-          {formatCLP(o.priceCash)}
-        </p>
-        <p className="text-muted-foreground text-xs">Tarjeta {formatCLP(o.priceCard)}</p>
-      </div>
-      <IconExternalLink aria-hidden className="hidden size-4 shrink-0 text-muted-foreground sm:block" />
-    </li>
+    <Card className={cn("gap-0", className)}>
+      <table className="w-full text-paragraph-sm">
+        <thead>
+          <tr className="border-foreground/[0.07] border-b text-left text-muted-foreground text-paragraph-xs">
+            <th className="py-2.5 pl-4 font-normal">Tienda</th>
+            <SortHead label="Transferencia" active={sort === "priceCash"} onClick={() => setSort("priceCash")} />
+            <SortHead label="Tarjeta" active={sort === "priceCard"} onClick={() => setSort("priceCard")} />
+            {compare && <th className="hidden py-2.5 pr-4 text-right font-normal sm:table-cell">Diferencia</th>}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-foreground/[0.06]">
+          {rows.map((o, i) => (
+            <tr key={o.id} className="relative transition-colors hover:bg-foreground/[0.03]">
+              <td className="py-2 pl-4">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <StoreLogo store={o.store} className={cn("size-7 rounded-md", !o.inStock && "opacity-50")} />
+                  <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <OutboundLink
+                        href={o.url}
+                        source="product_details_comparison"
+                        listingId={String(o.id)}
+                        productId={String(productId)}
+                        className="block truncate text-foreground text-label-sm after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                      >
+                        {o.store.name}
+                      </OutboundLink>
+                      {o.store.rating && <StoreScore store={o.store} link className="relative z-10" />}
+                    </div>
+                    <p className="flex gap-x-2 text-muted-foreground text-paragraph-xs">
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "size-1.5 shrink-0 rounded-full",
+                            o.inStock ? "bg-success" : "bg-foreground/25",
+                          )}
+                        />
+                        {stockText(o)}
+                      </span>
+                      <span className="hidden sm:inline">{seenAgo(o.lastSeenAt, now)}</span>
+                    </p>
+                  </div>
+                </div>
+              </td>
+              {(["priceCash", "priceCard"] as const).map((col) => (
+                <td
+                  key={col}
+                  className={cn(
+                    "pr-3 text-right tabular-nums",
+                    col === sort
+                      ? o.inStock
+                        ? "text-foreground"
+                        : "text-muted-foreground"
+                      : "hidden text-muted-foreground sm:table-cell",
+                  )}
+                >
+                  {formatCLP(o[col])}
+                  {col === sort && (
+                    <span className="block text-muted-foreground text-paragraph-xs sm:hidden">
+                      {other === "priceCard" ? "Tarjeta" : "Transferencia"} {formatCLP(o[other])}
+                    </span>
+                  )}
+                </td>
+              ))}
+              {compare && (
+                <td className="hidden pr-4 text-right text-muted-foreground text-paragraph-xs tabular-nums sm:table-cell">
+                  {i === 0 ? (
+                    <span className="text-foreground">Más barata</span>
+                  ) : o[sort] > top ? (
+                    `+${formatCLP(o[sort] - top)}`
+                  ) : null}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Card>
+  );
+}
+
+function SortHead({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <th
+      className={cn("py-1.5 pr-3 text-right font-normal", !active && "hidden sm:table-cell")}
+      aria-sort={active ? "ascending" : "none"}
+    >
+      <button
+        type="button"
+        onClick={onClick}
+        className={cn(
+          "inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 transition-colors hover:bg-foreground/[0.05]",
+          active && "text-foreground",
+        )}
+      >
+        {label}
+        <IconArrowDown className={cn("size-3 transition-opacity", active ? "opacity-100" : "opacity-0")} />
+      </button>
+    </th>
   );
 }
 
@@ -431,15 +486,16 @@ function Breadcrumb({ category, name }: { category: ProductDetail["category"]; n
   useEffect(() => setHref(lastCategoryUrl(slug) ?? `/categoria/${slug}`), [slug]);
   return (
     <nav aria-label="Migas" className="flex items-center gap-1.5 text-muted-foreground text-xs">
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="icon-sm"
         aria-label="Volver atrás"
         // Con historial es "atrás"; si la ficha se abrió directa, lleva a la lista de su categoría.
         onClick={() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(href))}
-        className="mr-1 grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border border-border/60 transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mr-1 rounded-full"
       >
         <IconArrowLeft className="size-3.5" />
-      </button>
+      </Button>
       <Link to="/" className="shrink-0 hover:text-foreground">
         Inicio
       </Link>
