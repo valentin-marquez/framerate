@@ -182,6 +182,8 @@ export interface ProductsTable {
   image_url: string | null;
   image_key: string | null;
   image_checked_at: string | null;
+  // 1: la foto es una imagen vetada (#250) y no se muestra, ni la copia ni la URL de la tienda.
+  image_blocked: Defaulted<number>;
   best_price: number | null;
   best_price_card: number | null;
   offer_count: Defaulted<number>;

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import type { Db } from "@framerate/database";
 import { all, createTestD1, resetD1 } from "@framerate/database/testing";
-import { silentLogger } from "@framerate/kit";
+import { BLOCKED_IMAGE_HASHES, silentLogger } from "@framerate/kit";
 import {
   addSmallVariants,
   copyProductImages,
@@ -41,13 +41,60 @@ function fakeFetch(routes: Record<string, () => Response>) {
   return { fetchImage, calls };
 }
 
-/** Resizer falso: devuelve "webp-<ancho>" y anota cada ancho pedido. */
-function fakeResize(fail?: Error) {
+const BLOCKED = new Uint8Array([...PNG, 9]);
+const OTHER = new Uint8Array([...PNG, 7]);
+
+function listing(
+  productId: number,
+  externalId: string,
+  image_url: string | null,
+  extra: { in_stock?: 0 | 1; is_active?: 0 | 1 } = {},
+) {
+  return db.query
+    .insertInto("listings")
+    .values({
+      store_id: 1,
+      external_id: externalId,
+      url: `https://alfa.cl/p/${externalId}`,
+      title: externalId,
+      raw_title: null,
+      category: "gpu",
+      image_url,
+      image_urls: "[]",
+      attributes: "{}",
+      price_cash: 1000,
+      price_card: 1000,
+      in_stock: 1,
+      product_id: productId,
+      first_seen_at: T0,
+      last_seen_at: T0,
+      updated_at: T0,
+      ...extra,
+    })
+    .execute();
+}
+
+function store() {
+  return db.query
+    .insertInto("stores")
+    .values({ slug: "alfa", name: "Alfa", url: "https://alfa.cl", domain: "alfa.cl", created_at: T0 })
+    .execute();
+}
+
+/**
+ * Resizer falso: devuelve "webp-<ancho>" y anota cada ancho pedido. La huella es la de una foto vetada si la original
+ * es BLOCKED, y null con `dhash: false` (resizer viejo, sin la cabecera).
+ */
+function fakeResize(fail?: Error, { dhash = true } = {}) {
   const calls: number[] = [];
-  const resize: Resize = async (_image, width) => {
+  const resize: Resize = async (image, width) => {
     if (fail) throw fail;
     calls.push(width);
-    return new TextEncoder().encode(`webp-${width}`).buffer as ArrayBuffer;
+    const blocked = image.length === BLOCKED.length && image.every((b, i) => b === BLOCKED[i]);
+    return {
+      webp: new TextEncoder().encode(`webp-${width}`).buffer as ArrayBuffer,
+      dhash: !dhash ? null : blocked ? (BLOCKED_IMAGE_HASHES[0] as string) : "ffffffff00000000",
+    };
   };
   return { resize, calls };
 }
@@ -93,7 +140,12 @@ describe("copia de fotos de producto a R2", () => {
 
     const { resize, calls } = fakeResize();
 
-    expect(await copyProductImages(db, bucket, resize, T0, silentLogger, fetchImage)).toEqual({ copied: 2, failed: 0 });
+    expect(await copyProductImages(db, bucket, resize, T0, silentLogger, fetchImage)).toEqual({
+      refreshed: 0,
+      copied: 2,
+      blocked: 0,
+      failed: 0,
+    });
 
     const [key, small] = [...puts.keys()];
     expect(puts.size).toBe(2);
@@ -123,7 +175,12 @@ describe("copia de fotos de producto a R2", () => {
     const { bucket } = fakeBucket();
     const { resize, calls: processed } = fakeResize();
 
-    expect(await copyProductImages(db, bucket, resize, T0, silentLogger, fetchImage)).toEqual({ copied: 1, failed: 2 });
+    expect(await copyProductImages(db, bucket, resize, T0, silentLogger, fetchImage)).toEqual({
+      refreshed: 0,
+      copied: 1,
+      blocked: 0,
+      failed: 2,
+    });
     // El HTML con 200 se descarta antes de mandarlo al resizer.
     expect(processed).toEqual([800, 400]);
     const failed = (await all(db, "products")).filter((r) => r.image_key === null);
@@ -131,7 +188,9 @@ describe("copia de fotos de producto a R2", () => {
 
     calls.length = 0;
     expect(await copyProductImages(db, bucket, resize, "2026-10-01T06:00:00.000Z", silentLogger, fetchImage)).toEqual({
+      refreshed: 0,
       copied: 0,
+      blocked: 0,
       failed: 0,
     });
     expect(calls).toEqual([]);
@@ -147,10 +206,119 @@ describe("copia de fotos de producto a R2", () => {
     const { bucket, puts } = fakeBucket();
     const { resize } = fakeResize(new ResizerDown("HTTP 502"));
 
-    expect(await copyProductImages(db, bucket, resize, T0, silentLogger, fetchImage)).toEqual({ copied: 0, failed: 0 });
+    expect(await copyProductImages(db, bucket, resize, T0, silentLogger, fetchImage)).toEqual({
+      refreshed: 0,
+      copied: 0,
+      blocked: 0,
+      failed: 0,
+    });
     expect(calls).toEqual(["https://alfa.cl/a.png"]);
     expect(puts.size).toBe(0);
     expect((await all(db, "products")).map((r) => r.image_checked_at)).toEqual([null, null]);
+  });
+
+  test("foto vetada: toma la foto y la clave de otra oferta activa", async () => {
+    await store();
+    await product("a", "https://alfa.cl/placeholder.png");
+    await listing(1, "x1", "https://alfa.cl/placeholder.png");
+    await listing(1, "x2", "https://alfa.cl/inactiva.png", { is_active: 0 });
+    await listing(1, "x3", "https://alfa.cl/buena.png", { in_stock: 0 });
+    const { fetchImage, calls } = fakeFetch({
+      "https://alfa.cl/placeholder.png": () => new Response(BLOCKED),
+      "https://alfa.cl/inactiva.png": () => new Response(OTHER),
+      "https://alfa.cl/buena.png": () => new Response(OTHER),
+    });
+    const { bucket, puts } = fakeBucket();
+    const { resize } = fakeResize();
+
+    expect(await copyProductImages(db, bucket, resize, T0, silentLogger, fetchImage)).toMatchObject({
+      copied: 1,
+      blocked: 0,
+    });
+    expect(calls).toEqual(["https://alfa.cl/placeholder.png", "https://alfa.cl/buena.png"]);
+    const [key] = [...puts.keys()];
+    expect(puts.size).toBe(2);
+    expect((await all(db, "products"))[0]).toMatchObject({
+      image_url: "https://alfa.cl/buena.png",
+      image_key: key as string,
+      image_blocked: 0,
+      image_checked_at: T0,
+    });
+  });
+
+  test("foto vetada sin alternativa: queda bloqueada, sin copia, y se reintenta al día siguiente", async () => {
+    await store();
+    await product("a", "https://alfa.cl/placeholder.png");
+    await listing(1, "x1", "https://alfa.cl/placeholder.png");
+    const { fetchImage, calls } = fakeFetch({ "https://alfa.cl/placeholder.png": () => new Response(BLOCKED) });
+    const { bucket, puts } = fakeBucket();
+    const { resize } = fakeResize();
+
+    expect(await copyProductImages(db, bucket, resize, T0, silentLogger, fetchImage)).toMatchObject({
+      refreshed: 0,
+      copied: 0,
+      blocked: 1,
+    });
+    expect(puts.size).toBe(0);
+    expect((await all(db, "products"))[0]).toMatchObject({
+      image_url: "https://alfa.cl/placeholder.png",
+      image_key: null,
+      image_blocked: 1,
+      image_checked_at: T0,
+    });
+
+    calls.length = 0;
+    await copyProductImages(db, bucket, resize, "2026-10-01T06:00:00.000Z", silentLogger, fetchImage);
+    expect(calls).toEqual([]);
+    await copyProductImages(db, bucket, resize, nextDay, silentLogger, fetchImage);
+    expect(calls).toEqual(["https://alfa.cl/placeholder.png"]);
+  });
+
+  test("refresco: la foto sigue a las ofertas activas y, si la nueva falla, se conserva la copia anterior", async () => {
+    await store();
+    await product("cambio", "https://alfa.cl/vieja.png");
+    await product("rota", "https://alfa.cl/vieja.png");
+    await product("igual", "https://alfa.cl/igual.png");
+    await product("sin-ofertas", "https://alfa.cl/huerfana.png");
+    await db.query.updateTable("products").set({ image_key: "products/vieja.webp", image_checked_at: T0 }).execute();
+    await listing(1, "c1", "https://alfa.cl/nueva.png");
+    await listing(2, "r1", "https://alfa.cl/rota.png");
+    await listing(2, "r2", "https://alfa.cl/vieja.png", { is_active: 0 });
+    await listing(3, "i1", "https://alfa.cl/igual.png");
+    await listing(4, "h1", "https://alfa.cl/otra.png", { is_active: 0 });
+    const { fetchImage, calls } = fakeFetch({ "https://alfa.cl/nueva.png": () => new Response(PNG) });
+    const { bucket, puts } = fakeBucket();
+    const { resize } = fakeResize();
+
+    expect(await copyProductImages(db, bucket, resize, nextDay, silentLogger, fetchImage)).toEqual({
+      refreshed: 2,
+      copied: 1,
+      blocked: 0,
+      failed: 1,
+    });
+    expect(calls).toEqual(["https://alfa.cl/nueva.png", "https://alfa.cl/rota.png"]);
+    const [key] = [...puts.keys()];
+    const rows = await all(db, "products");
+    expect(rows.map((r) => [r.slug, r.image_url, r.image_key, r.image_checked_at])).toEqual([
+      ["cambio", "https://alfa.cl/nueva.png", key as string, nextDay],
+      ["rota", "https://alfa.cl/rota.png", "products/vieja.webp", nextDay],
+      ["igual", "https://alfa.cl/igual.png", "products/vieja.webp", T0],
+      ["sin-ofertas", "https://alfa.cl/huerfana.png", "products/vieja.webp", T0],
+    ]);
+  });
+
+  test("resizer viejo sin la cabecera x-dhash: la foto se copia como antes", async () => {
+    await product("a", "https://alfa.cl/placeholder.png");
+    const { fetchImage } = fakeFetch({ "https://alfa.cl/placeholder.png": () => new Response(BLOCKED) });
+    const { bucket, puts } = fakeBucket();
+    const { resize } = fakeResize(undefined, { dhash: false });
+
+    expect(await copyProductImages(db, bucket, resize, T0, silentLogger, fetchImage)).toMatchObject({
+      copied: 1,
+      blocked: 0,
+    });
+    expect(puts.size).toBe(2);
+    expect((await all(db, "products"))[0]?.image_key).toBe([...puts.keys()][0] as string);
   });
 
   test("relleno: agrega la de 400 a las copias viejas y no repite las que ya la tienen", async () => {

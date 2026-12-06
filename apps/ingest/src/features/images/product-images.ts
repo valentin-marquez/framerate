@@ -1,5 +1,6 @@
 import type { Db } from "@framerate/database";
-import { imageVariant, type Logger } from "@framerate/kit";
+import { imageVariant, isBlockedImage, type Logger } from "@framerate/kit";
+import { CompiledQuery } from "kysely";
 import { USER_AGENT } from "@/features/ingestion/stores/http";
 
 /** Con Cron cada 6 h, los ~4000 productos que había al estrenar esto se copian en unos 4 días. */
@@ -13,11 +14,17 @@ const PUT_OPTIONS = {
   httpMetadata: { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" },
 };
 
-/** Achica una foto a WebP del ancho dado (el resizer del servidor propio, #170). */
-export type Resize = (image: Uint8Array, width: number) => Promise<ArrayBuffer>;
+/**
+ * Achica una foto a WebP del ancho dado (el resizer del servidor propio, #170), con la huella visual de la original.
+ * Un resizer viejo no la manda: `dhash` null y la foto no se veta.
+ */
+export type Resize = (image: Uint8Array, width: number) => Promise<{ webp: ArrayBuffer; dhash: string | null }>;
 
 /** El resizer no respondió: la culpa no es de la foto, así que no se marca como fallida y se corta la corrida. */
 export class ResizerDown extends Error {}
+
+/** La foto es una de las vetadas por huella (#250): no se copia. */
+export class BlockedImage extends Error {}
 
 export function resizerClient(baseUrl: string, token: string, fetchImpl: typeof fetch = fetch): Resize {
   return async (image, width) => {
@@ -32,7 +39,7 @@ export function resizerClient(baseUrl: string, token: string, fetchImpl: typeof 
     // 422: la foto no se pudo leer (culpa de la foto). Lo demás es del resizer.
     if (res.status === 422) throw new Error(`resizer: ${await res.text()}`);
     if (!res.ok) throw new ResizerDown(`resizer: HTTP ${res.status}`);
-    return res.arrayBuffer();
+    return { webp: await res.arrayBuffer(), dhash: res.headers.get("x-dhash") };
   };
 }
 
@@ -59,10 +66,12 @@ export async function productImageKey(original: Uint8Array): Promise<string> {
 }
 
 /**
- * Copia a R2 la foto de los productos que todavía no tienen copia propia (`image_key`): la achica una sola vez con el
- * resizer, a 800 y 400 px, y cdn.framerate.cl sirve esos WebP tal cual. `image_key` se marca sólo con las dos
- * guardadas, así la web puede pedir la de 400 sin preguntar. Corre aparte de los crawls, de a una foto por vez, y lo
- * que falla (también el resizer caído) se reintenta al día siguiente; mientras tanto la API sirve la URL de la tienda.
+ * Copia a R2 la foto de los productos que todavía no tienen copia propia (`image_key`) o cuya foto cambió
+ * (`image_checked_at` nula): la achica una sola vez con el resizer, a 800 y 400 px, y cdn.framerate.cl sirve esos WebP
+ * tal cual. `image_key` se marca sólo con las dos guardadas, así la web puede pedir la de 400 sin preguntar. Corre
+ * aparte de los crawls, de a una foto por vez, y lo que falla se reintenta al día siguiente (el resizer caído, en la
+ * próxima corrida); mientras tanto la API sirve la copia anterior o la URL de la tienda. Una foto vetada se reemplaza
+ * por la de otra oferta activa; si no hay, el producto queda con `image_blocked`.
  */
 export async function copyProductImages(
   db: Db,
@@ -72,40 +81,107 @@ export async function copyProductImages(
   log: Logger,
   fetchImage: typeof fetch = fetch,
 ) {
+  // La foto sigue a las ofertas: si la tienda la cambió, se vuelve a copiar. `image_key` se conserva para seguir
+  // sirviendo la copia anterior hasta que la nueva esté lista.
+  const refresh = await db.query.executeQuery(
+    CompiledQuery.raw(
+      `UPDATE products
+       SET image_url = (
+             SELECT l.image_url FROM listings l
+             WHERE l.product_id = products.id AND l.is_active = 1 AND l.image_url IS NOT NULL
+             ORDER BY l.in_stock DESC, l.id
+             LIMIT 1
+           ),
+           image_checked_at = NULL,
+           image_blocked = 0
+       WHERE image_url IS NOT NULL
+         AND NOT EXISTS (
+           SELECT 1 FROM listings l WHERE l.product_id = products.id AND l.is_active = 1 AND l.image_url = products.image_url
+         )
+         AND EXISTS (
+           SELECT 1 FROM listings l WHERE l.product_id = products.id AND l.is_active = 1 AND l.image_url IS NOT NULL
+         )`,
+    ),
+  );
+
   const retryBefore = new Date(Date.parse(now) - RETRY_AFTER_MS).toISOString();
   const pending = await db.query
     .selectFrom("products")
     .select(["id", "image_url"])
-    .where("image_key", "is", null)
     .where("image_url", "is not", null)
-    .where((eb) => eb.or([eb("image_checked_at", "is", null), eb("image_checked_at", "<", retryBefore)]))
+    .where((eb) =>
+      eb.or([
+        eb("image_checked_at", "is", null),
+        eb.and([eb("image_key", "is", null), eb("image_checked_at", "<", retryBefore)]),
+      ]),
+    )
     // NULL primero: lo nuevo antes que los reintentos.
     .orderBy("image_checked_at")
     .orderBy("id")
     .limit(BATCH)
     .execute();
 
-  const stats = { copied: 0, failed: 0 };
+  const stats = { refreshed: Number(refresh.numAffectedRows ?? 0), copied: 0, blocked: 0, failed: 0 };
   for (const product of pending) {
-    let key: string | null = null;
+    const url = product.image_url as string;
     try {
-      key = await copyImage(bucket, resize, product.image_url as string, fetchImage);
-      stats.copied++;
+      let copied: { key: string; url: string } | null = null;
+      try {
+        copied = { key: await copyImage(bucket, resize, url, fetchImage), url };
+      } catch (error) {
+        if (!(error instanceof BlockedImage)) throw error;
+        log.warn("images.blocked", { productId: product.id, url });
+        for (const other of await otherImages(db, product.id, url)) {
+          const key = await copyImage(bucket, resize, other, fetchImage).catch((e) => {
+            if (e instanceof ResizerDown) throw e;
+            return null;
+          });
+          if (key) {
+            copied = { key, url: other };
+            break;
+          }
+        }
+      }
+      if (copied) stats.copied++;
+      else stats.blocked++;
+      await db.query
+        .updateTable("products")
+        .set({
+          image_url: copied?.url ?? url,
+          image_key: copied?.key ?? null,
+          image_blocked: copied ? 0 : 1,
+          image_checked_at: now,
+        })
+        .where("id", "=", product.id)
+        .execute();
     } catch (error) {
       if (error instanceof ResizerDown) {
         log.error("images.resizer_down", { error });
         break;
       }
       stats.failed++;
-      log.warn("images.copy_failed", { productId: product.id, url: product.image_url, error });
+      log.warn("images.copy_failed", { productId: product.id, url, error });
+      // Sin tocar `image_key`: si venía de un refresco, se sigue sirviendo la copia anterior.
+      // ponytail: un refresco que falla se queda con la foto anterior hasta que la oferta vuelva a cambiar.
+      await db.query.updateTable("products").set({ image_checked_at: now }).where("id", "=", product.id).execute();
     }
-    await db.query
-      .updateTable("products")
-      .set({ image_key: key, image_checked_at: now })
-      .where("id", "=", product.id)
-      .execute();
   }
   return stats;
+}
+
+/** Fotos principales de las otras ofertas activas del producto, en el orden en que el refresco las elegiría. */
+async function otherImages(db: Db, productId: number, current: string): Promise<string[]> {
+  const rows = await db.query
+    .selectFrom("listings")
+    .select("image_url")
+    .where("product_id", "=", productId)
+    .where("is_active", "=", 1)
+    .where("image_url", "is not", null)
+    .where("image_url", "!=", current)
+    .orderBy("in_stock", "desc")
+    .orderBy("id")
+    .execute();
+  return [...new Set(rows.map((r) => r.image_url as string))];
 }
 
 async function copyImage(
@@ -126,8 +202,10 @@ async function copyImage(
   if (!imageExtension(original)) throw new Error("no es JPEG, PNG, GIF ni WebP");
 
   const key = await productImageKey(original);
-  await bucket.put(key, await resize(original, WIDTH), PUT_OPTIONS);
-  await bucket.put(imageVariant(key, SMALL), await resize(original, SMALL), PUT_OPTIONS);
+  const base = await resize(original, WIDTH);
+  if (base.dhash && isBlockedImage(base.dhash)) throw new BlockedImage(url);
+  await bucket.put(key, base.webp, PUT_OPTIONS);
+  await bucket.put(imageVariant(key, SMALL), (await resize(original, SMALL)).webp, PUT_OPTIONS);
   return key;
 }
 
@@ -152,7 +230,7 @@ export async function addSmallVariants(bucket: Pick<R2Bucket, "list" | "get" | "
       if (!base) continue;
       await bucket.put(
         imageVariant(key, SMALL),
-        await resize(new Uint8Array(await base.arrayBuffer()), SMALL),
+        (await resize(new Uint8Array(await base.arrayBuffer()), SMALL)).webp,
         PUT_OPTIONS,
       );
       stats.added++;

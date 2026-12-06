@@ -74,11 +74,15 @@ async function resolveBrands(db: Db, brands: string[], category?: string): Promi
   return brands.map((brand) => names.find((name) => slugify(name) === slugify(brand)) ?? brand);
 }
 
-/** Foto del producto: la copia propia en R2 (`image_key`, ya achicada por ingest), o la URL de la tienda mientras no exista. */
+/**
+ * Foto del producto: la copia propia en R2 (`image_key`, ya achicada por ingest), o la URL de la tienda mientras no
+ * exista. Si ingest la vetó (placeholder de otro sitio, #250), ninguna.
+ */
 export function productImageUrl(
-  product: { image_key: string | null; image_url: string | null },
+  product: { image_key: string | null; image_url: string | null; image_blocked: number },
   assetsBaseUrl: string | undefined,
 ): string | null {
+  if (product.image_blocked) return null;
   if (!product.image_key || !assetsBaseUrl) return product.image_url;
   return `${assetsBaseUrl.replace(/\/+$/, "")}/${product.image_key}`;
 }
@@ -261,6 +265,7 @@ export async function listProducts(
     "p.category",
     "p.image_url",
     "p.image_key",
+    "p.image_blocked",
     "p.attributes",
     "p.reference_price as referencePrice",
     "p.best_price as bestPrice",
@@ -305,9 +310,9 @@ export async function listProducts(
   ]);
 
   return {
-    items: rows.map(({ image_url, image_key, unknown, ...r }) => ({
+    items: rows.map(({ image_url, image_key, image_blocked, unknown, ...r }) => ({
       ...r,
-      imageUrl: productImageUrl({ image_url, image_key }, assetsBaseUrl),
+      imageUrl: productImageUrl({ image_url, image_key, image_blocked }, assetsBaseUrl),
       category: r.category as Category,
       attributes: parseJson<ProductSummary["attributes"]>(r.attributes, {}),
       offerCount: Number(r.offerCount),
@@ -495,7 +500,7 @@ async function productFamily(
   if (!familyKey) return { variants: [], variantsTotal: 0 };
   const rows = await db.query
     .selectFrom("products")
-    .select(["slug", "name", "best_price", "in_stock_offer_count", "image_url", "image_key"])
+    .select(["slug", "name", "best_price", "in_stock_offer_count", "image_url", "image_key", "image_blocked"])
     .where("family_key", "=", familyKey)
     .where("id", "!=", productId)
     .where("published_at", "is not", null)

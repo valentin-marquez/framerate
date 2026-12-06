@@ -55,6 +55,24 @@ where r.category = 'refresh' and r.started_at > datetime('now', '-24 hours')
 group by s.slug order by ultimo
 ```
 
+## Fotos vetadas (#250)
+
+Una misma foto en productos de 3 o más marcas es la señal de un placeholder que alguna tienda publicó como propio:
+
+```sql
+select image_key, count(distinct lower(brand)) marcas, count(*) productos from products
+where image_key is not null and brand is not null group by 1 having marcas >= 3 order by marcas desc limit 20
+```
+
+Productos con la foto vetada (no se muestra ni la copia ni la URL de la tienda):
+
+```sql
+select id, brand, image_url, image_key from products where image_blocked = 1 limit 40
+```
+
+Lo confirmado se suma a `BLOCKED_IMAGE_HASHES` (`packages/kit/src/images.ts`) con la huella que da
+`bun apps/resizer/scripts/audit-images.ts --hash <url>`; sin argumentos, el script recorre todas las copias del CDN.
+
 ## Calibración de la recomendación de mouses (#218)
 
 Casos por agarre y qué tal le queda a cada uno. Con al menos 100 casos y 20 por agarre, el dueño decide si cambian las

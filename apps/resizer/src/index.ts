@@ -8,6 +8,7 @@ import sharp from "sharp";
  */
 export const WIDTHS = [400, 800];
 const MAX_BYTES = 10 * 1024 * 1024;
+const LIMIT_PIXELS = 40_000_000;
 
 // ponytail: un proceso por vez y el resto en fila; el servidor también corre el relay. Sube el tope si ingest espera.
 sharp.concurrency(1);
@@ -32,17 +33,34 @@ export async function handle(req: Request, token: string): Promise<Response> {
 
   try {
     // Sin SVG ni formatos raros: lo que no sea foto lo rechaza ingest antes, y acá falla en vez de rasterizar.
-    const webp = await oneAtATime(() =>
-      sharp(input, { limitInputPixels: 40_000_000 })
-        .rotate()
-        .resize({ width, withoutEnlargement: true })
-        .webp({ quality: 85 })
-        .toBuffer(),
+    const [webp, hash] = await oneAtATime(() =>
+      Promise.all([
+        sharp(input, { limitInputPixels: LIMIT_PIXELS })
+          .rotate()
+          .resize({ width, withoutEnlargement: true })
+          .webp({ quality: 85 })
+          .toBuffer(),
+        dhash(input),
+      ]),
     );
-    return new Response(webp, { headers: { "content-type": "image/webp" } });
+    return new Response(webp, { headers: { "content-type": "image/webp", "x-dhash": hash } });
   } catch (error) {
     return new Response(`resize: ${error instanceof Error ? error.message : String(error)}`, { status: 422 });
   }
+}
+
+/** dHash de 64 bits en 16 hex (#250). Tiene que dar lo mismo que las huellas de `BLOCKED_IMAGE_HASHES` en kit. */
+export async function dhash(input: ArrayBuffer | Buffer): Promise<string> {
+  const px = await sharp(input, { limitInputPixels: LIMIT_PIXELS })
+    .flatten({ background: "#fff" })
+    .grayscale()
+    .resize(9, 8, { fit: "fill" })
+    .raw()
+    .toBuffer();
+  let h = 0n;
+  for (let y = 0; y < 8; y++)
+    for (let x = 0; x < 8; x++) h = (h << 1n) | (px.readUInt8(y * 9 + x) > px.readUInt8(y * 9 + x + 1) ? 1n : 0n);
+  return h.toString(16).padStart(16, "0");
 }
 
 function authorized(header: string | null, token: string): boolean {

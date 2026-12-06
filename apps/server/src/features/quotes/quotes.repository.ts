@@ -103,6 +103,7 @@ const itemsQuery = (db: Db, publicId: string) =>
       "p.category",
       "p.image_url",
       "p.image_key",
+      "p.image_blocked",
       "o.id as offer_id",
       "o.url as offer_url",
       "o.price_cash",
@@ -799,6 +800,7 @@ export async function listTopQuotes(
         "p.attributes",
         "p.image_url",
         "p.image_key",
+        "p.image_blocked",
         "o.price_cash",
       ])
       .where(
