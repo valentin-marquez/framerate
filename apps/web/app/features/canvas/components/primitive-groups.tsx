@@ -175,6 +175,27 @@ const SORTS: Record<string, string> = {
   popularity: "Más populares",
 };
 
+// Peor caso realista del selector: una etiqueta que no cabe en el activador y más opciones de las que caben en pantalla.
+const WORST_SORTS: Record<string, string> = {
+  despacho: "Más vendidos con despacho gratis a regiones",
+  ...SORTS,
+  ...Object.fromEntries(
+    [
+      "Fabricante",
+      "Mayor descuento",
+      "Recién llegados",
+      "Mejor evaluados",
+      "Stock en tienda física",
+      "Garantía extendida",
+      "Ofertas de la semana",
+      "Precio con tarjeta",
+      "Menor precio por GB",
+      "Compatibles con tu cotización",
+      "Ñuñoa y Providencia",
+    ].map((label, i) => [`o${i}`, label]),
+  ),
+};
+
 // Imágenes locales de /public: ningún ejemplo pide nada fuera de este servidor.
 const PHOTO = "/og-image.png";
 const SLIDES = ["/og-image.png", "/img/stores/default-banner.jpg", "/apple-touch-icon.png", "/favicon.svg"];
@@ -620,6 +641,20 @@ export function PrimitiveGroups() {
         ))}
         <Slot label="disabled">
           <SortSelect disabled />
+        </Slot>
+        <Slot label="caso extremo: texto largo y 14 opciones">
+          <Select defaultValue="despacho">
+            <SelectTrigger className="w-44">
+              <SelectValue>{(value: string) => WORST_SORTS[value] ?? value}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(WORST_SORTS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Slot>
         <Slot label="con grupo, etiqueta y separador">
           <Select defaultValue="es">

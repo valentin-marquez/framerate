@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { CreateQuoteDialog } from "~/features/quote/components/create-quote-dialog";
 import { AsyncImage } from "~/shared/components/primitives/async-image";
 import { Button } from "~/shared/components/primitives/button";
+import { Card } from "~/shared/components/primitives/card";
 import { useTranslation } from "~/shared/hooks/use-translation";
 
 /** /perfil y /u/:username: identidad en una fila y debajo las cotizaciones como filas de texto (no tienen imagen). */
@@ -97,24 +98,23 @@ export function ProfileView({
           <ul className="space-y-3">
             {quotes.map((quote) => (
               <li key={quote.id}>
-                <Link
-                  to={`/cotizacion/${quote.id}`}
-                  className="block space-y-2 rounded-2xl border border-border bg-card px-5 py-4 transition-colors hover:bg-secondary/60 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <h3 className="truncate font-medium text-base text-foreground tracking-tight">{quote.name}</h3>
-                  {quote.description && (
-                    <p className="line-clamp-2 text-muted-foreground text-sm">{quote.description}</p>
-                  )}
-                  <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground text-xs">
-                    <Chip>
-                      {t(quote.itemCount === 1 ? "quote_components_one" : "profile_components_count", {
-                        count: quote.itemCount,
-                      })}
-                    </Chip>
-                    <Chip>{date(quote.updatedAt, { day: "numeric", month: "short", year: "numeric" })}</Chip>
-                    {quote.visibility !== "public" && <Chip>{t(`quote_visibility_${quote.visibility}`)}</Chip>}
-                  </div>
-                </Link>
+                <Card className="transition-colors hover:bg-secondary/60 has-focus-visible:outline-2 has-focus-visible:outline-ring">
+                  <Link to={`/cotizacion/${quote.id}`} className="block space-y-2 px-5 py-4 focus-visible:outline-none">
+                    <h3 className="truncate font-medium text-base text-foreground tracking-tight">{quote.name}</h3>
+                    {quote.description && (
+                      <p className="line-clamp-2 text-muted-foreground text-sm">{quote.description}</p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground text-xs">
+                      <Chip>
+                        {t(quote.itemCount === 1 ? "quote_components_one" : "profile_components_count", {
+                          count: quote.itemCount,
+                        })}
+                      </Chip>
+                      <Chip>{date(quote.updatedAt, { day: "numeric", month: "short", year: "numeric" })}</Chip>
+                      {quote.visibility !== "public" && <Chip>{t(`quote_visibility_${quote.visibility}`)}</Chip>}
+                    </div>
+                  </Link>
+                </Card>
               </li>
             ))}
           </ul>

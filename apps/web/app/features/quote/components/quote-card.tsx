@@ -1,6 +1,7 @@
 import type { PublicQuote } from "@framerate/contracts";
 import { imageVariant } from "@framerate/kit";
 import { Link } from "react-router";
+import { Card } from "~/shared/components/primitives/card";
 import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
 import { QuoteLikeToggle } from "./quote-like-toggle";
@@ -69,45 +70,47 @@ const MEDALS = [
 /** Cotización pública: collage, nombre, dos componentes con la RAM y el almacenamiento, y pie con total, autor y me gusta. */
 export function QuoteCard({ quote, rank }: QuoteCardProps) {
   return (
-    <article className="group relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-foreground/15">
-      <div className="relative">
-        <Collage images={quote.images} />
-        {rank !== undefined && (
-          <span
-            className={cn(
-              "absolute top-2.5 left-2.5 rounded-md bg-card/90 px-1.5 py-0.5 text-label-xs tabular-nums",
-              MEDALS[rank - 1] ?? "text-muted-foreground",
-            )}
-          >
-            #{rank}
+    <article className="h-full w-full min-w-0">
+      <Card className="group relative h-full transition-colors hover:border-foreground/15">
+        <div className="relative">
+          <Collage images={quote.images} />
+          {rank !== undefined && (
+            <span
+              className={cn(
+                "absolute top-2.5 left-2.5 rounded-md bg-card/90 px-1.5 py-0.5 text-label-xs tabular-nums",
+                MEDALS[rank - 1] ?? "text-muted-foreground",
+              )}
+            >
+              #{rank}
+            </span>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 pt-2 pb-3">
+          <h3 className="line-clamp-2 text-label-sm text-foreground">
+            {/* El enlace cubre la tarjeta (::after); el me gusta queda por encima. */}
+            <Link
+              to={`/cotizacion/${quote.id}`}
+              prefetch="intent"
+              className="after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+            >
+              {quote.name}
+            </Link>
+          </h3>
+          <QuoteSpecs quote={quote} />
+        </div>
+        {/* En teléfono, a dos columnas, el total va en su línea y debajo el autor con el me gusta: juntos se cortaba el total. */}
+        <div className="mt-auto grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 border-border border-t px-3 py-2 sm:grid-cols-[auto_1fr_auto]">
+          <span className="col-span-2 text-foreground text-title-h6 tabular-nums sm:col-span-1">
+            {formatCLP(quote.totalCash)}
           </span>
-        )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 pt-2 pb-3">
-        <h3 className="line-clamp-2 text-label-sm text-foreground">
-          {/* El enlace cubre la tarjeta (::after); el me gusta queda por encima. */}
-          <Link
-            to={`/cotizacion/${quote.id}`}
-            prefetch="intent"
-            className="after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
-          >
-            {quote.name}
-          </Link>
-        </h3>
-        <QuoteSpecs quote={quote} />
-      </div>
-      {/* En teléfono, a dos columnas, el total va en su línea y debajo el autor con el me gusta: juntos se cortaba el total. */}
-      <div className="mt-auto grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 border-border border-t px-3 py-2 sm:grid-cols-[auto_1fr_auto]">
-        <span className="col-span-2 text-foreground text-title-h6 tabular-nums sm:col-span-1">
-          {formatCLP(quote.totalCash)}
-        </span>
-        <span className="min-w-0 truncate text-muted-foreground text-paragraph-xs sm:text-center">
-          @{quote.author.username} con {quote.itemCount} {quote.itemCount === 1 ? "componente" : "componentes"}
-        </span>
-        <span className="relative z-10 shrink-0">
-          <QuoteLikeToggle quote={quote} />
-        </span>
-      </div>
+          <span className="min-w-0 truncate text-muted-foreground text-paragraph-xs sm:text-center">
+            @{quote.author.username} con {quote.itemCount} {quote.itemCount === 1 ? "componente" : "componentes"}
+          </span>
+          <span className="relative z-10 shrink-0">
+            <QuoteLikeToggle quote={quote} />
+          </span>
+        </div>
+      </Card>
     </article>
   );
 }

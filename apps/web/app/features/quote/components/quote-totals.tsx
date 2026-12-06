@@ -1,6 +1,7 @@
 import { type CompatCheck, psuSizing, type QuoteDetail } from "@framerate/contracts";
 import { IconAlertTriangle, IconCircleCheck, IconCircleX, IconHelpCircle, type IconProps } from "@tabler/icons-react";
 import { type ComponentType, type ReactNode, useState } from "react";
+import { Card } from "~/shared/components/primitives/card";
 import { useTranslation } from "~/shared/hooks/use-translation";
 import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
@@ -42,7 +43,7 @@ export function QuoteTotals({ quote }: { quote: Pick<QuoteDetail, "items" | "tot
   return (
     <>
       {/* En teléfono, una columna: a media pantalla "Con advertencias" no cabe. */}
-      <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <Card className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <Stat
           label={t("total_cash")}
           value={
@@ -91,7 +92,7 @@ export function QuoteTotals({ quote }: { quote: Pick<QuoteDetail, "items" | "tot
             </button>
           )}
         </Stat>
-      </div>
+      </Card>
       {showChecks && <CompatibilityList compatibility={compatibility} className="rounded-2xl shadow-none" />}
     </>
   );

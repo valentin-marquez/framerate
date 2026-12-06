@@ -11,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 import { SupportContactPanel } from "~/features/support/components/support-contact-panel";
 import { SUPPORT_EMAIL } from "~/features/support/services/support";
+import { Card } from "~/shared/components/primitives/card";
 
 import type { Route } from "./+types/privacy-page";
 
@@ -48,7 +49,7 @@ export default function Privacy() {
       </header>
 
       <div className="grid gap-8">
-        <div className="rounded-2xl border border-border bg-card p-8">
+        <Card className="block p-8">
           <section className="space-y-6">
             <div className="flex items-center gap-3">
               <IconShield className="size-6 text-primary" />
@@ -85,7 +86,7 @@ export default function Privacy() {
               </div>
             </div>
           </section>
-        </div>
+        </Card>
 
         <section className="px-4 space-y-8">
           <div>

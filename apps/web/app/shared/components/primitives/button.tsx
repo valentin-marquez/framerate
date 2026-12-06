@@ -3,24 +3,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "~/shared/lib/utils";
 
+const raised = (variant: string) =>
+  `btn-raised ${variant} bg-(color:--btn-fill) text-(color:--btn-ink) border-(color:--btn-edge) shadow-(--btn-shadow) aria-invalid:border-destructive dark:aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/25 aria-invalid:ring-2`;
+
 // font-medium además de text-label-sm: si quien lo usa le pasa text-xs, cn descarta el estilo y con él el peso.
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-label-sm font-medium transition-[color,background-color,border-color,opacity,scale] active:scale-[0.97] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border border-transparent bg-clip-padding shrink-0 outline-none group/button select-none cursor-pointer focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 focus-visible:ring-[3px] aria-invalid:ring-[3px]",
   {
     variants: {
       variant: {
-        // Botones táctiles: un filo de luz arriba, un borde un tono más marcado que el relleno y una sombra corta. El
-        // primario además brilla desde abajo; al presionar, los dos se aplanan y la sombra pasa adentro.
-        default:
-          "bg-primary bg-[radial-gradient(90%_70%_at_50%_130%,rgb(255_255_255/0.28),transparent_70%)] text-primary-foreground border-[oklch(0.34_0_0)] shadow-[inset_0_1px_0_rgb(255_255_255/0.14),inset_0_-1px_0_rgb(255_255_255/0.18)] hover:bg-[radial-gradient(100%_80%_at_50%_130%,rgb(255_255_255/0.38),transparent_70%)] active:bg-none active:shadow-[inset_0_1px_3px_rgb(0_0_0/0.5)] aria-expanded:bg-none aria-expanded:text-primary-foreground dark:bg-[radial-gradient(90%_70%_at_50%_130%,rgb(0_0_0/0.12),transparent_70%)] dark:border-black/30 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.7)] dark:hover:bg-none dark:active:bg-[radial-gradient(90%_70%_at_50%_130%,rgb(0_0_0/0.2),transparent_70%)]",
+        // Ver btn-raised en app.css: los colores salen de variables por variante, el volumen es el mismo para todas.
+        default: raised("btn-primary"),
+        // Con el borde y el fondo de un campo (field): el botón que no compite con el primario ni con el secundario.
         outline:
-          "border-border bg-border/90 hover:bg-border/90 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
-        secondary:
-          "bg-card bg-linear-to-b from-white to-black/[0.04] text-foreground border-black/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] hover:to-transparent active:from-black/[0.04] active:to-black/[0.04] active:shadow-[inset_0_1px_2px_rgb(0_0_0/0.08)] aria-expanded:from-black/[0.04] aria-expanded:text-foreground dark:bg-secondary dark:from-white/8 dark:to-transparent dark:border-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] dark:hover:from-white/12 dark:active:from-transparent",
+          "border-foreground/14 bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05)] hover:bg-foreground/[0.04] active:bg-foreground/[0.07] aria-expanded:bg-foreground/[0.06] dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] dark:active:bg-white/[0.09]",
+        secondary: raised("btn-secondary"),
         ghost:
-          "text-muted-foreground hover:bg-muted/30 hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted/30 aria-expanded:text-foreground",
-        destructive:
-          "bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30",
+          "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground active:bg-foreground/[0.08] aria-expanded:bg-foreground/[0.06] aria-expanded:text-foreground dark:hover:bg-white/[0.06] dark:active:bg-white/[0.09] dark:aria-expanded:bg-white/[0.08]",
+        destructive: raised("btn-destructive focus-visible:ring-destructive/30"),
         link: "text-primary/50 font-medium hover:text-primary",
       },
       size: {

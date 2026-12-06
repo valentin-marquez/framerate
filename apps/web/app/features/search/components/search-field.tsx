@@ -126,7 +126,7 @@ export function SearchField({
         onKeyDown={(e) => {
           if (e.key === "Escape") e.currentTarget.blur();
         }}
-        className="h-10 w-full rounded-xl border border-border/70 bg-background pr-9 pl-9 text-base text-foreground md:text-sm outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/20 focus:border-foreground/30 [&::-webkit-search-cancel-button]:appearance-none"
+        className="field h-10 w-full rounded-xl pr-9 pl-9 text-base text-foreground md:text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
       />
       {/* Siempre montado para que entre y salga con escala, no de golpe. */}
       <button

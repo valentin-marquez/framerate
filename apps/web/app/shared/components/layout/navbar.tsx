@@ -17,6 +17,7 @@ import { CategoryPanel } from "~/features/catalog/components/category-panel";
 import type { CatalogData } from "~/features/catalog/load-catalog";
 import { CategoryIcon } from "~/features/category/components/category-icon";
 import { focusSearchField, SearchField, startSearchSpotlight } from "~/features/search/components/search-field";
+import { Button } from "~/shared/components/primitives/button";
 import { isBlackFriday } from "~/shared/lib/black-friday";
 import { cn } from "~/shared/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "../primitives/dialog";
@@ -50,9 +51,6 @@ const tabClass = (active: boolean) =>
     "flex flex-col items-center justify-center gap-0.5 text-label-2xs transition-[color,scale] active:scale-[0.94]",
     active ? "text-foreground" : "text-foreground/50",
   );
-
-const roundButton =
-  "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/65 transition-[color,background-color,scale] hover:bg-secondary/60 hover:text-foreground active:scale-[0.97]";
 
 /**
  * Entrada a las cotizaciones. Con sesión van a tu perfil, donde están listadas; sin ella, al ingreso (`/perfil` sólo
@@ -350,9 +348,15 @@ function IslandBar({
             className="morph-swap flex w-[34rem] items-center gap-1"
           >
             <SearchField className="flex-1" />
-            <button type="button" aria-label="Cerrar búsqueda" onClick={() => onSearch(false)} className={roundButton}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Cerrar búsqueda"
+              onClick={() => onSearch(false)}
+              className="rounded-full"
+            >
               <IconX className="size-4" stroke={2} />
-            </button>
+            </Button>
           </search>
         </div>
 
@@ -368,22 +372,22 @@ function IslandBar({
             >
               <SearchField />
             </div>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label="Buscar (Ctrl K)"
               title="Buscar (Ctrl K)"
               onClick={() => onSearch(true)}
               inert={searching}
               className={cn(
-                roundButton,
-                "transition-[opacity,color,background-color,scale,visibility]",
+                "rounded-full transition-[opacity,color,background-color,scale,visibility]",
                 searching && "opacity-0",
                 // Con el campo a la vista, la lupa sobra: `invisible` la saca también del orden de tabulación.
                 !compactSearch && !searching && "xl:invisible xl:opacity-0",
               )}
             >
               <IconSearch className="size-[18px]" stroke={1.75} />
-            </button>
+            </Button>
           </div>
           <ThemeToggle className="rounded-full" />
           <UserMenu />
@@ -393,24 +397,30 @@ function IslandBar({
   );
 }
 
-/** Filtros de la categoría en un panel a la izquierda, bajo la barra. Siempre montado: abrir y cerrar lo desliza. */
+/**
+ * Filtros de la categoría en un panel a la izquierda. Bajo la barra; con la isla, sube al hueco que deja (`.filters-*`
+ * en app.css). Siempre montado: abrir y cerrar lo desliza.
+ */
 function FiltersAside({ open, data }: { open: boolean; data: CatalogData }) {
   return (
     <aside
       aria-label="Filtros"
       inert={!open}
       className={cn(
-        "fixed top-16 bottom-0 left-0 z-30 hidden w-64 overflow-hidden lg:block",
+        "filters-aside fixed inset-y-0 left-0 z-30 hidden w-64 overflow-hidden lg:block",
         !open && "pointer-events-none",
       )}
     >
       <div
         className={cn(
-          "panel-surface flex h-full flex-col gap-4 border-border/60 border-r p-3 transition-transform duration-base ease-in-out motion-reduce:transition-none",
+          "h-full transition-transform duration-base ease-out motion-reduce:transition-none",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <CategoryPanel data={data} />
+        <div className="filters-bg panel-surface absolute inset-0 border-border/60 border-r" />
+        <div className="filters-body relative flex flex-col gap-4 px-3 pt-[calc(4rem+12px)] pb-3">
+          <CategoryPanel data={data} />
+        </div>
       </div>
     </aside>
   );

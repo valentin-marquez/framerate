@@ -8,7 +8,7 @@ import { Link } from "react-router";
 import { useQuote } from "~/features/quote/hooks/useQuotes";
 import { AsyncImage } from "~/shared/components/primitives/async-image";
 import { Badge } from "~/shared/components/primitives/badge";
-import { buttonVariants } from "~/shared/components/primitives/button";
+import { Button, buttonVariants } from "~/shared/components/primitives/button";
 import { DURATION, EASE_IN_OUT, EASE_OUT } from "~/shared/lib/motion";
 import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
@@ -198,14 +198,9 @@ function QuoteQuickViewContent({ quote, quoteId, onClose, titleId }: QuoteQuickV
             </span>
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar"
-          className="size-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
-        >
-          <IconX className="size-4" />
-        </button>
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Cerrar">
+          <IconX />
+        </Button>
       </header>
 
       {quote.description && <p className="px-5 pt-3 text-sm text-muted-foreground line-clamp-3">{quote.description}</p>}

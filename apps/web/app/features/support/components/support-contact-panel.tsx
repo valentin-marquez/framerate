@@ -8,6 +8,7 @@ import { LoginDialog } from "~/features/auth/components/login-dialog";
 import { useUser } from "~/features/auth/hooks/useAuth";
 import { CopyField } from "~/shared/components/copy-field";
 import { Button, buttonVariants } from "~/shared/components/primitives/button";
+import { Card } from "~/shared/components/primitives/card";
 import { Input } from "~/shared/components/primitives/input";
 import { Label } from "~/shared/components/primitives/label";
 import { Textarea } from "~/shared/components/primitives/textarea";
@@ -181,7 +182,7 @@ export function SupportContactPanel({
   // Sin captcha no se aceptan tickets anónimos (la API responde 503): no tiene sentido mostrar el formulario.
   if (!isAuthed && !TURNSTILE_CONFIGURED) {
     return (
-      <div className="rounded-2xl border border-border/40 bg-card p-6 text-center">
+      <Card className="block p-6 text-center">
         <p className="mb-4 text-sm text-muted-foreground">
           Inicia sesión para escribirle a soporte desde aquí, o escríbenos a{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-foreground underline">
@@ -199,7 +200,7 @@ export function SupportContactPanel({
             </Button>
           }
         />
-      </div>
+      </Card>
     );
   }
 
@@ -228,10 +229,7 @@ export function SupportContactPanel({
   return (
     <LazyMotion features={domAnimation}>
       <MotionConfig reducedMotion="user">
-        <div
-          ref={containerRef}
-          className="relative overflow-hidden rounded-2xl border border-border/40 bg-card scroll-mt-24"
-        >
+        <Card ref={containerRef} className="relative block scroll-mt-24">
           {/*
             Base: el form fija el tamaño de la caja en idle y form (`invisible`
             en idle → la caja conserva el tamaño del form; idle es un overlay).
@@ -475,7 +473,7 @@ export function SupportContactPanel({
             onAnimationComplete={onCoverLayerDone}
             className={cn(WIPE_CIRCLE_CLASS, "z-30 bg-card")}
           />
-        </div>
+        </Card>
       </MotionConfig>
     </LazyMotion>
   );

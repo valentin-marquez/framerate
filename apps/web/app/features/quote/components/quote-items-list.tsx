@@ -28,6 +28,7 @@ import { Link } from "react-router";
 import { useQuoteInteractionStore } from "~/features/quote/store/quote-interaction";
 import { OutboundLink } from "~/shared/components/outbound-link";
 import { Button, buttonVariants } from "~/shared/components/primitives/button";
+import { Card } from "~/shared/components/primitives/card";
 import { StoreLogo } from "~/shared/components/store-logo";
 import { useTranslation } from "~/shared/hooks/use-translation";
 import { cn } from "~/shared/lib/utils";
@@ -415,69 +416,74 @@ export function QuoteItemsList({ quote, isOwner, onChooseCheapest, onCondense, .
   const count = selected.length;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-border border-b px-3 py-1.5">
-        <h2 className="text-foreground text-label-md">
-          {t("components")} <span className="text-muted-foreground text-paragraph-sm tabular-nums">{count}</span>
-        </h2>
-        {(hasPinned || priced >= 2) && (
-          <div className="flex flex-wrap items-center gap-1">
-            {hasPinned && (
-              <Button variant="ghost" size="sm" onClick={onChooseCheapest}>
-                <IconTag className="size-4" />
-                {t("quote_cheapest_all")}
-              </Button>
+    <section>
+      <Card className="block">
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-border border-b px-3 py-1.5">
+          <h2 className="text-foreground text-label-md">
+            {t("components")} <span className="text-muted-foreground text-paragraph-sm tabular-nums">{count}</span>
+          </h2>
+          {(hasPinned || priced >= 2) && (
+            <div className="flex flex-wrap items-center gap-1">
+              {hasPinned && (
+                <Button variant="ghost" size="sm" onClick={onChooseCheapest}>
+                  <IconTag className="size-4" />
+                  {t("quote_cheapest_all")}
+                </Button>
+              )}
+              {priced >= 2 && <CondenseStoresDialog quote={quote} onApply={onCondense} />}
+            </div>
+          )}
+        </div>
+        {count > 0 && (
+          <div
+            className={cn(
+              "hidden gap-x-3 border-border border-b px-3 py-1.5 text-label-xs text-muted-foreground md:grid",
+              ROW_GRID,
             )}
-            {priced >= 2 && <CondenseStoresDialog quote={quote} onApply={onCondense} />}
+          >
+            <span>Componente</span>
+            <span>Producto</span>
+            <span>Tienda</span>
+            <span className="text-right">Efectivo</span>
+            <span className="text-right">Cant.</span>
+            <span />
           </div>
         )}
-      </div>
-      {count > 0 && (
-        <div
-          className={cn(
-            "hidden gap-x-3 border-border border-b px-3 py-1.5 text-label-xs text-muted-foreground md:grid",
-            ROW_GRID,
+        <ul data-quote-rows className="divide-y divide-border">
+          {filled.flatMap((slot) => {
+            const inSlot = items.filter((i) => i.slot === slot);
+            const shown = isAdditiveSlot(slot) ? inSlot : inSlot.filter((i) => i.isSelected);
+            const alternatives = inSlot.filter((i) => !shown.includes(i));
+            return shown.map((item) => (
+              <SlotRow
+                key={item.id}
+                item={item}
+                alternatives={alternatives}
+                issues={issuesOf(compatibility, item.id)}
+                isOwner={isOwner}
+                {...handlers}
+              />
+            ));
+          })}
+          {isOwner && empty.map((slot) => <EmptySlotRow key={slot} slot={slot} quote={quote} />)}
+          {!isOwner && count === 0 && (
+            <li className="px-3 py-6 text-center text-muted-foreground text-paragraph-sm">
+              Esta cotización todavía no tiene componentes.
+            </li>
           )}
-        >
-          <span>Componente</span>
-          <span>Producto</span>
-          <span>Tienda</span>
-          <span className="text-right">Efectivo</span>
-          <span className="text-right">Cant.</span>
-          <span />
-        </div>
-      )}
-      <ul data-quote-rows className="divide-y divide-border">
-        {filled.flatMap((slot) => {
-          const inSlot = items.filter((i) => i.slot === slot);
-          const shown = isAdditiveSlot(slot) ? inSlot : inSlot.filter((i) => i.isSelected);
-          const alternatives = inSlot.filter((i) => !shown.includes(i));
-          return shown.map((item) => (
-            <SlotRow
-              key={item.id}
-              item={item}
-              alternatives={alternatives}
-              issues={issuesOf(compatibility, item.id)}
-              isOwner={isOwner}
-              {...handlers}
-            />
-          ));
-        })}
-        {isOwner && empty.map((slot) => <EmptySlotRow key={slot} slot={slot} quote={quote} />)}
-        {!isOwner && count === 0 && (
-          <li className="px-3 py-6 text-center text-muted-foreground text-paragraph-sm">
-            Esta cotización todavía no tiene componentes.
-          </li>
+        </ul>
+        {count > 0 && (
+          <div
+            data-quote-rows-footer
+            className="flex items-center justify-end gap-3 border-border border-t px-3 py-2.5"
+          >
+            <span className="text-muted-foreground text-label-xs">
+              Total ({t(count === 1 ? "quote_components_one" : "profile_components_count", { count })})
+            </span>
+            <span className="text-foreground text-label-md tabular-nums">{formatCLP(totals.cash)}</span>
+          </div>
         )}
-      </ul>
-      {count > 0 && (
-        <div data-quote-rows-footer className="flex items-center justify-end gap-3 border-border border-t px-3 py-2.5">
-          <span className="text-muted-foreground text-label-xs">
-            Total ({t(count === 1 ? "quote_components_one" : "profile_components_count", { count })})
-          </span>
-          <span className="text-foreground text-label-md tabular-nums">{formatCLP(totals.cash)}</span>
-        </div>
-      )}
+      </Card>
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { productsService } from "~/features/product/services/products";
 import { StoreScore } from "~/features/store-reviews/components/store-score";
+import { Button } from "~/shared/components/primitives/button";
 import {
   Dialog,
   DialogContent,
@@ -48,17 +49,15 @@ export function StoreSelector({ item, onChoose, compact, className, viewer }: St
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {compact ? (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-xs"
             aria-label={t("quote_choose_store")}
             title={t("quote_choose_store")}
-            className={cn(
-              "grid size-5 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              className,
-            )}
+            className={cn("rounded-md", className)}
           >
-            <IconChevronDown size={14} />
-          </button>
+            <IconChevronDown />
+          </Button>
         ) : (
           <button
             type="button"

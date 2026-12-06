@@ -3,6 +3,7 @@ import { IconClock, IconFlame } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { cn } from "~/shared/lib/utils";
 import { formatSpan } from "~/shared/utils/format";
+import { Button } from "../primitives/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../primitives/tooltip";
 
 const GRADIENTS = {
@@ -110,13 +111,11 @@ export function OfferFreshness({ freshness, collapsed }: { freshness: Freshness;
       <Tooltip>
         <TooltipTrigger
           render={
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label={text ? `${text.updated}. ${text.next}` : "Frescura de las ofertas"}
-              className={cn(
-                "grid size-9 place-items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                hot ? HEAT_TEXT[heat] : "text-foreground/50",
-              )}
+              className={hot ? HEAT_TEXT[heat] : "text-foreground/50"}
             />
           }
         >

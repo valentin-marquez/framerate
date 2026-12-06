@@ -3,6 +3,7 @@ import { IconHelpCircle, IconMoodEmpty } from "@tabler/icons-react";
 import { Fragment } from "react";
 import { PRODUCT_GRID_CLASS, ProductGridSkeleton } from "~/features/explore/components/product-grid-skeleton";
 import { ProductCard } from "~/features/product/components/product-card";
+import { Button } from "~/shared/components/primitives/button";
 import { enterClass, enterStyle } from "~/shared/lib/initial-load";
 import { cn } from "~/shared/lib/utils";
 
@@ -127,17 +128,9 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
 
   return (
     <div className={cn("flex items-center justify-center gap-1", className)}>
-      <button
-        type="button"
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage <= 1}
-        className={cn(
-          "h-9 px-3 text-sm font-medium rounded-xl transition-[color,background-color,scale] active:scale-[0.95]",
-          currentPage <= 1 ? "text-muted-foreground cursor-not-allowed" : "text-foreground hover:bg-secondary/50",
-        )}
-      >
+      <Button variant="ghost" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage <= 1}>
         Anterior
-      </button>
+      </Button>
 
       <span className="mx-2 text-muted-foreground text-sm tabular-nums sm:hidden">
         {currentPage} de {totalPages}
@@ -153,34 +146,23 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
               ...
             </span>
           ) : (
-            <button
+            <Button
               key={page}
-              type="button"
+              size="icon"
+              variant={currentPage === page ? "default" : "ghost"}
+              aria-current={currentPage === page ? "page" : undefined}
               onClick={() => onPageChange(page)}
-              className={cn(
-                "size-9 text-sm font-medium rounded-xl transition-[color,background-color,scale] active:scale-[0.95]",
-                currentPage === page ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary/50",
-              )}
+              className="tabular-nums"
             >
               {page}
-            </button>
+            </Button>
           ),
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage >= totalPages}
-        className={cn(
-          "h-9 px-3 text-sm font-medium rounded-xl transition-[color,background-color,scale] active:scale-[0.95]",
-          currentPage >= totalPages
-            ? "text-muted-foreground cursor-not-allowed"
-            : "text-foreground hover:bg-secondary/50",
-        )}
-      >
+      <Button variant="ghost" onClick={() => onPageChange(currentPage + 1)} disabled={currentPage >= totalPages}>
         Siguiente
-      </button>
+      </Button>
     </div>
   );
 }

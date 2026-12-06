@@ -266,10 +266,144 @@
   --text-label-2xs--font-weight: 500;
 }
 
-/* El Cotizar de la tarjeta (96 en la home): la variante secondary de Button en reposo y la de default en hover, como
-   clase para no repetir sus clases en cada tarjeta. El degradado se va con el hover (bg-none) y el fondo pasa a negro. */
+/* El Cotizar de la tarjeta (96 en la home): la variante secondary de Button en reposo y la primaria en hover, como
+   clase para no repetir sus clases en cada tarjeta. */
 @utility quote-button {
-  @apply border-black/10 bg-card bg-linear-to-b from-white to-black/[0.04] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] hover:bg-primary hover:bg-none hover:text-primary-foreground hover:border-[oklch(0.34_0_0)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),inset_0_-1px_0_rgb(255_255_255/0.18)] dark:border-white/10 dark:bg-secondary dark:from-white/8 dark:to-transparent dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] dark:hover:bg-primary dark:hover:bg-none dark:hover:border-black/30 dark:hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.7)];
+  @apply btn-raised btn-secondary bg-(color:--btn-fill) text-(color:--btn-ink) border-(color:--btn-edge) shadow-(--btn-shadow) hover:btn-primary;
+}
+
+/*
+ * Campo de texto (Input, Textarea, InputGroup): borde de 1 px y una sombra corta en claro, hundido en oscuro. El foco
+ * marca el borde y suma un halo neutro de 3 px, nunca el blanco o negro sólido. Sólo transiciona el color del borde; el
+ * halo aparece de golpe (animar box-shadow repinta). Dentro de un InputGroup el control va sin superficie: la pone el
+ * grupo, que toma el foco y el error de su control.
+ */
+@utility field {
+  --field-edge: oklch(0.2 0 0 / 14%);
+  --field-edge-hover: oklch(0.2 0 0 / 24%);
+  --field-edge-focus: oklch(0.2 0 0 / 42%);
+  --field-halo: oklch(0.2 0 0 / 7%);
+  --field-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  border: 1px solid var(--field-edge);
+  background-color: oklch(0.99 0 0);
+  box-shadow: var(--field-shadow);
+  transition-property: border-color;
+  &:where(.dark *) {
+    --field-edge: oklch(1 0 0 / 10%);
+    --field-edge-hover: oklch(1 0 0 / 18%);
+    --field-edge-focus: oklch(1 0 0 / 32%);
+    --field-halo: oklch(1 0 0 / 6%);
+    --field-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+    background-color: oklch(1 0 0 / 4%);
+  }
+  &[aria-invalid="true"],
+  &:has([data-slot][aria-invalid="true"]) {
+    --field-edge: var(--destructive);
+    --field-edge-hover: var(--destructive);
+    --field-edge-focus: var(--destructive);
+    --field-halo: color-mix(in oklab, var(--destructive) 18%, transparent);
+  }
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--field-edge-hover);
+    }
+  }
+  &:focus-visible,
+  &:has([data-slot="input-group-control"]:focus-visible) {
+    border-color: var(--field-edge-focus);
+    box-shadow:
+      0 0 0 3px var(--field-halo),
+      var(--field-shadow);
+  }
+  &[data-slot="input-group-control"] {
+    border: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/*
+ * Botones con volumen (el "fancy button" de AlignUI): un brillo blanco que se apaga hacia abajo, un filo de luz arriba,
+ * un borde más oscuro que el relleno y una sombra corta. No se invierten con el tema: el primario es oscuro y el
+ * secundario claro en los dos, como un objeto físico que no cambia de color al apagar la luz. El brillo del hover
+ * (::before) y el oscurecido al presionar (::after) son capas que sólo animan opacidad: cambiar el degradado o la
+ * sombra de golpe se veía como un salto, y animarlos repinta en cada frame.
+ */
+@utility btn-raised {
+  --btn-shadow:
+    inset 0 1px 0 rgb(255 255 255 / var(--btn-highlight)), 0 1px 2px rgb(0 0 0 / 0.14), 0 3px 6px -2px rgb(0 0 0 / 0.16);
+  position: relative;
+  isolation: isolate;
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / var(--btn-sheen)), transparent);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity var(--transition-duration-fast) var(--ease-out);
+    pointer-events: none;
+  }
+  &::before {
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.1), transparent);
+  }
+  &::after {
+    background-color: rgb(0 0 0 / 0.14);
+    transition-duration: 80ms;
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 1;
+    }
+  }
+  &:active,
+  &[aria-expanded="true"] {
+    &::before {
+      opacity: 0;
+    }
+    &::after {
+      opacity: 1;
+    }
+  }
+}
+@utility btn-primary {
+  --btn-fill: oklch(0.24 0 0);
+  --btn-edge: oklch(0.12 0 0);
+  --btn-ink: oklch(0.99 0 0);
+  --btn-highlight: 0.16;
+  --btn-sheen: 0.12;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+  &:where(.dark *) {
+    --btn-fill: oklch(0.29 0 0);
+    --btn-edge: oklch(0 0 0);
+  }
+}
+@utility btn-secondary {
+  --btn-fill: oklch(0.955 0 0);
+  --btn-edge: oklch(0.2 0 0 / 14%);
+  --btn-ink: oklch(0.2 0 0);
+  --btn-highlight: 1;
+  --btn-sheen: 0.9;
+  text-shadow: none;
+  &:where(.dark *) {
+    --btn-fill: oklch(0.8 0 0);
+    --btn-edge: oklch(0 0 0);
+    --btn-highlight: 0.7;
+    --btn-sheen: 0.45;
+  }
+}
+@utility btn-destructive {
+  --btn-fill: oklch(0.58 0.21 25);
+  --btn-edge: oklch(0.45 0.18 25);
+  --btn-ink: oklch(0.99 0 0);
+  --btn-highlight: 0.24;
+  --btn-sheen: 0.16;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+  &:where(.dark *) {
+    --btn-edge: oklch(0.2 0.08 25);
+  }
 }
 
 @layer base {
@@ -647,6 +781,12 @@ details[open] > :not(summary) {
     filter var(--transition-duration-base) var(--ease-out),
     padding var(--transition-duration-base) var(--ease-in-out);
 }
+/* El área del historial de precios se descubre de izquierda a derecha al cambiar de período. */
+@keyframes chart-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
 /*
  * Tutorial del gráfico de precios: lo que no explica el paso actual se apaga, y en equipos holgados además se
  * desenfoca, para que la vista vaya a la parte que se explica.
@@ -776,6 +916,56 @@ details[open] > :not(summary) {
   }
   .morph-swap[data-hidden] {
     translate: none;
+  }
+}
+/*
+ * En una categoría, con el panel de filtros abierto, la isla se centra sobre el contenido (8 rem a la derecha, la
+ * mitad del panel) y no sobre la ventana, donde pisaba el panel. Y el panel sube al hueco que deja la barra: su fondo
+ * se descubre hasta arriba y su contenido sube 4 rem, en el mismo tiempo y curva que la isla.
+ */
+:root[data-panel="open"] .morph {
+  --half: min(30rem, calc(50cqw - 9rem));
+}
+:root[data-panel="open"] .morph-ring {
+  width: calc(var(--half) * 2);
+  translate: calc(-50% + 8rem) 0;
+}
+:root[data-panel="open"] .morph[data-ready] .morph-row {
+  transition: translate var(--transition-duration-base) var(--ease-in-out);
+}
+:root[data-panel="open"] .morph[data-island="true"] .morph-row {
+  translate: 8rem 0;
+}
+:root[data-panel="open"] .morph[data-island="true"] .morph-bg {
+  clip-path: inset(8px calc(50% - var(--half) - 8rem) 8px calc(50% - var(--half) + 8rem) round 24px);
+}
+.filters-bg {
+  clip-path: inset(4rem 0 0 0);
+}
+/* El alto no se anima: crece al empezar a subir y se encoge al terminar de bajar, siempre fuera de la vista. */
+.filters-body {
+  height: 100%;
+}
+.morph[data-ready] ~ .filters-aside .filters-bg {
+  transition: clip-path var(--transition-duration-base) var(--ease-in-out);
+}
+.morph[data-ready] ~ .filters-aside .filters-body {
+  transition:
+    translate var(--transition-duration-base) var(--ease-in-out),
+    height 0s var(--transition-duration-base);
+}
+.morph[data-island="true"] ~ .filters-aside .filters-bg {
+  clip-path: inset(0 0 0 0);
+}
+.morph[data-island="true"] ~ .filters-aside .filters-body {
+  height: calc(100% + 4rem);
+  translate: 0 -4rem;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .morph[data-ready] ~ .filters-aside :is(.filters-bg, .filters-body),
+  :root[data-panel="open"] .morph[data-ready] .morph-row {
+    transition: none;
   }
 }
 /* Superficie del panel de filtros de la categoría. En claro, un poco más claro que la página (≈0,940 frente a 0,93);

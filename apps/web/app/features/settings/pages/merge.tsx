@@ -5,6 +5,7 @@ import { callApi } from "~/features/auth/services/auth.server";
 import { type MergePreview, type MergeUser, mergeApi } from "~/features/auth/services/merge.server";
 import { AsyncImage } from "~/shared/components/primitives/async-image";
 import { Button } from "~/shared/components/primitives/button";
+import { Card } from "~/shared/components/primitives/card";
 import { useTranslation } from "~/shared/hooks/use-translation";
 import { cn } from "~/shared/lib/utils";
 import { SettingsBadge, SettingsGroup, SettingsSection } from "../components/settings-parts";
@@ -142,7 +143,7 @@ function UserCard({ label, user, leaving }: { label: string; user: MergeUser; le
   const providers = useAuthProviders();
 
   return (
-    <div className={cn("space-y-3 rounded-2xl border border-border bg-card p-4", leaving && "border-dashed")}>
+    <Card className={cn("block space-y-3 p-4", leaving && "border-dashed")}>
       <p className="font-medium text-muted-foreground text-xs">{label}</p>
       <div className="flex min-w-0 items-center gap-3">
         {user.avatarUrl ? (
@@ -160,6 +161,6 @@ function UserCard({ label, user, leaving }: { label: string; user: MergeUser; le
           <SettingsBadge key={id}>{providers.find((p) => p.id === id)?.label ?? id}</SettingsBadge>
         ))}
       </div>
-    </div>
+    </Card>
   );
 }

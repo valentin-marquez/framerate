@@ -160,14 +160,9 @@ export function FeedbackDialog({ open, onOpenChange, lang }: FeedbackDialogProps
             <h2 className="text-label-lg">{t("feedback_dialog_title")}</h2>
             <p className="text-sm text-muted-foreground mt-0.5">{t("feedback_dialog_desc")}</p>
           </div>
-          <button
-            type="button"
-            aria-label={t("feedback_close")}
-            onClick={close}
-            className="rounded-full p-1 hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <IconX className="size-4" />
-          </button>
+          <Button variant="ghost" size="icon-sm" aria-label={t("feedback_close")} onClick={close}>
+            <IconX />
+          </Button>
         </div>
 
         <div className="flex-1 min-h-0 flex flex-col gap-4 p-5 overflow-hidden">

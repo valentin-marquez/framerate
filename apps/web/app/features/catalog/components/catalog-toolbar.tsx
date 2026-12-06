@@ -1,5 +1,7 @@
-import { IconChevronDown, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import type { ReactNode } from "react";
+import { Button } from "~/shared/components/primitives/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shared/components/primitives/select";
 import { cn } from "~/shared/lib/utils";
 import { PAGE_SIZES } from "../load-catalog";
 import { useFilterParams } from "../use-filter-params";
@@ -12,23 +14,34 @@ const SORT_OPTIONS = [
   { value: "discount", label: "Mayor descuento" },
 ] as const;
 
-const select =
-  "h-9 appearance-none rounded-full bg-secondary/50 pr-8 pl-3.5 text-foreground text-label-sm outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring";
+const PAGE_OPTIONS = [...PAGE_SIZES].sort((a, b) => a - b).map((n) => ({ value: String(n), label: String(n) }));
 
-function Pick({ label, children, ...props }: { label: string } & React.ComponentProps<"select">) {
+function Pick({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
   return (
-    <label className="relative inline-flex items-center">
-      <span className="sr-only">{label}</span>
-      <select className={select} {...props}>
-        {children}
-      </select>
-      <IconChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted-foreground" />
-    </label>
+    <Select value={value} onValueChange={(v) => v != null && onChange(String(v))}>
+      <SelectTrigger aria-label={label}>
+        <SelectValue>{(v: string) => options.find((o) => o.value === v)?.label ?? v}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
-
-const arrow =
-  "grid size-9 place-items-center rounded-full transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-30";
 
 /**
  * Barra de la lista, sobre las entradas: el orden a la izquierda; cuántas por página, el tramo que se ve y las
@@ -64,51 +77,41 @@ export function CatalogToolbar({
       <Pick
         label="Ordenar por"
         value={sort}
-        onChange={(e) => update({ sort: e.target.value === defaultSort ? null : e.target.value })}
-      >
-        {SORT_OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </Pick>
+        options={SORT_OPTIONS}
+        onChange={(v) => update({ sort: v === defaultSort ? null : v })}
+      />
       <div className="ml-auto flex items-center gap-3 text-muted-foreground text-paragraph-sm">
         <span className="hidden sm:inline">Por página</span>
         <Pick
           label="Productos por página"
-          value={pageSize}
-          onChange={(e) => update({ limit: Number(e.target.value) === PAGE_SIZES[0] ? null : e.target.value })}
-        >
-          {[...PAGE_SIZES]
-            .sort((a, b) => a - b)
-            .map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-        </Pick>
+          value={String(pageSize)}
+          options={PAGE_OPTIONS}
+          onChange={(v) => update({ limit: Number(v) === PAGE_SIZES[0] ? null : v })}
+        />
         <span className="hidden tabular-nums sm:inline">
           {from} a {to} de {total.toLocaleString("es-CL")}
         </span>
         <div className="flex">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label="Página anterior"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className={arrow}
+            className="rounded-full disabled:opacity-30"
           >
-            <IconChevronLeft className="size-4" />
-          </button>
-          <button
-            type="button"
+            <IconChevronLeft />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label="Página siguiente"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            className={arrow}
+            className="rounded-full disabled:opacity-30"
           >
-            <IconChevronRight className="size-4" />
-          </button>
+            <IconChevronRight />
+          </Button>
         </div>
       </div>
     </div>

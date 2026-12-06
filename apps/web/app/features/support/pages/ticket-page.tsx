@@ -1,6 +1,7 @@
 import { IconLifebuoy } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { buttonVariants } from "~/shared/components/primitives/button";
+import { Card } from "~/shared/components/primitives/card";
 import { ApiError } from "~/shared/lib/api";
 import { cn } from "~/shared/lib/utils";
 import { TicketThread } from "../components/ticket-thread";
@@ -71,9 +72,9 @@ export default function TicketPage({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <Card className="block">
         <TicketThread key={ticket.id} ticket={ticket} token={token} />
-      </div>
+      </Card>
     </div>
   );
 }

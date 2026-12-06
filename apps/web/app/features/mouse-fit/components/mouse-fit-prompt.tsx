@@ -49,14 +49,9 @@ export function MouseFitPrompt({ variant }: { variant: "card" | "line" }) {
       <div className="flex shrink-0 flex-col gap-2 rounded-2xl border border-border/60 bg-card/70 p-3">
         <div className="flex items-start justify-between gap-2">
           <IconHandStop className="size-5 text-muted-foreground" />
-          <button
-            type="button"
-            aria-label="Cerrar aviso"
-            className="rounded-full p-1 text-muted-foreground hover:text-foreground"
-            onClick={close}
-          >
-            <IconX className="size-4" />
-          </button>
+          <Button variant="ghost" size="icon-xs" aria-label="Cerrar aviso" onClick={close}>
+            <IconX />
+          </Button>
         </div>
         <p className="font-medium text-sm">{TITLE}</p>
         <p className="text-muted-foreground text-xs">Mide tu mano y te mostramos los que calzan con tu agarre.</p>

@@ -85,7 +85,8 @@ ven en Storybook, Fundamentos/Movimiento.
   `/cotizacion/:slug`). Al renombrar una ruta, la versión vieja queda como redirect 301
   (`apps/web/app/features/stores/pages/redirect-old-*.tsx`). APIs, tablas y código, en inglés.
 - El estado de los filtros vive en los search params de la URL. En `/categoria/:slug` los filtros van en un **panel a
-  la izquierda, bajo la barra**: el navbar lee los datos del loader de esa ruta (`useMatches`) y monta `CategoryPanel`
+  la izquierda, bajo la barra** (con la isla, el panel sube al hueco de la barra y la isla se centra sobre el
+  contenido): el navbar lee los datos del loader de esa ruta (`useMatches`) y monta `CategoryPanel`
   (`features/catalog`); `F` o `Ctrl B` lo pliegan y en teléfono es una hoja (`FiltersButton`). Marca y las facetas
   admiten varios valores (`brand` y `spec` repetibles, "o" dentro del mismo filtro). Un filtro nuevo es una faceta en
   `contracts` (`CATEGORY_FACETS`): el panel la dibuja solo.

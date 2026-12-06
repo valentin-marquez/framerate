@@ -1,6 +1,7 @@
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { Button } from "~/shared/components/primitives/button";
 import { StoreLogo } from "~/shared/components/store-logo";
 import { cn } from "~/shared/lib/utils";
 import type { HomeData } from "../types";
@@ -106,29 +107,30 @@ function DragScroll({ children }: { children: ReactNode }) {
     el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: smooth ? "smooth" : "auto" });
   };
 
-  const arrow =
-    "absolute top-1/2 z-10 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-border bg-card text-foreground transition-opacity hover:bg-secondary md:grid";
+  const arrow = "absolute top-1/2 z-10 hidden -translate-y-1/2 rounded-full md:inline-flex dark:bg-card";
 
   return (
     <div className="relative -mx-4 md:mx-0">
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="icon"
         aria-label="Ver tiendas anteriores"
         tabIndex={edge.start ? -1 : 0}
         onClick={() => go(-1)}
         className={cn(arrow, "left-2", edge.start && "pointer-events-none opacity-0")}
       >
         <IconChevronLeft className="size-5" aria-hidden />
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
+        variant="outline"
+        size="icon"
         aria-label="Ver más tiendas"
         tabIndex={edge.end ? -1 : 0}
         onClick={() => go(1)}
         className={cn(arrow, "right-2", edge.end && "pointer-events-none opacity-0")}
       >
         <IconChevronRight className="size-5" aria-hidden />
-      </button>
+      </Button>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: el arrastre es un extra del mouse; por teclado se recorre con los enlaces. */}
       <div
         ref={box}

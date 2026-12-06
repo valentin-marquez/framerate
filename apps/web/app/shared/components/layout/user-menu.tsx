@@ -7,7 +7,7 @@ import { AdminMenu } from "~/shared/components/layout/admin-menu";
 import { useTranslation } from "~/shared/hooks/use-translation";
 import { cn } from "~/shared/lib/utils";
 import { AsyncImage } from "../primitives/async-image";
-import { buttonVariants } from "../primitives/button";
+import { Button, buttonVariants } from "../primitives/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,7 +60,7 @@ export function UserMenu() {
         )}
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" side="bottom" className="w-69 text-base rounded-xl">
+      <DropdownMenuContent align="end" side="bottom" className="w-69 text-base">
         <DropdownMenuItem className="flex items-center gap-3 p-3" render={<Link to={profileHref} prefetch="intent" />}>
           {profile?.avatar_url ? (
             <AsyncImage
@@ -111,16 +111,17 @@ export function UserMenu() {
     </DropdownMenu>
   ) : (
     <>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="sm"
+        className="rounded-full px-3.5"
         onClick={() => {
           setLoginMounted(true);
           setLoginOpen(true);
         }}
-        className="inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-secondary px-3.5 font-medium text-foreground text-sm transition-colors hover:bg-primary hover:text-primary-foreground"
       >
         {t("login")}
-      </button>
+      </Button>
       {loginMounted && (
         <Suspense fallback={null}>
           <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />

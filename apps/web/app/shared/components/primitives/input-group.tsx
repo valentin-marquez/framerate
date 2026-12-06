@@ -14,7 +14,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="input-group"
       role="group"
       className={cn(
-        "bg-card border-[1.5px] border-foreground/20 dark:bg-input/30 dark:border-white/15 hover:border-foreground/30 dark:hover:border-white/30 has-[[data-slot=input-group-control]:focus-visible]:border-foreground dark:has-[[data-slot=input-group-control]:focus-visible]:border-foreground has-[[data-slot][aria-invalid=true]]:border-destructive h-9 rounded-lg transition-colors has-data-[align=block-end]:rounded-2xl has-data-[align=block-start]:rounded-2xl has-[textarea]:rounded-xl has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 group/input-group relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto",
+        "field h-9 rounded-lg overflow-hidden transition-colors has-[>textarea]:rounded-xl has-data-[align=block-end]:rounded-xl has-data-[align=block-start]:rounded-xl has-[>[data-align^=block]]:h-auto has-[>[data-align^=block]]:flex-col has-[>[data-align^=block]]:[&>input]:min-h-10 has-[>textarea]:h-auto group/input-group relative flex w-full min-w-0 items-stretch outline-none",
         className,
       )}
       {...props}
@@ -22,16 +22,19 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+// Cada addon es un tramo propio, separado del campo por una línea del color del borde (--field-edge, de field). Los de
+// bloque van un paso más chicos: arriba o abajo del campo son una nota, y no deben leerse como el título.
 const inputGroupAddonVariants = cva(
-  "text-muted-foreground **:data-[slot=kbd]:bg-muted-foreground/10 h-auto gap-2 py-2 text-label-sm group-data-[disabled=true]/input-group:opacity-50 **:data-[slot=kbd]:rounded-md **:data-[slot=kbd]:px-1.5 [&>svg:not([class*='size-'])]:size-4 flex cursor-text items-center justify-center select-none",
+  "text-muted-foreground gap-2 text-label-sm group-data-[disabled=true]/input-group:opacity-50 **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:rounded-md **:data-[slot=kbd]:px-1.5 [&>svg:not([class*='size-'])]:size-4 flex cursor-text items-center select-none border-(color:--field-edge) has-[>button]:p-0",
   {
     variants: {
       align: {
-        "inline-start": "pl-3 has-[>button]:ml-[-0.25rem] has-[>kbd]:ml-[-0.15rem] order-first",
-        "inline-end": "pr-3 has-[>button]:mr-[-0.25rem] has-[>kbd]:mr-[-0.15rem] order-last",
+        "inline-start": "order-first shrink-0 px-3 border-r",
+        "inline-end": "order-last shrink-0 px-3 border-l",
         "block-start":
-          "px-3 pt-3 group-has-[>input]/input-group:pt-3 [.border-b]:pb-3 order-first w-full justify-start",
-        "block-end": "px-3 pb-3 group-has-[>input]/input-group:pb-3 [.border-t]:pt-3 order-last w-full justify-start",
+          "text-label-xs order-first w-full justify-between py-2 pl-3 pr-2 border-b has-[>button]:py-2 has-[>button]:pl-3 has-[>button]:pr-2",
+        "block-end":
+          "text-label-xs order-last w-full justify-between py-2 pl-3 pr-2 border-t has-[>button]:py-2 has-[>button]:pl-3 has-[>button]:pr-2",
       },
     },
     defaultVariants: {
@@ -76,25 +79,31 @@ function InputGroupAddon({
   );
 }
 
-const inputGroupButtonVariants = cva("gap-2 rounded-md text-label-sm shadow-none flex items-center", {
-  variants: {
-    size: {
-      xs: "h-6 gap-1 px-1.5 rounded-[calc(var(--radius-lg)-6px)] [&>svg:not([class*='size-'])]:size-3.5",
-      sm: "",
-      "icon-xs": "size-6 rounded-[calc(var(--radius-lg)-6px)] p-0 has-[>svg]:p-0",
-      "icon-sm": "size-8 p-0 has-[>svg]:p-0",
+// En un tramo inline el botón ocupa todo el alto y el ancho del tramo; en uno de bloque es un botón normal, con el
+// radio del grupo (rounded-xl) menos los 8 px que lo separan de la esquina.
+const inputGroupButtonVariants = cva(
+  "text-label-sm shadow-none in-data-[align^=inline]:h-full in-data-[align^=inline]:rounded-none in-data-[align^=inline]:active:scale-100 in-data-[align^=inline]:active:bg-foreground/[0.06] in-data-[align^=block]:rounded-[calc(var(--radius-xl)-8px)]",
+  {
+    variants: {
+      size: {
+        xs: "h-7 px-3",
+        sm: "h-8 px-3.5",
+        "icon-xs": "size-7 in-data-[align^=inline]:w-9 [&>svg:not([class*='size-'])]:size-3.5",
+        "icon-sm": "size-8 in-data-[align^=inline]:w-10",
+      },
+    },
+    defaultVariants: {
+      size: "xs",
     },
   },
-  defaultVariants: {
-    size: "xs",
-  },
-});
+);
 
 function InputGroupButton({
   className,
   type = "button",
   variant = "ghost",
   size = "xs",
+  children,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
   VariantProps<typeof inputGroupButtonVariants> & {
@@ -107,7 +116,12 @@ function InputGroupButton({
       variant={variant}
       className={cn(inputGroupButtonVariants({ size }), className)}
       {...props}
-    />
+    >
+      {/* En un tramo inline el botón no se achica (es parte del borde del campo): se achica su contenido. */}
+      <span className="inline-flex items-center gap-[inherit] transition-transform in-data-[align^=inline]:group-active/button:scale-[0.92]">
+        {children}
+      </span>
+    </Button>
   );
 }
 
@@ -124,26 +138,14 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
 }
 
 function InputGroupInput({ className, ...props }: React.ComponentProps<"input">) {
-  return (
-    <Input
-      data-slot="input-group-control"
-      className={cn(
-        "rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent flex-1",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <Input data-slot="input-group-control" className={cn("h-auto rounded-none flex-1", className)} {...props} />;
 }
 
 function InputGroupTextarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <Textarea
       data-slot="input-group-control"
-      className={cn(
-        "rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent flex-1 resize-none",
-        className,
-      )}
+      className={cn("rounded-none py-2 flex-1 resize-none", className)}
       {...props}
     />
   );
