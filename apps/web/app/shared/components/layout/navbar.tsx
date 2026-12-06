@@ -398,8 +398,8 @@ function IslandBar({
 }
 
 /**
- * Filtros de la categoría en un panel a la izquierda. Bajo la barra; con la isla, sube al hueco que deja (`.filters-*`
- * en app.css). Siempre montado: abrir y cerrar lo desliza.
+ * Filtros de la categoría en un panel a la izquierda, fijo bajo la barra (`.filters-*` en app.css). Siempre montado:
+ * entrar y salir de la categoría lo desliza.
  */
 function FiltersAside({ open, data }: { open: boolean; data: CatalogData }) {
   return (

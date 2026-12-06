@@ -919,52 +919,27 @@ details[open] > :not(summary) {
   }
 }
 /*
- * En una categoría, con el panel de filtros abierto, la isla se centra sobre el contenido (8 rem a la derecha, la
- * mitad del panel) y no sobre la ventana, donde pisaba el panel. Y el panel sube al hueco que deja la barra: su fondo
- * se descubre hasta arriba y su contenido sube 4 rem, en el mismo tiempo y curva que la isla.
+ * En una categoría, con el panel de filtros abierto, la isla sigue centrada en la ventana y sólo se achica si no cabe
+ * junto al panel (16 rem y un respiro). El contenido del panel no se mueve.
  */
 :root[data-panel="open"] .morph {
-  --half: min(30rem, calc(50cqw - 9rem));
+  --half: min(30rem, calc(50cqw - 16.5rem));
 }
 :root[data-panel="open"] .morph-ring {
   width: calc(var(--half) * 2);
-  translate: calc(-50% + 8rem) 0;
-}
-:root[data-panel="open"] .morph[data-ready] .morph-row {
-  transition: translate var(--transition-duration-base) var(--ease-in-out);
-}
-:root[data-panel="open"] .morph[data-island="true"] .morph-row {
-  translate: 8rem 0;
-}
-:root[data-panel="open"] .morph[data-island="true"] .morph-bg {
-  clip-path: inset(8px calc(50% - var(--half) - 8rem) 8px calc(50% - var(--half) + 8rem) round 24px);
 }
 .filters-bg {
   clip-path: inset(4rem 0 0 0);
 }
-/* El alto no se anima: crece al empezar a subir y se encoge al terminar de bajar, siempre fuera de la vista. */
-.filters-body {
-  height: 100%;
-}
+/* Con la isla el fondo se descubre hasta arriba; el contenido del panel no se mueve. */
 .morph[data-ready] ~ .filters-aside .filters-bg {
   transition: clip-path var(--transition-duration-base) var(--ease-in-out);
-}
-.morph[data-ready] ~ .filters-aside .filters-body {
-  transition:
-    translate var(--transition-duration-base) var(--ease-in-out),
-    height 0s var(--transition-duration-base);
 }
 .morph[data-island="true"] ~ .filters-aside .filters-bg {
   clip-path: inset(0 0 0 0);
 }
-.morph[data-island="true"] ~ .filters-aside .filters-body {
-  height: calc(100% + 4rem);
-  translate: 0 -4rem;
-  transition-delay: 0s;
-}
 @media (prefers-reduced-motion: reduce) {
-  .morph[data-ready] ~ .filters-aside :is(.filters-bg, .filters-body),
-  :root[data-panel="open"] .morph[data-ready] .morph-row {
+  .morph[data-ready] ~ .filters-aside .filters-bg {
     transition: none;
   }
 }
