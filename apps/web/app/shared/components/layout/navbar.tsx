@@ -197,16 +197,15 @@ function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[];
   const category = categories.find((c) => c.slug === slug);
   const routeGroup = slug ? (category && PERIPHERAL_IDS.has(category.id) ? "peripherals" : "components") : null;
 
-  // La burbuja marca el ítem seleccionado: el desplegable abierto o el de la categoría actual; si no, la ruta activa.
+  // La burbuja marca el ítem seleccionado, no el que se abre o se pasa con el mouse: el grupo de la categoría actual o, si no, la ruta activa.
   // Se mide y se escribe en variables CSS (sin re-render): el fondo se recorta con clip-path, nunca se anima el ancho.
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname no se lee, pero cambia qué enlace es el activo.
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const place = () => {
-      const group = value ?? routeGroup;
-      const target = group
-        ? list.querySelector<HTMLElement>(`[data-nav=${group}]`)
+      const target = routeGroup
+        ? list.querySelector<HTMLElement>(`[data-nav=${routeGroup}]`)
         : list.querySelector<HTMLElement>("[aria-current=page]")?.closest<HTMLElement>("[data-nav]");
       if (!target) return list.removeAttribute("data-bubble");
       list.style.setProperty("--l", `${target.offsetLeft}px`);
@@ -221,7 +220,7 @@ function ComponentsMenu({ categories, freshness }: { categories: CategoryItem[];
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [value, routeGroup, pathname]);
+  }, [routeGroup, pathname]);
 
   // El panel se cierra solo al llegar a otra página (también si la ruta no cambia, con el clic de cada enlace).
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname no se lee, pero su cambio cierra el panel.
