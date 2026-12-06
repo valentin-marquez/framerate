@@ -4,8 +4,6 @@ import {
   IconArrowRight,
   IconCategory,
   IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
   IconHome,
   IconLayoutList,
   IconRosetteDiscount,
@@ -455,15 +453,6 @@ export function Navbar({
   const lastCatalog = useRef(catalog);
   if (catalog) lastCatalog.current = catalog;
   const shownCatalog = catalog ?? lastCatalog.current;
-  const [panelOpen, setPanelOpen] = useState(true);
-  // El hueco del panel lo pone `data-panel` en el <html> (app.css): root.tsx lo fija desde la ruta y aquí sólo se
-  // cambia al plegarlo, sin volver a renderizar la página.
-  useEffect(() => {
-    const root = document.documentElement;
-    if (inCategory) root.dataset.panel = panelOpen ? "open" : "closed";
-    else delete root.dataset.panel;
-  }, [inCategory, panelOpen]);
-
   const headerRef = useRef<HTMLElement>(null);
   const [island, setIsland] = useState(false);
   // Scroll pasivo y una lectura por cuadro: el atributo mueve la forma en ese mismo cuadro; React (inert, atajos) se
@@ -516,22 +505,11 @@ export function Navbar({
   };
 
   // `/` o Ctrl+K buscan desde cualquier parte. En una categoría el buscador es el de su panel; en la isla, o sin
-  // espacio para el campo, se abre el del centro. F (y Ctrl+B) pliegan el panel de filtros.
+  // espacio para el campo, se abre el del centro.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]");
       const desktop = showDesktop && isDesktop();
-      if (
-        inCategory &&
-        desktop &&
-        ((e.key === "b" && (e.ctrlKey || e.metaKey)) ||
-          (e.key === "f" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey))
-      ) {
-        // Sin preventDefault, Firefox abre los marcadores con Ctrl+B.
-        e.preventDefault();
-        setPanelOpen((open) => !open);
-        return;
-      }
       if (e.key === "Escape" && searching) {
         toggleSearch(false, "keyboard");
         return;
@@ -544,11 +522,8 @@ export function Navbar({
         if (shortcut) startSearchSpotlight();
       };
       if (!desktop) focus();
-      else if (inCategory) {
-        // Con el panel plegado el buscador no se ve: se despliega y se enfoca cuando ya está en pantalla.
-        if (!panelOpen) setPanelOpen(true);
-        requestAnimationFrame(focus);
-      } else if (island || !fieldFits()) toggleSearch(true, "keyboard", shortcut);
+      else if (inCategory) requestAnimationFrame(focus);
+      else if (island || !fieldFits()) toggleSearch(true, "keyboard", shortcut);
       else focus();
     };
     window.addEventListener("keydown", onKeyDown);
@@ -569,25 +544,8 @@ export function Navbar({
             onSearch={(open) => toggleSearch(open, "pointer")}
             center={<ComponentsMenu categories={categories} freshness={freshness} />}
           />
-          {inCategory && (
-            <button
-              type="button"
-              onClick={() => setPanelOpen((open) => !open)}
-              aria-label={panelOpen ? "Plegar filtros" : "Mostrar filtros"}
-              aria-expanded={panelOpen}
-              className={cn(
-                "t-panel-handle fixed top-24 left-0 z-40 hidden size-6 cursor-pointer place-items-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:grid",
-                panelOpen ? "[--panel:16rem]" : "[--panel:0.75rem]",
-              )}
-            >
-              <span className="t-icon-swap">
-                <IconChevronLeft data-on={panelOpen} className="size-3.5" stroke={2} />
-                <IconChevronRight data-on={!panelOpen} className="size-3.5" stroke={2} />
-              </span>
-            </button>
-          )}
           {/* Sólo escritorio: en teléfono los filtros siguen siendo la hoja del botón Filtros. */}
-          {shownCatalog && <FiltersAside open={inCategory && panelOpen} data={shownCatalog} />}
+          {shownCatalog && <FiltersAside open={inCategory} data={shownCatalog} />}
         </>
       )}
       {/* Sin la barra de escritorio, los enlaces a las categorías (los que sigue un rastreador móvil) no estarían en el

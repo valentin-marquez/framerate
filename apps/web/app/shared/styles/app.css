@@ -793,17 +793,6 @@ details[open] > :not(summary) {
     --muted-foreground: oklch(0.44 0 0);
   }
 }
-/* La manija sigue el borde del panel con transform (16 rem, o asomada en el borde); con equipo holgado, al ritmo del
-   panel. */
-.t-panel-handle {
-  transform: translate(calc(var(--panel) - 50%), -50%);
-}
-:root[data-motion="rich"] .t-panel-handle {
-  transition:
-    transform var(--transition-duration-base) var(--ease-in-out),
-    color var(--transition-duration-fast) var(--ease-out);
-}
-
 /*
  * Dos íconos en el mismo lugar (transitions.dev, "icon swap"): se cruzan con opacidad y escala. Sin el desenfoque
  * del original, que anima `filter`. El visible lleva data-on="true".
