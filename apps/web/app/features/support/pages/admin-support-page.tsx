@@ -8,10 +8,10 @@ import type {
 } from "@framerate/contracts";
 import { IconCheck, IconChecks, IconHelp, IconLoader2, IconLock, IconMail, IconRefresh } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { Link, useRevalidator, useSearchParams } from "react-router";
+import { useRevalidator, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { requireRole } from "~/features/auth/services/auth.server";
-import { AdminTabs } from "~/shared/components/layout/admin-tabs";
+import { AdminChip, AdminPage, countsFrom } from "~/shared/components/layout/admin-page";
 import { Button } from "~/shared/components/primitives/button";
 import { Label } from "~/shared/components/primitives/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shared/components/primitives/select";
@@ -57,20 +57,25 @@ export function meta(_: Route.MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireRole(request, "support");
   // ponytail: las vistas se cuentan en la web sobre los últimos 200; con más volumen, contarlas en la API.
-  const [{ items }, { items: team }, incidents] = await Promise.all([
+  const [{ items }, { items: team }, health] = await Promise.all([
     adminSupportClient.list({ limit: 200 }),
     adminSupportClient.team(),
     // Sin el estado la bandeja sigue sirviendo: la franja simplemente no sale.
     api
       .get<Health>("/v1/admin/health")
-      .then((h) => h.incidents)
       .catch(() => null),
   ]);
-  return { tickets: items, team, incidents, currentUserId: user.id };
+  return {
+    tickets: items,
+    team,
+    incidents: health?.incidents ?? null,
+    counts: health ? countsFrom(health) : null,
+    currentUserId: user.id,
+  };
 }
 
 export default function AdminSupportPage({ loaderData }: Route.ComponentProps) {
-  const { tickets, team, incidents, currentUserId } = loaderData;
+  const { tickets, team, incidents, counts, currentUserId } = loaderData;
   const revalidator = useRevalidator();
   const [searchParams] = useSearchParams();
   const view = VIEWS.find((v) => v.key === searchParams.get("vista")) ?? VIEWS[1];
@@ -88,49 +93,43 @@ export default function AdminSupportPage({ loaderData }: Route.ComponentProps) {
     setSelectedId(visible[0]?.id ?? null);
   }
 
+  const countOf = (key: View) => tickets.filter((t) => VIEWS.find((v) => v.key === key)?.test(t, currentUserId)).length;
   const nameOf = (id: string) => (id === currentUserId ? "ti" : (team.find((m) => m.id === id)?.displayName ?? "otro"));
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 md:px-8">
-      <AdminTabs current="/admin/support" />
-      <header className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-title-h4 md:text-title-h3">Soporte</h1>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => revalidator.revalidate()}
-            disabled={revalidator.state !== "idle"}
-          >
-            <IconRefresh className={cn("size-4", revalidator.state !== "idle" && "animate-spin")} />
-            Actualizar
-          </Button>
-        </div>
-        {incidents && <StatusStrip incidents={incidents} />}
-      </header>
+    <AdminPage
+      current="/admin/support"
+      counts={counts}
+      title="Soporte"
+      summary={`${countOf("unassigned")} sin asignar, ${countOf("mine")} ${countOf("mine") === 1 ? "tuyo" : "tuyos"} y ${countOf("waiting_user")} esperando a la persona.`}
+      kpis={[
+        { label: "Sin asignar", value: countOf("unassigned"), tone: countOf("unassigned") > 0 ? "warning" : undefined },
+        { label: "Tuyos", value: countOf("mine"), caption: "sin cerrar" },
+        { label: "Esperando a la persona", value: countOf("waiting_user") },
+        { label: "Abiertos", value: countOf("open"), caption: "nuevos o en curso" },
+      ]}
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => revalidator.revalidate()}
+          disabled={revalidator.state !== "idle"}
+        >
+          <IconRefresh className={cn(revalidator.state !== "idle" && "animate-spin")} />
+          Actualizar
+        </Button>
+      }
+    >
+      {incidents && <StatusStrip incidents={incidents} />}
 
       <div className="grid items-start gap-4 lg:grid-cols-[340px_1fr]">
         <section className="min-w-0 space-y-3">
           <nav aria-label="Vistas" className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
             {VIEWS.map((v) => (
-              <Link
-                key={v.key}
-                to={v.key === "unassigned" ? "." : `?vista=${v.key}`}
-                preventScrollReset
-                replace
-                aria-current={view.key === v.key ? "true" : undefined}
-                className={cn(
-                  "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-sm transition-colors",
-                  view.key === v.key
-                    ? "bg-foreground text-background"
-                    : "bg-secondary/60 text-muted-foreground hover:text-foreground",
-                )}
-              >
+              <AdminChip key={v.key} to={v.key === "unassigned" ? "." : `?vista=${v.key}`} active={view.key === v.key}>
                 {v.label}
-                <span className="tabular-nums opacity-70">
-                  {tickets.filter((t) => v.test(t, currentUserId)).length}
-                </span>
-              </Link>
+                <span className="tabular-nums opacity-70">{countOf(v.key)}</span>
+              </AdminChip>
             ))}
           </nav>
           <div className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -203,7 +202,7 @@ export default function AdminSupportPage({ loaderData }: Route.ComponentProps) {
           )}
         </section>
       </div>
-    </div>
+    </AdminPage>
   );
 }
 

@@ -11,9 +11,10 @@ import {
 import { useState } from "react";
 import { Form, Link, useNavigation, useRevalidator, useSearchParams } from "react-router";
 import { toast } from "sonner";
-import { AdminTabs } from "~/shared/components/layout/admin-tabs";
+import { AdminChip, type AdminCounts, AdminPage } from "~/shared/components/layout/admin-page";
 import { AsyncImage } from "~/shared/components/primitives/async-image";
 import { Button } from "~/shared/components/primitives/button";
+import { Card } from "~/shared/components/primitives/card";
 import { Input } from "~/shared/components/primitives/input";
 import { Label } from "~/shared/components/primitives/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shared/components/primitives/select";
@@ -312,24 +313,43 @@ interface UsersAdminViewProps {
   selected: AdminUser | null;
   history: ModerationAction[];
   currentUserId: string;
+  counts?: AdminCounts | null;
 }
 
 /** /admin/users: todos los registrados con chips por rol, buscador y la ficha de uno en un panel lateral. */
-export function UsersAdminView({ data, q, filter, page, selected, history, currentUserId }: UsersAdminViewProps) {
+export function UsersAdminView({
+  data,
+  q,
+  filter,
+  page,
+  selected,
+  history,
+  currentUserId,
+  counts,
+}: UsersAdminViewProps) {
   const url = useUrl();
   // Mientras carga otra ficha, la anterior no acepta acciones: suspender a quien ya no se está mirando es fácil.
   const navigating = useNavigation().state !== "idle";
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 md:px-8">
-      <AdminTabs current="/admin/users" />
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-title-h4 md:text-title-h3">Usuarios</h1>
-          <p className="text-muted-foreground text-sm">
-            {q ? `${data.counts.all} coinciden con "${q}"` : `${data.counts.all} registrados`}, {data.counts.staff} en
-            el equipo
-          </p>
-        </div>
+    <AdminPage
+      current="/admin/users"
+      counts={counts}
+      title="Usuarios"
+      summary={`${q ? `${data.counts.all} coinciden con "${q}"` : `${data.counts.all} ${data.counts.all === 1 ? "registrado" : "registrados"}`}, ${data.counts.staff} en el equipo`}
+      kpis={
+        q
+          ? undefined
+          : [
+              { label: "Registrados", value: data.counts.all },
+              {
+                label: "En el equipo",
+                value: data.counts.staff,
+                caption: `${data.counts.admin} admin, ${data.counts.moderator} moderación, ${data.counts.support} soporte`,
+              },
+              { label: "Suspendidos", value: data.counts.banned, tone: data.counts.banned > 0 ? "error" : undefined },
+            ]
+      }
+      actions={
         <Form method="get" role="search" className="relative w-full sm:w-72">
           <IconSearch className="-translate-y-1/2 absolute top-1/2 left-3 size-4 text-muted-foreground" aria-hidden />
           {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
@@ -344,31 +364,23 @@ export function UsersAdminView({ data, q, filter, page, selected, history, curre
             className="pl-9"
           />
         </Form>
-      </header>
-
+      }
+    >
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
         {FILTERS.map(({ key, label }) => (
-          <Link
+          <AdminChip
             key={key}
             to={url({ filter: key === "all" ? null : key, page: null, u: null })}
-            preventScrollReset
-            replace
-            aria-current={filter === key ? "true" : undefined}
-            className={cn(
-              "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-sm transition-colors",
-              filter === key
-                ? "bg-foreground text-background"
-                : "bg-secondary/60 text-muted-foreground hover:text-foreground",
-            )}
+            active={filter === key}
           >
             {label}
             <span className="tabular-nums opacity-70">{data.counts[key]}</span>
-          </Link>
+          </AdminChip>
         ))}
       </div>
 
       <div className={cn("grid items-start gap-4", selected && "lg:grid-cols-[1fr_340px]")}>
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
+        <Card className="min-w-0">
           <div className="hidden grid-cols-[1fr_7rem_6rem_7rem] gap-4 border-border border-b px-4 py-2 text-muted-foreground text-xs md:grid">
             <span>Usuario</span>
             <span>Rol</span>
@@ -421,7 +433,7 @@ export function UsersAdminView({ data, q, filter, page, selected, history, curre
               {data.hasMore && <Link to={url({ page: String(page + 1), u: null })}>Siguientes</Link>}
             </nav>
           )}
-        </section>
+        </Card>
         {selected && (
           <div inert={navigating} className={cn("transition-opacity lg:sticky lg:top-22", navigating && "opacity-50")}>
             <UserPanel
@@ -434,6 +446,6 @@ export function UsersAdminView({ data, q, filter, page, selected, history, curre
           </div>
         )}
       </div>
-    </div>
+    </AdminPage>
   );
 }

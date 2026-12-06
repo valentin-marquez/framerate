@@ -1,6 +1,6 @@
 import type { HealthIncident } from "@framerate/contracts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { AdminTabs } from "~/shared/components/layout/admin-tabs";
+import { AdminPage } from "~/shared/components/layout/admin-page";
 import { sessions } from "~/shared/storybook/fixtures";
 import { StatusStrip } from "./status-strip";
 
@@ -24,10 +24,9 @@ const incident = (id: string, severity: HealthIncident["severity"], title: strin
 });
 
 const Header = ({ incidents }: { incidents: HealthIncident[] }) => (
-  <div className="max-w-4xl space-y-4">
-    <AdminTabs current="/admin/support" />
+  <AdminPage current="/admin/support" title="Soporte">
     <StatusStrip incidents={incidents} />
-  </div>
+  </AdminPage>
 );
 
 export const ConErrores: Story = {

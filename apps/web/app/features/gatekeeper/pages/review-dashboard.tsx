@@ -1,8 +1,9 @@
 import type { MatchReviewItem, MatchReviewsResponse } from "@framerate/contracts";
-import { data, Link, useFetcher, useSearchParams } from "react-router";
+import { data, useFetcher, useSearchParams } from "react-router";
 import { requireRole } from "~/features/auth/services/auth.server";
-import { AdminTabs } from "~/shared/components/layout/admin-tabs";
+import { AdminChip, AdminPage } from "~/shared/components/layout/admin-page";
 import { Button } from "~/shared/components/primitives/button";
+import { adminCounts } from "~/shared/lib/admin-counts.server";
 import { ApiError, api } from "~/shared/lib/api";
 import { cn } from "~/shared/lib/utils";
 import {
@@ -26,14 +27,15 @@ export function meta(_: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireRole(request, "moderator");
+  const counts = adminCounts();
   try {
     const { items } = await api.get<MatchReviewsResponse>("/v1/admin/reviews", {
       params: { limit: String(PAGE_SIZE) },
     });
-    return { items, truncated: items.length >= PAGE_SIZE };
+    return { items, truncated: items.length >= PAGE_SIZE, counts: await counts };
   } catch (error) {
     console.error("Error fetching review queue:", error);
-    return { items: [] as MatchReviewItem[], truncated: false };
+    return { items: [] as MatchReviewItem[], truncated: false, counts: await counts };
   }
 }
 
@@ -109,7 +111,7 @@ function ReviewCard({ item }: { item: MatchReviewItem }) {
 }
 
 export default function ReviewDashboard({ loaderData }: Route.ComponentProps) {
-  const { items, truncated } = loaderData;
+  const { items, truncated, counts: tabCounts } = loaderData;
   const [params] = useSearchParams();
   const active = ORDER.find((v) => v === params.get("veredicto"));
 
@@ -129,26 +131,39 @@ export default function ReviewDashboard({ loaderData }: Route.ComponentProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 md:px-8">
-      <AdminTabs current="/admin/gatekeeper" />
-      <header className="space-y-1">
-        <h1 className="text-title-h4 md:text-title-h3">Gatekeeper</h1>
-        <p className="text-muted-foreground text-sm">
-          {items.length === 0
-            ? "Nada pendiente."
-            : `${truncated ? `${PAGE_SIZE}+` : items.length} ${items.length === 1 ? "revisión pendiente" : "revisiones pendientes"}. El modelo ya decidió las claras; acá quedan las que necesitan ojo.`}
-        </p>
-      </header>
-
+    <AdminPage
+      current="/admin/gatekeeper"
+      counts={tabCounts}
+      title="Gatekeeper"
+      summary={
+        items.length === 0
+          ? "Nada pendiente."
+          : `${truncated ? `${PAGE_SIZE}+` : items.length} ${items.length === 1 ? "revisión pendiente" : "revisiones pendientes"}. El modelo ya decidió las claras; acá quedan las que necesitan ojo.`
+      }
+      kpis={
+        items.length === 0
+          ? undefined
+          : [
+              { label: "Pendientes", value: truncated ? `${PAGE_SIZE}+` : items.length, tone: "warning" },
+              { label: VERDICT_LABELS.accept, value: counts.get("accept") ?? 0, caption: "listas para confirmar" },
+              { label: VERDICT_LABELS.guard, value: counts.get("guard") ?? 0, caption: "un atributo no calza" },
+              {
+                label: VERDICT_LABELS.pending,
+                value: (counts.get("pending") ?? 0) + (counts.get("none") ?? 0),
+                caption: "o sin veredicto",
+              },
+            ]
+      }
+    >
       {items.length > 0 && (
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-          <Chip to={chipUrl(null)} active={!active}>
+          <AdminChip to={chipUrl(null)} active={!active}>
             Todas {items.length}
-          </Chip>
+          </AdminChip>
           {ORDER.filter((v) => counts.get(v)).map((v) => (
-            <Chip key={v} to={chipUrl(v)} active={active === v}>
+            <AdminChip key={v} to={chipUrl(v)} active={active === v}>
               {VERDICT_LABELS[v]} {counts.get(v)}
-            </Chip>
+            </AdminChip>
           ))}
         </div>
       )}
@@ -164,23 +179,6 @@ export default function ReviewDashboard({ loaderData }: Route.ComponentProps) {
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function Chip({ to, active, children }: { to: string; active: boolean; children: React.ReactNode }) {
-  return (
-    <Link
-      to={to}
-      preventScrollReset
-      replace
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "shrink-0 rounded-full px-3 py-1.5 font-medium text-sm transition-colors",
-        active ? "bg-foreground text-background" : "bg-secondary/60 text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </Link>
+    </AdminPage>
   );
 }

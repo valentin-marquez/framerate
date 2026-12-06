@@ -1,8 +1,8 @@
 import { HEALTH_SYSTEMS, type Health, type HealthSystem } from "@framerate/contracts";
 import { IconCircleCheck, IconLoader2, IconRefresh } from "@tabler/icons-react";
-import { Link, useRevalidator, useSearchParams } from "react-router";
+import { useRevalidator, useSearchParams } from "react-router";
 import { requireRole } from "~/features/auth/services/auth.server";
-import { AdminTabs } from "~/shared/components/layout/admin-tabs";
+import { AdminChip, AdminPage, countsFrom } from "~/shared/components/layout/admin-page";
 import { Button } from "~/shared/components/primitives/button";
 import { api } from "~/shared/lib/api";
 import { cn } from "~/shared/lib/utils";
@@ -30,23 +30,6 @@ function filterUrl(params: URLSearchParams, change: Record<string, string | null
   return query ? `?${query}` : ".";
 }
 
-function Chip({ to, active, children }: { to: string; active: boolean; children: React.ReactNode }) {
-  return (
-    <Link
-      to={to}
-      preventScrollReset
-      replace
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-        active ? "bg-foreground text-background" : "bg-secondary/60 text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
-
 export default function HealthPage({ loaderData }: Route.ComponentProps) {
   const { health } = loaderData;
   const [params] = useSearchParams();
@@ -66,47 +49,44 @@ export default function HealthPage({ loaderData }: Route.ComponentProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 md:px-8">
-      <AdminTabs current="/admin/estado" />
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-title-h4 md:text-title-h3">Estado de los sistemas</h1>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium",
-                total === 0 && "bg-success/15 text-success-ink",
-                total > 0 && errors === 0 && "bg-warn/20 text-foreground",
-                errors > 0 && "bg-destructive/10 text-destructive",
-              )}
-            >
-              {total === 0 && <IconCircleCheck className="size-4" aria-hidden />}
-              {total === 0 ? "Todo en orden" : `${total} ${total === 1 ? "cosa necesita" : "cosas necesitan"} atención`}
-            </span>
-            {total > 0 && (
-              <span className="text-muted-foreground">
-                {errors} con error, {total - errors}{" "}
-                {total - errors === 1 ? "atrasada o esperando" : "atrasadas o esperando"}
-              </span>
+    <AdminPage
+      current="/admin/estado"
+      counts={countsFrom(health)}
+      title="Estado de los sistemas"
+      summary={
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-label-sm",
+              total === 0 && "bg-success/15 text-success-ink",
+              total > 0 && errors === 0 && "bg-warn/20 text-foreground",
+              errors > 0 && "bg-destructive/10 text-destructive",
             )}
-            <span className="text-muted-foreground">Actualizado {formatDateTime(health.generatedAt)}</span>
-          </p>
-        </div>
+          >
+            {total === 0 && <IconCircleCheck className="size-4" aria-hidden />}
+            {total === 0 ? "Todo en orden" : `${total} ${total === 1 ? "cosa necesita" : "cosas necesitan"} atención`}
+          </span>
+          {total > 0 && (
+            <span>
+              {errors} con error, {total - errors}{" "}
+              {total - errors === 1 ? "atrasada o esperando" : "atrasadas o esperando"}
+            </span>
+          )}
+          <span>Actualizado {formatDateTime(health.generatedAt)}</span>
+        </p>
+      }
+      actions={
         <Button
           variant="outline"
-          className="gap-2"
+          size="sm"
           disabled={revalidator.state === "loading"}
           onClick={() => revalidator.revalidate()}
         >
-          {revalidator.state === "loading" ? (
-            <IconLoader2 className="size-4 animate-spin" />
-          ) : (
-            <IconRefresh className="size-4" />
-          )}
+          {revalidator.state === "loading" ? <IconLoader2 className="animate-spin" /> : <IconRefresh />}
           Actualizar
         </Button>
-      </header>
-
+      }
+    >
       <section aria-label="Sistemas" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
         {health.systems.map((s) => (
           <SystemCard
@@ -130,24 +110,24 @@ export default function HealthPage({ loaderData }: Route.ComponentProps) {
             </span>
           </div>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-            <Chip to={filterUrl(params, { sistema: null })} active={!system}>
+            <AdminChip to={filterUrl(params, { sistema: null })} active={!system}>
               Todos los sistemas
-            </Chip>
+            </AdminChip>
             {HEALTH_SYSTEMS.map((id) => (
-              <Chip key={id} to={filterUrl(params, { sistema: id })} active={system === id}>
+              <AdminChip key={id} to={filterUrl(params, { sistema: id })} active={system === id}>
                 {SYSTEM_LABELS[id]}
-              </Chip>
+              </AdminChip>
             ))}
             <span className="mx-1 w-px shrink-0 bg-border" aria-hidden />
-            <Chip to={filterUrl(params, { gravedad: null })} active={!severity}>
+            <AdminChip to={filterUrl(params, { gravedad: null })} active={!severity}>
               Toda gravedad
-            </Chip>
-            <Chip to={filterUrl(params, { gravedad: "error" })} active={severity === "error"}>
+            </AdminChip>
+            <AdminChip to={filterUrl(params, { gravedad: "error" })} active={severity === "error"}>
               Errores
-            </Chip>
-            <Chip to={filterUrl(params, { gravedad: "warning" })} active={severity === "warning"}>
+            </AdminChip>
+            <AdminChip to={filterUrl(params, { gravedad: "warning" })} active={severity === "warning"}>
               Advertencias
-            </Chip>
+            </AdminChip>
           </div>
         </div>
 
@@ -163,6 +143,6 @@ export default function HealthPage({ loaderData }: Route.ComponentProps) {
           </ul>
         )}
       </section>
-    </div>
+    </AdminPage>
   );
 }

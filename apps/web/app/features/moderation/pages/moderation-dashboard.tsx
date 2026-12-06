@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { requireRole } from "~/features/auth/services/auth.server";
 import { CommentBody } from "~/features/comments/components/comment-body";
 import { commentsService } from "~/features/comments/services/comments";
-import { AdminTabs } from "~/shared/components/layout/admin-tabs";
+import { AdminChip, AdminPage } from "~/shared/components/layout/admin-page";
 import { Button } from "~/shared/components/primitives/button";
 import {
   Dialog,
@@ -25,6 +25,7 @@ import {
 } from "~/shared/components/primitives/dialog";
 import { Label } from "~/shared/components/primitives/label";
 import { Textarea } from "~/shared/components/primitives/textarea";
+import { adminCounts } from "~/shared/lib/admin-counts.server";
 import { ApiError } from "~/shared/lib/api";
 import { cn } from "~/shared/lib/utils";
 import { formatDateTime } from "~/shared/utils/format";
@@ -68,11 +69,17 @@ export async function loader({ request, url }: Route.LoaderArgs) {
   const page = Math.max(1, Number(params.get("pagina")) || 1);
   const args = { page, pageSize: PAGE_SIZE };
 
-  const none = { reports: null, actions: null, comments: null };
-  if (view === "historial") return { ...none, view, actions: await moderationClient.listActions(args) };
-  if (view === "comentarios") return { ...none, view, comments: await moderationClient.listComments(args) };
+  const counts = adminCounts();
+  const none = { reports: null, actions: null, comments: null, claimed: 0 };
+  if (view === "historial")
+    return { ...none, view, actions: await moderationClient.listActions(args), counts: await counts };
+  if (view === "comentarios")
+    return { ...none, view, comments: await moderationClient.listComments(args), counts: await counts };
   const reports = await (view === "cola" ? moderationClient.queue(args) : moderationClient.listReports(args));
-  return { ...none, view, reports };
+  // En el servidor: con la hora del cliente, hidratar podría dar otra cifra.
+  const now = Date.now();
+  const claimed = reports.items.filter((x) => x.claimedUntil && Date.parse(x.claimedUntil) > now).length;
+  return { ...none, view, reports, claimed, counts: await counts };
 }
 
 function viewUrl(params: URLSearchParams, change: Record<string, string | null>) {
@@ -83,22 +90,6 @@ function viewUrl(params: URLSearchParams, change: Record<string, string | null>)
   }
   const query = next.toString();
   return query ? `?${query}` : ".";
-}
-
-function Chip({ to, active, children }: { to: string; active: boolean; children: React.ReactNode }) {
-  return (
-    <Link
-      to={to}
-      replace
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-        active ? "bg-foreground text-background" : "bg-secondary/60 text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </Link>
-  );
 }
 
 function claimedNow(report: Report) {
@@ -145,14 +136,14 @@ function Pager({ params, page, total }: { params: URLSearchParams; page: number;
       </span>
       <span className="flex gap-2">
         {page > 1 && (
-          <Chip to={viewUrl(params, { pagina: String(page - 1) })} active={false}>
+          <AdminChip to={viewUrl(params, { pagina: String(page - 1) })} active={false}>
             Anterior
-          </Chip>
+          </AdminChip>
         )}
         {page < pages && (
-          <Chip to={viewUrl(params, { pagina: String(page + 1) })} active={false}>
+          <AdminChip to={viewUrl(params, { pagina: String(page + 1) })} active={false}>
             Siguiente
-          </Chip>
+          </AdminChip>
         )}
       </span>
     </nav>
@@ -217,7 +208,7 @@ function CommentRow({ comment }: { comment: RecentComment }) {
 }
 
 export default function ModerationDashboard({ loaderData }: Route.ComponentProps) {
-  const { view, reports, actions, comments } = loaderData;
+  const { view, reports, actions, comments, claimed, counts } = loaderData;
   const [params] = useSearchParams();
   const revalidator = useRevalidator();
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -226,42 +217,52 @@ export default function ModerationDashboard({ loaderData }: Route.ComponentProps
   const total = reports?.total ?? actions?.total ?? comments?.total ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 md:px-8">
-      <AdminTabs current="/admin/moderation" />
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-title-h4 md:text-title-h3">Moderación</h1>
-          <p className="text-sm text-muted-foreground">
-            {view === "cola"
-              ? `${total} ${total === 1 ? "reporte pendiente" : "reportes pendientes"}`
-              : `${total} en total`}
-          </p>
-        </div>
+    <AdminPage
+      current="/admin/moderation"
+      counts={counts}
+      title="Moderación"
+      summary={
+        view === "cola" ? `${total} ${total === 1 ? "reporte pendiente" : "reportes pendientes"}` : `${total} en total`
+      }
+      kpis={
+        view === "cola" && reports && total > 0
+          ? [
+              { label: "Pendientes", value: total, tone: "warning" },
+              {
+                label: "Tomados",
+                value: claimed,
+                caption: claimed === 0 ? "nadie los está viendo" : "alguien los está viendo",
+              },
+              {
+                label: "Con varios reportes",
+                value: reports.items.filter((x) => x.targetReportCount > 1).length,
+                caption: "el mismo objetivo, reportado más de una vez",
+              },
+            ]
+          : undefined
+      }
+      actions={
         <Button
           variant="outline"
-          className="gap-2"
+          size="sm"
           disabled={revalidator.state === "loading"}
           onClick={() => revalidator.revalidate()}
         >
-          {revalidator.state === "loading" ? (
-            <IconLoader2 className="size-4 animate-spin" />
-          ) : (
-            <IconRefresh className="size-4" />
-          )}
+          {revalidator.state === "loading" ? <IconLoader2 className="animate-spin" /> : <IconRefresh />}
           Actualizar
         </Button>
-      </header>
-
+      }
+    >
       <section className="rounded-3xl bg-secondary/30 p-2">
         <div className="-mx-1 flex gap-2 overflow-x-auto p-3">
           {VIEWS.map((v) => (
-            <Chip
+            <AdminChip
               key={v.id}
               to={viewUrl(new URLSearchParams(), v.id === "cola" ? {} : { vista: v.id })}
               active={view === v.id}
             >
               {v.label}
-            </Chip>
+            </AdminChip>
           ))}
         </div>
 
@@ -289,7 +290,7 @@ export default function ModerationDashboard({ loaderData }: Route.ComponentProps
       </section>
 
       <ReportDialog key={selected?.id} report={selected} onClose={() => setSelectedId(null)} />
-    </div>
+    </AdminPage>
   );
 }
 
