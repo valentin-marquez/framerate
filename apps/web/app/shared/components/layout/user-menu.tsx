@@ -86,7 +86,7 @@ export function UserMenu() {
         <DropdownMenuGroup>
           <DropdownMenuItem render={<Link to={profileHref} prefetch="intent" />}>
             <IconUserCircle className="size-5" />
-            <span>Perfil/Cotizaciones</span>
+            <span>Perfil | Mis cotizaciones</span>
           </DropdownMenuItem>
           <DropdownMenuItem render={<Link to="/ajustes" prefetch="intent" />}>
             <IconSettings className="size-5" />
