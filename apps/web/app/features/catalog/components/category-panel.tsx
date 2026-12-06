@@ -40,8 +40,7 @@ export function CategoryPanel({ data }: { data: CatalogData }) {
       </div>
       {id === "mouse" && <MouseFitPrompt variant="card" />}
       <SearchField withinCategory className="shrink-0" placeholder={id ? `Buscar ${SEARCH_NOUN[id]}` : undefined} />
-      {/* El desvanecido de abajo avisa que hay más campos sin poner una barra de scroll gruesa. */}
-      <div className="scrollbar-slim min-h-0 flex-1 overflow-y-auto overflow-x-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
+      <div className="scrollbar-slim min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         <FilterPanel data={data} />
         {count > 0 && (
           <Button
