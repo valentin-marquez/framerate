@@ -514,6 +514,16 @@ export function Navbar({
       });
   };
 
+  // Abierto el buscador del centro, pulsar fuera de él lo cierra (como la X o Escape).
+  useEffect(() => {
+    if (!searching) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.target instanceof Element && !e.target.closest("search")) toggleSearch(false, "pointer");
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  });
+
   // `/` o Ctrl+K buscan desde cualquier parte. En una categoría el buscador es el de su panel; en la isla, o sin
   // espacio para el campo, se abre el del centro.
   useEffect(() => {
