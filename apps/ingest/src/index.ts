@@ -32,9 +32,9 @@ import { emailSender } from "@/shared/email";
 /**
  * Worker de ingesta: todo lo que toca tiendas externas. No recibe tráfico
  * público; sus disparadores son:
- *  - scheduled: Cron de 6 h → reintenta lo atascado en el pipeline, copia a R2 las fotos de producto pendientes y
- *               recalcula `views_7d` desde Analytics Engine. El horario revisa la agenda de cada `StoreCrawler`, que
- *               es quien agenda cada tienda (#121).
+ *  - scheduled: Cron de 6 h → reintenta lo atascado en el pipeline y recalcula `views_7d` desde Analytics Engine. El
+ *               horario revisa la agenda de cada `StoreCrawler`, que es quien agenda cada tienda (#121), y copia a R2
+ *               las fotos de producto pendientes.
  *  - queue:     `framerate-crawl` → corre el crawl que despachó un `StoreCrawler` (#237).
  *  - RPC:       `IngestRpc`, que usa apps/server para "crawlear ahora" y para encolar el backfill del pipeline.
  */
@@ -71,6 +71,15 @@ export default {
   async scheduled(controller, env) {
     if (controller.cron === HOURLY_CRON) {
       log.info("coordinator.ensured", { stores: await ensureAllScheduled(env) });
+      // Cada hora y no cada 6: la API no muestra la foto de un producto hasta que pasa por aquí (#250).
+      if (env.RESIZER_URL && env.RESIZER_TOKEN) {
+        const imageLog = log.child({ feature: "images" });
+        const resize = resizerClient(env.RESIZER_URL, env.RESIZER_TOKEN);
+        imageLog.info(
+          "images.copied",
+          await copyProductImages(createDb(env.DB), env.ASSETS, resize, new Date().toISOString(), imageLog),
+        );
+      }
       return;
     }
     log.info("runs.closed_stuck", { closed: await closeStuckRuns(createDb(env.DB), new Date()) });
@@ -89,10 +98,6 @@ export default {
     const imageLog = log.child({ feature: "images" });
     if (env.RESIZER_URL && env.RESIZER_TOKEN) {
       const resize = resizerClient(env.RESIZER_URL, env.RESIZER_TOKEN);
-      imageLog.info(
-        "images.copied",
-        await copyProductImages(createDb(env.DB), env.ASSETS, resize, new Date().toISOString(), imageLog),
-      );
       imageLog.info("images.variants", await addSmallVariants(env.ASSETS, resize, imageLog));
     } else {
       imageLog.warn("images.skipped", { reason: "sin RESIZER_URL o RESIZER_TOKEN" });

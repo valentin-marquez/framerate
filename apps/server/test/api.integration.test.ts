@@ -142,7 +142,7 @@ describe("API pública", () => {
     ]);
   });
 
-  test("la foto sale de la copia propia en R2 (con transformación) y, mientras no exista, de la tienda", async () => {
+  test("la foto sale de la copia propia en R2 (con transformación) y, si la copia falló, de la tienda", async () => {
     const asus = "asus-dual-rtx-4070-super-oc-12gb";
     await db.query
       .updateTable("products")
@@ -151,7 +151,7 @@ describe("API pública", () => {
       .execute();
     await db.query
       .updateTable("products")
-      .set({ image_url: "https://alfa.cl/ryzen.jpg" })
+      .set({ image_url: "https://alfa.cl/ryzen.jpg", image_checked_at: "2026-12-01T00:00:00.000Z" })
       .where("slug", "=", "amd-ryzen-7-7800x3d")
       .execute();
     const cdn = "https://cdn.framerate.cl/products/abc.webp";

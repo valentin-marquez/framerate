@@ -75,15 +75,22 @@ async function resolveBrands(db: Db, brands: string[], category?: string): Promi
 }
 
 /**
- * Foto del producto: la copia propia en R2 (`image_key`, ya achicada por ingest), o la URL de la tienda mientras no
- * exista. Si ingest la vetó (placeholder de otro sitio, #250), ninguna.
+ * Foto del producto: la copia propia en R2 (`image_key`, ya achicada por ingest), o la URL de la tienda si la copia
+ * falló. Ninguna si ingest la vetó (placeholder de otro sitio, #250) o si todavía no la revisa: una foto no se muestra
+ * antes de pasar por el veto.
  */
 export function productImageUrl(
-  product: { image_key: string | null; image_url: string | null; image_blocked: number },
+  product: {
+    image_key: string | null;
+    image_url: string | null;
+    image_blocked: number;
+    image_checked_at: string | null;
+  },
   assetsBaseUrl: string | undefined,
 ): string | null {
   if (product.image_blocked) return null;
-  if (!product.image_key || !assetsBaseUrl) return product.image_url;
+  if (!product.image_key) return product.image_checked_at ? product.image_url : null;
+  if (!assetsBaseUrl) return product.image_url;
   return `${assetsBaseUrl.replace(/\/+$/, "")}/${product.image_key}`;
 }
 
@@ -266,6 +273,7 @@ export async function listProducts(
     "p.image_url",
     "p.image_key",
     "p.image_blocked",
+    "p.image_checked_at",
     "p.attributes",
     "p.reference_price as referencePrice",
     "p.best_price as bestPrice",
@@ -310,9 +318,9 @@ export async function listProducts(
   ]);
 
   return {
-    items: rows.map(({ image_url, image_key, image_blocked, unknown, ...r }) => ({
+    items: rows.map(({ image_url, image_key, image_blocked, image_checked_at, unknown, ...r }) => ({
       ...r,
-      imageUrl: productImageUrl({ image_url, image_key, image_blocked }, assetsBaseUrl),
+      imageUrl: productImageUrl({ image_url, image_key, image_blocked, image_checked_at }, assetsBaseUrl),
       category: r.category as Category,
       attributes: parseJson<ProductSummary["attributes"]>(r.attributes, {}),
       offerCount: Number(r.offerCount),
@@ -500,7 +508,16 @@ async function productFamily(
   if (!familyKey) return { variants: [], variantsTotal: 0 };
   const rows = await db.query
     .selectFrom("products")
-    .select(["slug", "name", "best_price", "in_stock_offer_count", "image_url", "image_key", "image_blocked"])
+    .select([
+      "slug",
+      "name",
+      "best_price",
+      "in_stock_offer_count",
+      "image_url",
+      "image_key",
+      "image_blocked",
+      "image_checked_at",
+    ])
     .where("family_key", "=", familyKey)
     .where("id", "!=", productId)
     .where("published_at", "is not", null)

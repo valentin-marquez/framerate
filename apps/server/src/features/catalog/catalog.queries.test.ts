@@ -88,12 +88,19 @@ describe("filtro por varias marcas", () => {
   });
 });
 
-test("una foto vetada no se entrega, la URL de la tienda tampoco (#250)", async () => {
+test("la URL de la tienda no se entrega si la foto está vetada o sin revisar (#250)", async () => {
   await seed();
   const photo = "https://beta.cl/placeholder.jpg";
-  await db.query.updateTable("products").set({ image_url: photo, image_blocked: 1 }).where("slug", "=", "p0").execute();
-  await db.query.updateTable("products").set({ image_url: photo }).where("slug", "=", "p1").execute();
+  const checked = { image_url: photo, image_checked_at: "2026-12-01T00:00:00.000Z" };
+  await db.query
+    .updateTable("products")
+    .set({ ...checked, image_blocked: 1 })
+    .where("slug", "=", "p0")
+    .execute();
+  await db.query.updateTable("products").set(checked).where("slug", "=", "p1").execute();
+  await db.query.updateTable("products").set({ image_url: photo }).where("slug", "=", "p2").execute();
   const { items } = await listProducts(db, query({}), "https://assets.framerate.cl");
   expect(items.find((p) => p.slug === "p0")?.imageUrl).toBeNull();
   expect(items.find((p) => p.slug === "p1")?.imageUrl).toBe(photo);
+  expect(items.find((p) => p.slug === "p2")?.imageUrl).toBeNull();
 });

@@ -311,12 +311,12 @@ describe("me gusta y cotizaciones populares", () => {
     const quote = await createQuote(ana, { name: "Pública", visibility: "public" });
     await db.query
       .updateTable("products")
-      .set({ image_url: "https://img.test/gpu.png" })
+      .set({ image_url: "https://img.test/gpu.png", image_checked_at: "2026-12-01T00:00:00.000Z" })
       .where("id", "=", seed.asus)
       .execute();
     await db.query
       .updateTable("products")
-      .set({ image_url: "https://img.test/cpu.png" })
+      .set({ image_url: "https://img.test/cpu.png", image_checked_at: "2026-12-01T00:00:00.000Z" })
       .where("id", "=", seed.ryzen)
       .execute();
     await addItem(ana, quote.id, seed.asus);
