@@ -75,6 +75,11 @@ ven en Storybook, Fundamentos/Movimiento.
   contenido mientras se recorre (inferido, confirmado). Es la decisión vigente: no proponer otra vez el riel ni los
   "dos pisos" sin preguntar. Vive en `shared/components/layout/navbar.tsx` y `.morph-*` en `app.css`.
   <!-- 2026-12-05: "que partiera como una megamenu y al scrollear pasara a ser isla"; eligió "Megamenú a isla" ("de momento, esa será") sobre "Isla" y "Dos pisos" -->
+- **El contenido de toda página usa el ancho del navbar: `mx-auto max-w-7xl px-4 md:px-6`**, nunca un contenedor más
+  angosto (`max-w-6xl`, `max-w-5xl`) salvo texto de lectura larga (legales, artículos). Las páginas de /admin lo toman de
+  `AdminPage` (`shared/components/layout/admin-page.tsx`). Por qué: el contenido se alinea con la barra y aprovecha el
+  espacio que libera la isla (inferido, confirmado).
+  <!-- 2026-12-06: "ahora podemos usar mas ancho el margen ahora lo rigue los limites del navbar del contenido por ende piudemos abarcar mas espacio" -->
 - **React Router 8 en modo framework** (`react-router.config.ts`). Sus docs oficiales vienen en el paquete:
   `node_modules/react-router/docs/{start,how-to,explanation,upgrading}`; leerlas antes que recordar la API. Los
   `loader`/`action` reciben el `request` crudo (en una navegación del cliente trae el sufijo `.data` y `_routes`):
