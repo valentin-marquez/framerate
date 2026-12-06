@@ -39,6 +39,15 @@ export const OfferSchema = z.object({
 });
 export type Offer = z.infer<typeof OfferSchema>;
 
+/** Especificación de la ficha, fundida desde las identidades de sus ofertas (#153); claves de `SPEC_FIELDS`. */
+export const ProductSpecSchema = z.object({
+  key: z.string(),
+  value: z.union([z.string(), z.number(), z.boolean()]),
+  /** Ninguna tienda lo dice: lo completó el normalizador por conocimiento del modelo. Se muestra con nota. */
+  knowledge: z.boolean(),
+});
+export type ProductSpec = z.infer<typeof ProductSpecSchema>;
+
 export const ProductSummarySchema = z.object({
   id: z.number().int(),
   slug: z.string(),
@@ -64,17 +73,10 @@ export const ProductSummarySchema = z.object({
    * dato y va al final (podría cumplir).
    */
   specMatch: z.enum(["match", "unknown"]).optional(),
+  /** Las mismas de la ficha; la tarjeta saca de aquí lo principal (#251). */
+  specs: z.array(ProductSpecSchema),
 });
 export type ProductSummary = z.infer<typeof ProductSummarySchema>;
-
-/** Especificación de la ficha, fundida desde las identidades de sus ofertas (#153); claves de `SPEC_FIELDS`. */
-export const ProductSpecSchema = z.object({
-  key: z.string(),
-  value: z.union([z.string(), z.number(), z.boolean()]),
-  /** Ninguna tienda lo dice: lo completó el normalizador por conocimiento del modelo. Se muestra con nota. */
-  knowledge: z.boolean(),
-});
-export type ProductSpec = z.infer<typeof ProductSpecSchema>;
 
 /** Otro producto de la misma familia (#101, `FAMILY_FIELDS`): la misma RTX 5070 de otra marca o línea. */
 export const ProductVariantSchema = z.object({
@@ -87,7 +89,6 @@ export type ProductVariant = z.infer<typeof ProductVariantSchema>;
 
 export const ProductDetailSchema = ProductSummarySchema.extend({
   offers: z.array(OfferSchema),
-  specs: z.array(ProductSpecSchema),
   /** Los demás productos de la familia, con stock primero y luego por precio; hasta 8. La propia no va. */
   variants: z.array(ProductVariantSchema),
   /** Cuántos tiene la familia en total, sin contar este. */

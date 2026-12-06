@@ -317,9 +317,33 @@ export async function listProducts(
     ]),
   ]);
 
+  // Las specs de la página en una sola consulta; la última identidad de cada oferta, como en la ficha.
+  const specRows = rows.length
+    ? await db.query
+        .selectFrom("listing_identity as i")
+        .innerJoin("listings as l", "l.id", "i.listing_id")
+        .select(["l.product_id", "i.specs", "i.specs_source"])
+        .where(
+          "l.product_id",
+          "in",
+          rows.map((r) => r.id),
+        )
+        .where("l.is_active", "=", 1)
+        .where(
+          "i.version",
+          "=",
+          sql<number>`(SELECT max(x.version) FROM listing_identity x WHERE x.listing_id = i.listing_id)`,
+        )
+        .execute()
+    : [];
+
   return {
     items: rows.map(({ image_url, image_key, image_blocked, image_checked_at, unknown, ...r }) => ({
       ...r,
+      specs: fuseSpecs(
+        r.category as Category,
+        specRows.filter((s) => s.product_id === r.id),
+      ),
       imageUrl: productImageUrl({ image_url, image_key, image_blocked, image_checked_at }, assetsBaseUrl),
       category: r.category as Category,
       attributes: parseJson<ProductSummary["attributes"]>(r.attributes, {}),
@@ -491,9 +515,10 @@ export async function getProduct(
     // Tiendas, no publicaciones: una tienda puede publicar el mismo producto dos veces.
     offerCount: new Set(offers.map((o) => o.store.slug)).size,
     referencePrice: product.reference_price,
+    specs: fuseSpecs(product.category as Category, specRows),
   };
   const family = await productFamily(db, product.id, product.family_key, assetsBaseUrl);
-  return { ...summary, offers, specs: fuseSpecs(summary.category, specRows), ...family };
+  return { ...summary, offers, ...family };
 }
 
 const FAMILY_SHOWN = 8;

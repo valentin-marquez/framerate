@@ -88,6 +88,7 @@ export const TodosLosNiveles: Story = {
 const psu = (id: number, name: string, efficiency: string, image: string | null, price: number): ProductSummary => ({
   id,
   slug: `psu-${id}`,
+  specs: [],
   name,
   brand: name.split(" ")[0] ?? null,
   category: "psu",

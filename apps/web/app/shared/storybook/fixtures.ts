@@ -26,6 +26,7 @@ const gpu = (
 ): ProductSummary => ({
   id,
   slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  specs: [],
   name,
   brand,
   category: "gpu",
@@ -79,6 +80,7 @@ export const productStates = {
   fuenteDePoder: {
     id: 90,
     slug: "corsair-rm850e",
+    specs: [],
     name: "Fuente de poder Corsair RM850e 850W 80 Plus Gold Full Modular ATX 3.1",
     brand: "Corsair",
     category: "psu",
