@@ -41,7 +41,7 @@ const PRIMARY = [
 ];
 
 /** Categorías que viven en el desplegable "Periféricos" y no en "Componentes". */
-const PERIPHERAL_IDS = new Set<string>(["keyboard", "mouse"]);
+const PERIPHERAL_IDS = new Set<string>(["keyboard", "mouse", "microphone", "monitor"]);
 
 const isDesktop = () => window.matchMedia("(min-width: 64rem)").matches;
 // Bajo 1280 px el campo no cabe junto a los enlaces centrados: ahí también se busca con la lupa, como en la isla.

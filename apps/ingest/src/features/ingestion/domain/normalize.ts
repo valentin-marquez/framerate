@@ -80,6 +80,7 @@ const PRICE_RANGE: Record<Category, [min: number, max: number]> = {
   keyboard: [3_000, 600_000],
   mouse: [2_000, 400_000],
   microphone: [5_000, 2_000_000],
+  monitor: [40_000, 6_000_000],
 };
 
 const NOT_NEW =
@@ -98,6 +99,8 @@ const ACCESSORY_ANYWHERE =
 const OTHER_PRODUCT = /\b(notebook|laptop|all in one|monitor|consola|tablet)\b/;
 // En RAM, SSD y periféricos "notebook"/"laptop" suele ser compatibilidad (SO-DIMM, "mouse para laptop"): sólo cuenta al inicio.
 const OTHER_PRODUCT_START = /^(notebook|laptop|all in one|monitor|consola|tablet)\b/;
+// En monitores "monitor" es la categoría, y "para notebook" o "para consola" es compatibilidad.
+const OTHER_PRODUCT_MONITOR = /^(notebook|laptop|all in one|consola|tablet)\b/;
 const FAN_TITLE = /^(ventilador|pack|kit)\b/;
 const CPU_COOLER_CUE = /\b(cpu|torre|tower|disipador|heatpipes?|liquid[ao]|aio|water|lga ?\d{4}|am[45])\b/;
 const HDD_TITLE = /\b(hdd|lff|ultrastar|ironwolf|skyhawk|exos|barracuda|n300|purple|[57]200 ?rpm|(7\.2|10|15)k)\b/;
@@ -112,6 +115,10 @@ const MOUSE_WORD = /\b(mouse|raton)\b/;
 const PERIPHERAL_COMBO = (t: string) => KEYBOARD_WORD.test(t) && MOUSE_WORD.test(t);
 // Micrófonos: sólo de escritorio y streaming (#248). Fuera solapa, inalámbricos de cámara, de cañón, audífonos con
 // micrófono, kits con brazo o interfaz, y los accesorios (el título empieza por lo que son).
+// Monitores: sólo de escritorio (#249). Fuera portátiles, televisores, proyectores, monitores de estudio (parlantes),
+// y los accesorios, que empiezan por lo que son ("Soporte para monitor").
+const MONITOR_JUNK =
+  /\b(portatil|portable|smart tv|televisor|television|proyector|de estudio|studio monitor|bebe|baby|presion|signos vitales|kvm)\b|^(soporte|brazo|base|pedestal|cable|adaptador|lampara|barra de luz|protector|filtro|limpiador|kit de limpieza|parlantes?)\b/;
 const MICROPHONE_JUNK =
   /\b(solapa|lavalier|corbatero|inalambric[oa]s?|wireless|shotgun|de canon|para camaras?|karaoke|audifonos?|auriculares|headsets?|diadema|brazo|interfaz|interface|webcam|parlantes?)\b|^(soporte|pedestal|tripode|filtro|anti ?pop|pop filter|espuma|paravientos?|shock ?mount|arana|cables?|adaptador|mezcladora|mixer|mouse|teclado)\b/;
 
@@ -140,6 +147,7 @@ const MISPLACED: Partial<Record<Category, Array<[misplaced: (title: string) => b
     [(t) => KEYBOARD_WORD.test(t), "category:keyboard"],
   ],
   microphone: [[(t) => MICROPHONE_JUNK.test(t), "category:other_product"]],
+  monitor: [[(t) => MONITOR_JUNK.test(t), "category:other_product"]],
   ssd: [
     [(t) => EXTERNAL_DRIVE.test(t), "category:external_drive"],
     // Discos mecánicos publicados como SSD: Bookcomputer (Ultrastar, WD Purple, N300) y los de servidor (7.2K, 10K, LFF).
@@ -185,9 +193,12 @@ export function normalizeOffer(input: unknown, expectedCategory: Category): Norm
   if (BUNDLE.test(folded) || (raw.category !== "case_fan" && MULTI.test(folded))) {
     return { ok: false, externalId, reason: "bundle" };
   }
-  const otherProduct = ["ram", "ssd", "keyboard", "mouse", "microphone"].includes(raw.category)
-    ? OTHER_PRODUCT_START
-    : OTHER_PRODUCT;
+  const otherProduct =
+    raw.category === "monitor"
+      ? OTHER_PRODUCT_MONITOR
+      : ["ram", "ssd", "keyboard", "mouse", "microphone"].includes(raw.category)
+        ? OTHER_PRODUCT_START
+        : OTHER_PRODUCT;
   if (otherProduct.test(folded)) return { ok: false, externalId, reason: "category:other_product" };
   if (ACCESSORY.test(folded) || ACCESSORY_ANYWHERE.test(folded))
     return { ok: false, externalId, reason: "category:other_product" };

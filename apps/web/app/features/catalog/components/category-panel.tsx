@@ -21,6 +21,7 @@ const SEARCH_NOUN: Record<Category, string> = {
   keyboard: "teclado",
   mouse: "mouse",
   microphone: "micrófono",
+  monitor: "monitor",
 };
 
 /** Lo que va en el panel a la derecha del riel compacto, en una categoría: su título, el buscador y los filtros. */

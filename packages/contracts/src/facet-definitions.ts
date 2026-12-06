@@ -494,6 +494,45 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     { key: "rgb", label: "RGB", values: YES_NO("Con RGB", "Sin RGB"), source: "specs" },
   ],
+  monitor: [
+    { key: "size_in", label: "Tamaño", unit: "pulgadas" },
+    {
+      key: "resolution",
+      label: "Resolución",
+      values: {
+        "1920x1080": "Full HD (1920×1080)",
+        "2560x1440": "QHD (2560×1440)",
+        "3840x2160": "4K (3840×2160)",
+        "2560x1080": "UltraWide FHD (2560×1080)",
+        "3440x1440": "UltraWide QHD (3440×1440)",
+        "5120x1440": "Dual QHD (5120×1440)",
+      },
+    },
+    {
+      key: "refresh_hz",
+      label: "Frecuencia mínima",
+      unit: "Hz",
+      threshold: "min",
+      steps: [75, 100, 144, 165, 180, 240, 360],
+    },
+    {
+      key: "panel",
+      label: "Panel",
+      source: "specs",
+      values: { IPS: "IPS", VA: "VA", TN: "TN", OLED: "OLED", QD_OLED: "QD-OLED", MINI_LED: "Mini LED" },
+      order: ["IPS", "VA", "TN", "OLED", "QD_OLED", "MINI_LED"],
+      closed: true,
+    },
+    { key: "curved", label: "Pantalla", values: YES_NO("Curva", "Plana") },
+    {
+      key: "aspect_ratio",
+      label: "Formato",
+      source: "specs",
+      values: { "16_9": "16:9", "16_10": "16:10", "21_9": "21:9 (UltraWide)", "32_9": "32:9 (Super UltraWide)" },
+      order: ["16_9", "16_10", "21_9", "32_9"],
+      closed: true,
+    },
+  ],
 };
 
 /**
@@ -510,6 +549,7 @@ export const FAMILY_FIELDS: Partial<Record<Category, readonly string[]>> = {
   hdd: ["capacity", "rpm", "formFactor"],
   psu: ["wattage", "efficiency"],
   cpu_cooler: ["type", "radiatorMm"],
+  monitor: ["size_in", "resolution", "refresh_hz"],
 };
 
 /** Etiqueta visible de un valor: "12 GB", "DDR5", "1 TB" (las capacidades de 1000 GB o más pasan a TB). */

@@ -611,4 +611,9 @@ export const PROFILES: Record<Category, CategoryProfile> = {
   keyboard: withColor(generic, "said"),
   mouse: withColor(generic, "said"),
   microphone: withColor(generic, "said"),
+  // Un 24" y un 27" de la misma serie, o un 144 y un 180 Hz, son otro SKU: vetan aunque el modelo coincida.
+  monitor: withColor(
+    { ...generic, discriminators: ["model", "size_in", "resolution", "refresh_hz", "curved"] },
+    "said",
+  ),
 };

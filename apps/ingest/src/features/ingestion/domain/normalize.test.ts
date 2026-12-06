@@ -342,3 +342,32 @@ describe("micrófonos", () => {
     expect(reason(title)).not.toBe("ok");
   });
 });
+
+describe("monitores", () => {
+  const reason = (title: string) => {
+    const r = normalizeOffer(
+      { ...base, category: "monitor", title, mpn: null, priceCash: 150_000, priceCard: 150_000 },
+      "monitor",
+    );
+    return r.ok ? "ok" : r.reason;
+  };
+
+  test.each([
+    'Monitor Gamer LG UltraGear 27GS60QC 27" QHD 180Hz Curvo',
+    "Monitor Samsung Odyssey G5 32 pulgadas 165Hz",
+    "Monitor AOC 24G2SP 23,8 IPS 165Hz con parlantes",
+    "Monitor Xiaomi para Notebook y PC 27 IPS",
+  ])("de escritorio pasa: %s", (title) => {
+    expect(reason(title)).toBe("ok");
+  });
+
+  test.each([
+    "Monitor Portátil ASUS ZenScreen MB16AC 15,6 USB-C",
+    'Smart TV Samsung 50" Crystal UHD',
+    "Soporte Brazo para Monitor 17 a 32 pulgadas",
+    "Monitores de Estudio KRK Rokit 5 G4 (par)",
+    "Proyector Epson PowerLite",
+  ])("fuera de alcance va a cuarentena: %s", (title) => {
+    expect(reason(title)).not.toBe("ok");
+  });
+});

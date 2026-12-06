@@ -192,3 +192,24 @@ describe("anclaje", () => {
     expect(decodeMpn("ram", "100100000910WOF")).toEqual({});
   });
 });
+
+describe("monitores", () => {
+  test("tamaño, resolución, frecuencia y curvatura se anclan en las formas que usan las tiendas", () => {
+    const r = anchorIdentity(
+      raw("monitor", { model: "27GS60QC", size_in: 27, resolution: "2560x1440", refresh_hz: 180, curved: true }),
+      { category: "monitor", title: 'Monitor Gamer LG UltraGear 27GS60QC 27" QHD 180Hz Curvo 1ms', brand: "LG" },
+    );
+    expect(r.identity).toMatchObject({ size_in: 27, resolution: "2560x1440", refresh_hz: 180, curved: true });
+    expect(r.dropped).toEqual([]);
+  });
+
+  test("23,8 pulgadas y 4K se reconocen; lo que el título no dice se descarta", () => {
+    const r = anchorIdentity(raw("monitor", { size_in: 23.8, resolution: "3840x2160", refresh_hz: 144 }), {
+      category: "monitor",
+      title: "Monitor Samsung 23,8 pulgadas 4K UHD",
+      brand: "Samsung",
+    });
+    expect(r.identity).toMatchObject({ size_in: 23.8, resolution: "3840x2160" });
+    expect(r.dropped).toContain("refresh_hz");
+  });
+});

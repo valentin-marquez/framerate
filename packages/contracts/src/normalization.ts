@@ -43,6 +43,7 @@ export const IDENTITY_FIELDS: Record<Category, readonly string[]> = {
   keyboard: ["model", "layout", "wireless", "color"],
   mouse: ["model", "wireless", "color"],
   microphone: ["model", "color"],
+  monitor: ["model", "size_in", "resolution", "refresh_hz", "curved", "color"],
 };
 
 export const SPEC_FIELDS: Record<Category, readonly string[]> = {
@@ -151,6 +152,19 @@ export const SPEC_FIELDS: Record<Category, readonly string[]> = {
     "mute_button",
     "rgb",
   ],
+  monitor: [
+    "panel",
+    "response_ms",
+    "aspect_ratio",
+    "hdr",
+    "adaptive_sync",
+    "hdmi",
+    "displayport",
+    "usb_c",
+    "speakers",
+    "height_adjustable",
+    "vesa",
+  ],
 };
 
 const CONNECTIONS = ["wired", "2.4ghz", "bluetooth", "2.4ghz_bluetooth"] as const;
@@ -183,6 +197,16 @@ export const SPEC_ENUMS: Partial<Record<Category, Record<string, readonly string
     mute_button: ["true", "false"],
     rgb: ["true", "false"],
   },
+  monitor: {
+    panel: ["ips", "va", "tn", "oled", "qd_oled", "mini_led"],
+    aspect_ratio: ["16_9", "16_10", "21_9", "32_9"],
+    hdr: ["hdr10", "hdr400", "hdr600", "hdr1000", "true_black_400"],
+    adaptive_sync: ["freesync", "freesync_premium", "freesync_premium_pro", "gsync", "gsync_compatible"],
+    usb_c: ["true", "false"],
+    speakers: ["true", "false"],
+    height_adjustable: ["true", "false"],
+    vesa: ["true", "false"],
+  },
 };
 
 export const NUMERIC_IDENTITY_FIELDS = new Set([
@@ -197,8 +221,10 @@ export const NUMERIC_IDENTITY_FIELDS = new Set([
   "radiator_mm",
   "size_mm",
   "quantity",
+  "size_in",
+  "refresh_hz",
 ]);
-export const BOOLEAN_IDENTITY_FIELDS = new Set(["oc", "wifi", "rgb", "ecc", "registered", "wireless"]);
+export const BOOLEAN_IDENTITY_FIELDS = new Set(["oc", "wifi", "rgb", "ecc", "registered", "wireless", "curved"]);
 
 export const CONFIDENCES = ["high", "medium", "low"] as const;
 export type Confidence = (typeof CONFIDENCES)[number];

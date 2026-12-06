@@ -454,6 +454,14 @@ const INTERFACES: Record<string, string> = { nvme: "NVMe", sata: "SATA", sas: "S
 
 const MIC_CONNECTION: Record<string, string> = { usb: "USB", xlr: "XLR", usb_xlr: "USB y XLR" };
 const MIC_CAPSULE: Record<string, string> = { condenser: "Condensador", dynamic: "Dinámico" };
+const RESOLUTION: Record<string, string> = {
+  "1920x1080": "Full HD",
+  "2560x1440": "QHD",
+  "3840x2160": "4K",
+  "2560x1080": "UltraWide FHD",
+  "3440x1440": "UltraWide QHD",
+  "5120x1440": "Dual QHD",
+};
 
 /** Hasta cuatro datos clave de un producto para mostrar como chips en la cotización ("AM5", "8 núcleos"). */
 export function highlights(category: Category, f: Record<string, unknown>): string[] {
@@ -496,6 +504,12 @@ export function highlights(category: Category, f: Record<string, unknown>): stri
     microphone: () => [
       MIC_CONNECTION[String(f.connection).toLowerCase()],
       MIC_CAPSULE[String(f.capsule).toLowerCase()],
+    ],
+    monitor: () => [
+      num(f.size_in) && `${String(num(f.size_in)).replace(".", ",")}"`,
+      RESOLUTION[String(f.resolution).toLowerCase()],
+      n("refresh_hz", "Hz"),
+      typeof f.panel === "string" && f.panel.replace("_", "-").toUpperCase(),
     ],
   };
   return byCategory[category]()

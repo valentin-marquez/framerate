@@ -126,3 +126,26 @@ describe("huella desde la identidad: texto libre estable entre llamadas", () => 
     expect(identity("306-7ZWAA11-L80").mpn).toBe("3067ZWAA11L80");
   });
 });
+
+describe("monitores", () => {
+  const base = { model: "odyssey g5", size_in: 27, resolution: "2560x1440", refresh_hz: 165, curved: true };
+  test("el mismo modelo en otro tamaño, resolución, frecuencia o curvatura es otro SKU", () => {
+    expect(differences(fp("monitor", "Samsung", base), fp("monitor", "Samsung", { ...base, size_in: 32 }))).toEqual([
+      "attribute:size_in",
+    ]);
+    expect(differences(fp("monitor", "Samsung", base), fp("monitor", "Samsung", { ...base, refresh_hz: 180 }))).toEqual(
+      ["attribute:refresh_hz"],
+    );
+    expect(
+      differences(fp("monitor", "Samsung", base), fp("monitor", "Samsung", { ...base, resolution: "3440x1440" })),
+    ).toEqual(["attribute:resolution"]);
+    expect(differences(fp("monitor", "Samsung", base), fp("monitor", "Samsung", { ...base, curved: false }))).toEqual([
+      "attribute:curved",
+    ]);
+  });
+
+  test("lo que una oferta no dice no separa", () => {
+    const { refresh_hz: _, ...sinFrecuencia } = base;
+    expect(differences(fp("monitor", "Samsung", base), fp("monitor", "Samsung", sinFrecuencia))).toEqual([]);
+  });
+});

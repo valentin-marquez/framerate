@@ -225,6 +225,26 @@ export const MicrophoneSpecsSchema = z.object({
   color: list(text),
 });
 
+export const MonitorSpecsSchema = z.object({
+  size_in: num,
+  /** "2560x1440": ancho x alto en píxeles. */
+  resolution: str,
+  refresh_hz: num,
+  curved: bool,
+  panel: str,
+  response_ms: num,
+  aspect_ratio: str,
+  hdr: str,
+  adaptive_sync: str,
+  hdmi: int,
+  displayport: int,
+  usb_c: bool,
+  speakers: bool,
+  height_adjustable: bool,
+  vesa: bool,
+  color: list(text),
+});
+
 export const SPEC_SCHEMAS = {
   gpu: GpuSpecsSchema,
   cpu: CpuSpecsSchema,
@@ -239,6 +259,7 @@ export const SPEC_SCHEMAS = {
   keyboard: KeyboardSpecsSchema,
   mouse: MouseSpecsSchema,
   microphone: MicrophoneSpecsSchema,
+  monitor: MonitorSpecsSchema,
 } as const satisfies Record<Category, z.ZodObject>;
 
 export type SpecsFor<C extends Category> = z.infer<(typeof SPEC_SCHEMAS)[C]>;

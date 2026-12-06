@@ -492,6 +492,7 @@ export type QuoteSlot =
   | "cpu_cooler"
   | "storage"
   | "case_fan"
+  | "monitor"
   | "peripherals";
 
 export interface QuotesTable {

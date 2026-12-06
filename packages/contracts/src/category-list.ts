@@ -17,6 +17,7 @@ export const CATEGORIES = [
   "keyboard",
   "mouse",
   "microphone",
+  "monitor",
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
@@ -25,7 +26,7 @@ export type Category = (typeof CATEGORIES)[number];
  * Se ingieren y responden por URL (`/categoria/:slug` y sus fichas), pero no se listan: ni menú, home, sitemap, MCP ni
  * listados sin categoría. Sirve para preparar una categoría antes de publicarla (así entraron teclados y mouses, #229).
  */
-export const HIDDEN_CATEGORIES: ReadonlySet<Category> = new Set<Category>(["microphone"]);
+export const HIDDEN_CATEGORIES: ReadonlySet<Category> = new Set<Category>(["microphone", "monitor"]);
 export const LISTED_CATEGORIES = CATEGORIES.filter((c) => !HIDDEN_CATEGORIES.has(c));
 
 /** Nombre visible en español (la audiencia es chilena). */
@@ -43,6 +44,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   keyboard: "Teclados",
   mouse: "Mouses",
   microphone: "Micrófonos",
+  monitor: "Monitores",
 };
 
 /** Nombre para listas angostas (riel lateral): donde el visible no cabe, uno corto. */
@@ -66,6 +68,7 @@ export const CATEGORY_SLUGS: Record<Category, string> = {
   keyboard: "teclados",
   mouse: "mouses",
   microphone: "microfonos",
+  monitor: "monitores",
 };
 
 export function categoryFromSlug(slug: string): Category | undefined {

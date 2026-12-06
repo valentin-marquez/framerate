@@ -258,6 +258,7 @@ const BOOLEAN_TOKENS: Record<string, { yes: RegExp; no: RegExp | null }> = {
   },
   // Sin límite por delante: "FuryBeastRGB" y "ARGB" cuentan.
   rgb: { yes: /(?<!(?:sin|no|non|without) )rgb /, no: / (?:sin|no|non|without) a?rgb / },
+  curved: { yes: / (?:curv[oa]s?|curved|curve) /, no: / (?:plan[oa]s?|flat) / },
   ecc: { yes: / (?<!(?:sin|no|non|without) )ecc /, no: / (?:sin|no|non|without) ecc | nonecc / },
   registered: {
     yes: / (?:registered|reg|rdimm|ecc reg) /,
@@ -292,6 +293,11 @@ function numberPatterns(field: string, n: number): RegExp[] {
     case "radiator_mm":
     case "size_mm":
       return [withUnit(n, "mm|m")];
+    // `prep` borra las comillas: 27" queda "27".
+    case "size_in":
+      return [withUnit(n, "pulgadas|pulgada|pulg|plg|inch|inches|in")];
+    case "refresh_hz":
+      return [withUnit(n, "hz|hertz")];
     case "cas_latency":
       return [
         bounded(`cl ?${n}`),
@@ -327,6 +333,14 @@ function numberPatterns(field: string, n: number): RegExp[] {
 
 /** Formas en que el texto escribe un valor canónico (ya pasadas por `prep`). */
 const STRING_FORMS: Record<string, Record<string, string[]>> = {
+  resolution: {
+    "1920x1080": ["1920x1080", "fhd", "full hd", "1080p"],
+    "2560x1440": ["2560x1440", "qhd", "wqhd", "2k", "1440p"],
+    "3840x2160": ["3840x2160", "uhd", "4k", "2160p"],
+    "2560x1080": ["2560x1080", "wfhd", "uwfhd"],
+    "3440x1440": ["3440x1440", "uwqhd"],
+    "5120x1440": ["5120x1440", "dqhd"],
+  },
   form_factor: {
     matx: ["matx", "micro atx", "microatx", "m atx", "uatx"],
     itx: ["itx", "mini itx"],

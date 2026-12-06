@@ -101,6 +101,12 @@ const PATHS: Record<Category, React.ReactNode> = {
       <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7" />
     </>
   ),
+  monitor: (
+    <>
+      <rect x="2" y="3.5" width="20" height="13" rx="2" />
+      <path d="M12 16.5v4M8 20.5h8" />
+    </>
+  ),
 };
 
 export function CategoryIcon({ category, className }: { category: Category; className?: string }) {

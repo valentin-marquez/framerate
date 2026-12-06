@@ -149,6 +149,14 @@ const BRANDS: Record<string, string[]> = {
   Fifine: ["fifine"],
   Maono: ["maono"],
   Trust: ["trust gaming", "trust gxt"],
+  // Monitores (#249).
+  LG: ["lg", "lg ultragear", "lg electronics"],
+  AOC: ["aoc"],
+  ViewSonic: ["viewsonic", "view sonic"],
+  BenQ: ["benq"],
+  Philips: ["philips"],
+  Xiaomi: ["xiaomi", "mi monitor"],
+  KOORUI: ["koorui"],
 };
 
 /** Texto comparable: sin tildes, minúsculas, separadores unificados a un espacio. */
