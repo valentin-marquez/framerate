@@ -80,13 +80,13 @@ function useQuoteEntry() {
   return { signedIn: !!user, href: profile?.username ? `/u/${profile.username}` : "/perfil", show, dialogs };
 }
 
-/** Pestaña "Cotizaciones" de la barra inferior del teléfono: crear queda en el perfil y en el menú del avatar. */
+/** Pestaña "Mis cotizaciones" de la barra inferior del teléfono: crear queda en el perfil y en el menú del avatar. */
 function QuotesTab() {
   const { signedIn, href, show, dialogs } = useQuoteEntry();
   const content = (
     <>
       <IconLayoutList className="size-5" stroke={1.75} />
-      Cotizaciones
+      Mis cotizaciones
     </>
   );
   return (
