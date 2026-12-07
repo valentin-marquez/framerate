@@ -18,7 +18,7 @@ export function HomeContent({ categories, rows, drops, trendingIds, quotes, stor
         {event && <BlackFridayBanner drops={drops} />}
         <ProductRow
           title="Bajadas de precio"
-          href={event ? "/black-friday" : "/bajadas"}
+          href={event ? "/black-friday" : "/buscar?sort=discount"}
           more="Ver todo"
           products={drops}
           priority
