@@ -6,7 +6,7 @@ import { HomeIntro } from "./home-intro";
 import { ProductRow } from "./product-row";
 import { PublicQuotes } from "./public-quotes";
 
-/** Home: encabezado con cifras, lo más popular, cotizaciones populares, bajas de precio, tiendas y una fila por categoría (las categorías viven en el riel). */
+/** Home directa a precios: encabezado con cifras, bajadas, lo más popular y una fila por categoría; cotizaciones y tiendas al cierre. */
 export function HomeContent({ categories, rows, drops, trendingIds, quotes, stores }: HomeData) {
   const trending = new Set(trendingIds);
   const [popular, ...byCategory] = rows;
@@ -16,8 +16,6 @@ export function HomeContent({ categories, rows, drops, trendingIds, quotes, stor
       <HomeIntro productCount={categories.reduce((sum, c) => sum + c.productCount, 0)} storeCount={stores.length} />
       <div className="flex flex-col gap-10 pb-16 md:gap-12">
         {event && <BlackFridayBanner drops={drops} />}
-        {popular && <ProductRow title={popular.title} href={popular.href} products={popular.products} priority />}
-        <PublicQuotes quotes={quotes} />
         <ProductRow
           title="Bajadas de precio"
           href={event ? "/black-friday" : "/bajadas"}
@@ -25,10 +23,12 @@ export function HomeContent({ categories, rows, drops, trendingIds, quotes, stor
           products={drops}
           priority
         />
-        <StoresStrip stores={stores} />
+        {popular && <ProductRow title={popular.title} href={popular.href} products={popular.products} />}
         {byCategory.map((row) => (
           <ProductRow key={row.key} title={row.title} href={row.href} products={row.products} trendingIds={trending} />
         ))}
+        <PublicQuotes quotes={quotes} />
+        <StoresStrip stores={stores} />
       </div>
     </>
   );
