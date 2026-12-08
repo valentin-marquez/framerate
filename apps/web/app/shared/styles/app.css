@@ -1125,32 +1125,13 @@ details[open] > :not(summary) {
   object-fit: cover;
 }
 
-/* Cambio de tema (revealTheme en theme-toggle.tsx): la página nueva se revela en un círculo que crece desde el botón
-   (`--reveal-x`/`--reveal-y`, el centro del botón). Todo el movimiento es CSS; el JS sólo abre la transición. Sin el
-   fundido de siempre ni mezcla de las dos capturas. `base` y no `slow`: el círculo ya arranca tarde por las dos
-   capturas, y 150 % del lado mayor cubre la ventana desde cualquier esquina. */
+/* Cambio de tema (theme-toggle.tsx): cambian los colores de toda la página y cada `transition-colors` arrancaba su
+   transición a la vez (más de mil en la home). Se apagan durante el cuadro del cambio. */
 .theme-switching *,
 .theme-switching *::before,
 .theme-switching *::after {
   transition: none;
 }
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
-  }
-  to {
-    clip-path: circle(150vmax at var(--reveal-x) var(--reveal-y));
-  }
-}
-/* biome-ignore-start lint/correctness/noUnknownTypeSelector: `root` es el argumento del pseudo-elemento, no un tipo */
-:root:active-view-transition-type(theme)::view-transition-old(root) {
-  animation: none;
-}
-:root:active-view-transition-type(theme)::view-transition-new(root) {
-  animation: theme-reveal var(--transition-duration-base) var(--ease-out);
-  mix-blend-mode: normal;
-}
-/* biome-ignore-end lint/correctness/noUnknownTypeSelector: fin */
 
 /* Filas de la cotización al quitar o deshacer (withRowsTransition en quote-details.tsx). Los nombres existen sólo
    durante esa transición, así no chocan con los cambios de página. El resto de la página cambia sin fundido. */
