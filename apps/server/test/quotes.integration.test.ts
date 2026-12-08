@@ -101,6 +101,9 @@ describe("crear y listar", () => {
       ["Segunda", 0],
     ]);
     expect(second.id).not.toBe(first.id);
+    // Lo mismo que una tarjeta del inicio: el perfil las muestra con componentes y total.
+    expect(page.items[0]?.highlights.map((h) => h.category)).toEqual(["gpu"]);
+    expect(page.items[0]?.totalCash).toBeGreaterThan(0);
   });
 });
 

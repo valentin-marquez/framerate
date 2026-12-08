@@ -124,9 +124,6 @@ export const QuoteCondenseOptionsSchema = z.object({
 });
 export type QuoteCondenseOptions = z.infer<typeof QuoteCondenseOptionsSchema>;
 
-export const QuotePageSchema = pageSchema(QuoteSummarySchema);
-export type QuotePage = z.infer<typeof QuotePageSchema>;
-
 /** Una cotización pública en el inicio: el resumen, lo que cuesta hoy y fotos de hasta cuatro de sus componentes. */
 export const PublicQuoteSchema = QuoteSummarySchema.extend({
   totalCash: z.number().int().nonnegative(),
@@ -140,6 +137,10 @@ export const PublicQuoteSchema = QuoteSummarySchema.extend({
   storageGb: z.number().int().positive().nullable(),
 });
 export type PublicQuote = z.infer<typeof PublicQuoteSchema>;
+
+/** Las cotizaciones de un usuario (las suyas o las públicas de un perfil), con lo mismo que una tarjeta del inicio. */
+export const QuotePageSchema = pageSchema(PublicQuoteSchema);
+export type QuotePage = z.infer<typeof QuotePageSchema>;
 
 export const PublicQuotesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(20).default(5),

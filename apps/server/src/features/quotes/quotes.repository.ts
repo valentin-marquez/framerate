@@ -405,7 +405,7 @@ export async function listQuotes(
       .where("owner_id", "=", ownerId),
   ]);
   return {
-    items: rows.map((r) => toSummary(r, assetsBaseUrl)),
+    items: await toCards(db, rows, assetsBaseUrl),
     page,
     pageSize,
     total: Number(totalRow?.total ?? 0),
@@ -419,10 +419,12 @@ export async function listPublicQuotes(
   page: number,
   pageSize: number,
   assetsBaseUrl: string | undefined,
+  viewerId?: string,
 ): Promise<QuotePage | null> {
   const [[user], rows, [totalRow]] = await db.read([
     db.query.selectFrom("users").select("id").where("username", "=", username).where("deleted_at", "is", null),
     summariesQuery(db)
+      .select(likedBy(viewerId))
       .where("u.username", "=", username)
       .where("q.visibility", "=", "public")
       .orderBy("q.updated_at", "desc")
@@ -438,7 +440,7 @@ export async function listPublicQuotes(
   ]);
   if (!user) return null;
   return {
-    items: rows.map((r) => toSummary(r, assetsBaseUrl)),
+    items: await toCards(db, rows, assetsBaseUrl),
     page,
     pageSize,
     total: Number(totalRow?.total ?? 0),
@@ -771,13 +773,7 @@ export async function listTopQuotes(
   assetsBaseUrl: string | undefined,
 ): Promise<PublicQuote[]> {
   const rows = await summariesQuery(db)
-    .select(
-      viewerId
-        ? sql<number>`exists(select 1 from quote_likes l where l.quote_id = q.id and l.user_id = ${viewerId})`.as(
-            "liked",
-          )
-        : sql<number>`0`.as("liked"),
-    )
+    .select(likedBy(viewerId))
     .where("q.visibility", "=", "public")
     .where(sql<boolean>`${selectedCount} > 0`)
     .orderBy("q.like_count", "desc")
@@ -786,6 +782,20 @@ export async function listTopQuotes(
     .limit(limit)
     .offset((page - 1) * limit)
     .execute();
+  return toCards(db, rows, assetsBaseUrl);
+}
+
+const likedBy = (viewerId: string | undefined) =>
+  viewerId
+    ? sql<number>`exists(select 1 from quote_likes l where l.quote_id = q.id and l.user_id = ${viewerId})`.as("liked")
+    : sql<number>`0`.as("liked");
+
+/** Lo que lleva una tarjeta de cotización: total, fotos, componentes destacados y capacidades, en una sola consulta. */
+async function toCards(
+  db: Db,
+  rows: (SummaryRow & { liked?: number })[],
+  assetsBaseUrl: string | undefined,
+): Promise<PublicQuote[]> {
   if (rows.length === 0) return [];
   const [items] = await db.read([
     db.query
@@ -818,7 +828,7 @@ export async function listTopQuotes(
     const own = items.filter((i) => i.quote_id === row.id);
     return {
       ...toSummary(row, assetsBaseUrl),
-      likedByMe: Boolean(row.liked),
+      likedByMe: Boolean(row.liked ?? 0),
       highlights: own
         .filter((i) => !["ram", "ssd", "hdd"].includes(i.category))
         .toSorted((a, b) => highlightRank(a.category) - highlightRank(b.category))

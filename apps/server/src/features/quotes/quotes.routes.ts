@@ -52,7 +52,14 @@ export const quotesRoutes = new Hono<AppEnv>()
   })
   .get("/user/:username", async (c) => {
     const { page, pageSize } = QuoteListQuerySchema.parse(c.req.query());
-    const result = await listPublicQuotes(c.var.db, c.req.param("username"), page, pageSize, c.env.ASSETS_BASE_URL);
+    const result = await listPublicQuotes(
+      c.var.db,
+      c.req.param("username"),
+      page,
+      pageSize,
+      c.env.ASSETS_BASE_URL,
+      c.get("user")?.id,
+    );
     if (!result) throw new AppError(404, "user_not_found", "Usuario no encontrado");
     return c.json(result);
   })
