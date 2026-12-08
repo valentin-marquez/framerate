@@ -153,7 +153,13 @@ export function FilterPanel({
                 className={cn("ml-auto size-4 text-muted-foreground transition-transform", open && "rotate-180")}
               />
             </button>
-            {open && <div className="flex flex-col gap-2">{fields}</div>}
+            {/* Sin animar el alto (lo de abajo se acomoda al instante): los campos entran con opacidad y 4 px, y al
+                plegar se van secos, que la salida es más rápida que la entrada. */}
+            {open && (
+              <div className="flex flex-col gap-2 fade-in-0 slide-in-from-top-1 animate-in duration-fast ease-out">
+                {fields}
+              </div>
+            )}
           </section>
         );
       })}
