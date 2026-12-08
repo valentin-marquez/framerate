@@ -19,7 +19,7 @@ bounds AS (
   FROM days
 ),
 state AS (
-  SELECT b.day, l.product_id, pp.price_cash, pp.price_card, pp.in_stock,
+  SELECT b.day, l.product_id, l.condition, pp.price_cash, pp.price_card, pp.in_stock,
     ROW_NUMBER() OVER (PARTITION BY b.day, l.id ORDER BY pp.observed_at DESC, pp.id DESC) AS rn
   FROM bounds b
   JOIN listings l ON l.product_id IS NOT NULL AND l.first_seen_at < b.ends
@@ -27,7 +27,12 @@ state AS (
   JOIN price_points pp ON pp.listing_id = l.id AND pp.observed_at < b.ends
 )
 INSERT INTO product_price_daily (product_id, day, min_cash, min_card, offer_count)
-SELECT product_id, day, MIN(price_cash), MIN(price_card), COUNT(*)
+-- Como `summarySql`: las ofertas `retail` fijan el mínimo y las demás sólo si no hay ninguna (#253); la condición es la
+-- de hoy, no la del día.
+SELECT product_id, day,
+  CASE WHEN MAX(condition = 'retail') = 1 THEN MIN(CASE WHEN condition = 'retail' THEN price_cash END) ELSE MIN(price_cash) END,
+  CASE WHEN MAX(condition = 'retail') = 1 THEN MIN(CASE WHEN condition = 'retail' THEN price_card END) ELSE MIN(price_card) END,
+  COUNT(*)
 FROM state WHERE rn = 1 AND in_stock = 1
 GROUP BY product_id, day
 ON CONFLICT (product_id, day) DO UPDATE SET
@@ -37,10 +42,20 @@ ON CONFLICT (product_id, day) DO UPDATE SET
 
 UPDATE products SET
   (best_price, best_price_card, offer_count, in_stock_offer_count) = (
-    SELECT MIN(CASE WHEN in_stock = 1 THEN price_cash END), MIN(CASE WHEN in_stock = 1 THEN price_card END),
+    SELECT
+      CASE WHEN MAX(in_stock = 1 AND condition = 'retail') = 1
+        THEN MIN(CASE WHEN in_stock = 1 AND condition = 'retail' THEN price_cash END)
+        ELSE MIN(CASE WHEN in_stock = 1 THEN price_cash END) END,
+      CASE WHEN MAX(in_stock = 1 AND condition = 'retail') = 1
+        THEN MIN(CASE WHEN in_stock = 1 AND condition = 'retail' THEN price_card END)
+        ELSE MIN(CASE WHEN in_stock = 1 THEN price_card END) END,
       COUNT(DISTINCT store_id), COUNT(DISTINCT CASE WHEN in_stock = 1 THEN store_id END)
     FROM listings WHERE product_id = products.id AND is_active = 1 AND visible = 1
       AND id NOT IN (SELECT listing_id FROM match_reviews WHERE status = 'pending')),
+  best_price_condition = (
+    SELECT condition FROM listings WHERE product_id = products.id AND is_active = 1 AND visible = 1 AND in_stock = 1
+      AND id NOT IN (SELECT listing_id FROM match_reviews WHERE status = 'pending')
+    ORDER BY condition <> 'retail', price_cash LIMIT 1),
   prices_updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now');
 
 UPDATE products SET reference_price = (

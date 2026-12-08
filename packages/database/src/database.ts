@@ -186,6 +186,8 @@ export interface ProductsTable {
   image_blocked: Defaulted<number>;
   best_price: number | null;
   best_price_card: number | null;
+  /** Condición de la oferta que fijó `best_price` (0044): `retail` si hay alguna con stock. */
+  best_price_condition: OfferCondition | null;
   offer_count: Defaulted<number>;
   in_stock_offer_count: Defaulted<number>;
   reference_price: number | null;
@@ -254,7 +256,11 @@ export interface ListingsTable {
   source_text: string | null;
   visible: Defaulted<SqlBool>;
   crawl_category: string | null;
+  condition: Defaulted<OfferCondition>;
 }
+
+/** Condición de venta de una oferta (0044, #253); `open_box`, `refurbished` y `used` todavía van a cuarentena. */
+export type OfferCondition = "retail" | "tray" | "oem" | "open_box" | "refurbished" | "used";
 
 export type NormStatus = "legacy" | "pending" | "normalized" | "linked" | "fallback" | "failed";
 

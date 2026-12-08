@@ -14,15 +14,26 @@ import type { Db } from "./client";
  * #153, no puede mover el precio de un producto) y sin revisión de matching pendiente (su producto puede ser un duplicado:
  * sale de las listas hasta que el Gatekeeper decida); el precio sólo de las con stock. Quien abre o cierra una revisión
  * tiene que recalcular. Los conteos son de tiendas: una
- * tienda que publica el mismo producto dos veces cuenta una.
+ * tienda que publica el mismo producto dos veces cuenta una. El precio sale de las ofertas `retail` y, si no hay ninguna
+ * con stock, de las demás (#253): una Tray no fija el precio de un producto que también se vende en caja.
  */
 const summarySql = (scope: string) => `
 UPDATE products SET
   (best_price, best_price_card, offer_count, in_stock_offer_count) = (
-    SELECT MIN(CASE WHEN in_stock = 1 THEN price_cash END), MIN(CASE WHEN in_stock = 1 THEN price_card END),
+    SELECT
+      CASE WHEN MAX(in_stock = 1 AND condition = 'retail') = 1
+        THEN MIN(CASE WHEN in_stock = 1 AND condition = 'retail' THEN price_cash END)
+        ELSE MIN(CASE WHEN in_stock = 1 THEN price_cash END) END,
+      CASE WHEN MAX(in_stock = 1 AND condition = 'retail') = 1
+        THEN MIN(CASE WHEN in_stock = 1 AND condition = 'retail' THEN price_card END)
+        ELSE MIN(CASE WHEN in_stock = 1 THEN price_card END) END,
       COUNT(DISTINCT store_id), COUNT(DISTINCT CASE WHEN in_stock = 1 THEN store_id END)
     FROM listings WHERE product_id = products.id AND is_active = 1 AND visible = 1
       AND id NOT IN (SELECT listing_id FROM match_reviews WHERE status = 'pending')),
+  best_price_condition = (
+    SELECT condition FROM listings WHERE product_id = products.id AND is_active = 1 AND visible = 1 AND in_stock = 1
+      AND id NOT IN (SELECT listing_id FROM match_reviews WHERE status = 'pending')
+    ORDER BY condition <> 'retail', price_cash LIMIT 1),
   prices_updated_at = ?4
 WHERE id IN (${scope})`;
 
