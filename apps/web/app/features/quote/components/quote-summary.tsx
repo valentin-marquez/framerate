@@ -32,6 +32,17 @@ export function QuoteSummary({
   const checks = compatibility.checks.length;
   const missing = quote.items.filter((item) => item.isSelected && !item.offer).length;
 
+  if (quote.items.length === 0)
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Todavía no tiene componentes</CardTitle>
+          <CardDescription>El total y la compatibilidad aparecen con el primero.</CardDescription>
+        </CardHeader>
+        {actions && <CardContent className="grid gap-2">{actions}</CardContent>}
+      </Card>
+    );
+
   return (
     <Card>
       <CardHeader>
@@ -71,7 +82,7 @@ export function QuoteSummary({
           </button>
           {watts && (
             <Badge variant="secondary" className="h-6 px-2.5 tabular-nums">
-              ~{watts} W, fuente de {psuSizing(watts).recommended} W
+              ~{watts.toLocaleString("es-CL")} W, fuente de {psuSizing(watts).recommended.toLocaleString("es-CL")} W
             </Badge>
           )}
           {missing > 0 && (

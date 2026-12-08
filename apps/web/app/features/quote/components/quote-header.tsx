@@ -1,7 +1,9 @@
 import type { QuoteDetail } from "@framerate/contracts";
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "~/shared/hooks/use-translation";
+import { cn } from "~/shared/lib/utils";
 
 interface QuoteHeaderProps {
   quote: Pick<QuoteDetail, "name" | "description" | "author" | "updatedAt">;
@@ -15,9 +17,12 @@ interface QuoteHeaderProps {
 export function QuoteHeader({ quote, children, actions }: QuoteHeaderProps) {
   const { t } = useTranslation();
   const { author } = quote;
+  const [open, setOpen] = useState(false);
+  // ponytail: largo por caracteres y no medido, para no leer el layout; ~3 líneas al ancho de max-w-3xl.
+  const long = (quote.description?.length ?? 0) > 280;
 
   return (
-    <header className="flex flex-col gap-4 max-lg:items-center max-lg:text-center lg:flex-row lg:items-end">
+    <header className="flex flex-col gap-4 max-lg:items-center max-lg:text-center lg:flex-row lg:items-start">
       <div className="min-w-0 flex-1 space-y-1.5">
         <h1 className="text-foreground text-title-h4">{quote.name}</h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label-xs text-muted-foreground max-lg:justify-center">
@@ -41,7 +46,20 @@ export function QuoteHeader({ quote, children, actions }: QuoteHeaderProps) {
           {children}
         </div>
         {quote.description && (
-          <p className="max-w-3xl text-muted-foreground text-paragraph-sm max-lg:mx-auto">{quote.description}</p>
+          <div className="max-w-3xl max-lg:mx-auto">
+            <p className={cn("text-muted-foreground text-paragraph-sm", !open && long && "line-clamp-3")}>
+              {quote.description}
+            </p>
+            {long && (
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                className="cursor-pointer text-foreground text-label-xs underline-offset-2 hover:underline"
+              >
+                {open ? "Ver menos" : "Ver más"}
+              </button>
+            )}
+          </div>
         )}
       </div>
       {actions}

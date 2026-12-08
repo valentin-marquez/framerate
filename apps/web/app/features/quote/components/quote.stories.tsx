@@ -1,5 +1,6 @@
 import type { Category, QuoteCompatibility, QuoteDetail, QuoteItem, QuoteSlot } from "@framerate/contracts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import QuoteRoute from "~/features/quote/pages/quote-details";
 import { Button } from "~/shared/components/primitives/button";
 import { quoteKeys } from "~/shared/lib/query-keys";
@@ -283,4 +284,240 @@ export const CondensarTiendasGamaBaja: Story = {
   name: "Condensar tiendas: gama baja, sin una tienda con todo",
   decorators: [withQueryData([[quoteKeys.condense(quote.id), lowEndCondense]])],
   render: () => <CondenseStoresDialog quote={quote} onApply={async () => {}} defaultOpen />,
+};
+
+/*
+ * Peor caso (/emil:break-ui): valores reales o el límite del esquema. Nombre 100 y descripción 1000 caracteres
+ * (`UpdateQuoteRequest`), usuario de 24 (`USERNAME_PATTERN`), 99 unidades (`QuoteQuantitySchema`); los nombres de
+ * producto y tienda no tienen límite y van como los publican las tiendas.
+ */
+const worstAuthor = {
+  username: "aleksandra_wisniewska_k1",
+  displayName: "Aleksandra Wiśniewska-Kowalczyk",
+  avatarUrl: null,
+};
+const longStore = {
+  slug: "pc-express-gamer-store",
+  name: "PC Express Gamer Store Providencia y Las Condes",
+  url: "https://pcexpress.cl",
+  iconUrl: null,
+};
+const worstItems: QuoteItem[] = [
+  item(
+    41,
+    "cpu",
+    "cpu",
+    "AMD Ryzen Threadripper PRO 7995WX 96-Core 192-Thread 5.1GHz sTR5 350W Processor (100-100000884WOF)",
+    "AMD",
+    12_489_990,
+    {
+      specs: ["sTR5", "96 núcleos", "350 W", "DDR5 RDIMM ECC"],
+    },
+  ),
+  item(
+    42,
+    "motherboard",
+    "motherboard",
+    "ASUS Pro WS WRX90E-SAGE SE EEB Workstation Motherboard AMD WRX90 sTR5 DDR5 ECC RDIMM PCIe 5.0",
+    "ASUS",
+    1_899_990,
+    {
+      specs: ["sTR5", "DDR5", "EEB", "8 slots"],
+    },
+  ),
+  item(43, "ram", "ram", "Kingston Fury Renegade Pro 32GB DDR5 6000 ECC Registered", "Kingston", 349_990, {
+    quantity: 99,
+    specs: ["DDR5", "6000 MT/s", "1 módulos"],
+  }),
+  item(
+    44,
+    "gpu",
+    "gpu",
+    "ASUS ROG Astral GeForce RTX 5090 32GB GDDR7 OC Edition White (PCIe 5.0, HDMI 2.1b, DisplayPort 2.1b)",
+    "ASUS",
+    3_249_990,
+    {
+      specs: ["32 GB", "600 W", "357,6 mm"],
+    },
+  ),
+  ...[
+    "MSI Gaming GeForce RTX 5090 32GB GDDR7 Suprim Liquid SOC",
+    "Gigabyte AORUS GeForce RTX 5090 MASTER ICE 32G",
+    "PNY GeForce RTX 5090 32GB ARGB Overclocked Triple Fan",
+    "ZOTAC Gaming GeForce RTX 5090 Solid OC 32GB GDDR7",
+    "Palit GeForce RTX 5090 GameRock OmniBlack 32GB",
+    "INNO3D GeForce RTX 5090 iChill Frostbite 32GB",
+  ].map((name, k) =>
+    item(50 + k, "gpu", "gpu", name, "Varias", k % 2 ? null : 2_999_990 + k * 120_000, { isSelected: false }),
+  ),
+  item(45, "psu", "psu", "Seasonic PRIME TX-1600 Noctua Edition 1600W 80 PLUS Titanium ATX 3.1", "Seasonic", null, {
+    specs: ["1600 W", "Titanium", "ATX 3.1", "Modular"],
+  }),
+  item(46, "case", "case", "PC", "Genérica", 1, {}),
+  item(47, "storage", "ssd", "Samsung 9100 PRO 8TB PCIe 5.0 NVMe M.2 2280 con disipador", "Samsung", 1_549_990, {
+    quantity: 4,
+    specs: ["8 TB", "NVMe", "PCIe 5.0"],
+  }),
+  item(48, "storage", "hdd", 'Seagate Exos X24 24TB SATA 7200 RPM 512MB Cache 3.5"', "Seagate", 589_990, {
+    specs: ["24 TB"],
+  }),
+].map((i) => (i.id === 44 && i.offer ? { ...i, offer: { ...i.offer, store: longStore } } : i));
+
+const worstCompatibility: QuoteCompatibility = {
+  status: "incompatible",
+  estimatedWatts: 1_185,
+  checks: [
+    { rule: "socket", result: "ok", itemIds: [41, 42], message: "El procesador y la placa usan socket sTR5." },
+    {
+      rule: "memory_type",
+      result: "incompatible",
+      itemIds: [43, 42],
+      message:
+        "La placa tiene 8 slots y elegiste 99 módulos de RAM: sobran 91. Revisa la cantidad o agrega una segunda placa a otra cotización.",
+    },
+    {
+      rule: "gpu_length",
+      result: "warning",
+      itemIds: [44, 46],
+      message:
+        "La tarjeta mide 357,6 mm y no sabemos cuánto admite el gabinete PC: mide el espacio antes de comprar, porque las RTX 5090 suelen pasar de 350 mm.",
+    },
+    {
+      rule: "psu_wattage",
+      result: "unknown",
+      itemIds: [45],
+      message: "La fuente no tiene stock: no sabemos si cubre los 1.185 W.",
+    },
+    {
+      rule: "cooler_missing",
+      result: "warning",
+      itemIds: [41],
+      message: "El procesador no trae cooler: agrega uno a la cotización.",
+    },
+    {
+      rule: "board_case",
+      result: "incompatible",
+      itemIds: [42, 46],
+      message: "La placa es EEB y el gabinete PC no la admite.",
+    },
+  ],
+};
+const worstTotal = (pick: "priceCash" | "priceCard") =>
+  worstItems.reduce((sum, i) => (i.isSelected && i.offer ? sum + i.offer[pick] * i.quantity : sum), 0);
+
+const worst: QuoteDetail = {
+  ...quote,
+  id: "W0RSTCASE1",
+  author: worstAuthor,
+  name: "Workstation de render 3D, IA local y simulación para el estudio de arquitectura (versión definitiva v12)",
+  description:
+    "Armado para el estudio: render en Blender y V-Ray, entrenamiento de modelos de IA en local y simulación de fluidos para concursos. Priorizo estabilidad sobre precio, así que todo es ECC y con garantía en Chile. La fuente quedó sin stock en todas las tiendas, así que la cambio apenas vuelva a aparecer; mientras tanto el total no la cuenta. Las RTX 5090 alternativas están guardadas por si baja alguna de precio antes de fin de mes. Si alguien del equipo tiene dudas, comenten en el canal de compras antes del viernes; después de eso cierro la orden y no hay cambios. El gabinete todavía no está definido: puse uno genérico para que la cotización no quede incompleta, pero hay que reemplazarlo por uno que admita placas EEB y tarjetas de más de 360 mm, con buen flujo de aire porque el equipo va a estar encendido día y noche renderizando. También falta el monitor de referencia calibrado y los periféricos, que van en una cotización aparte. Ojo con la RAM: puse noventa y nueve módulos para probar.",
+  likeCount: 12_480,
+  items: worstItems,
+  itemCount: worstItems.filter((i) => i.isSelected).length,
+  totals: { cash: worstTotal("priceCash"), card: worstTotal("priceCard") },
+  compatibility: worstCompatibility,
+};
+
+/** 30 tiendas para la tarjeta de video: la lista del panel tiene que desplazarse sin empujar lo de abajo. */
+const manyOffers: [readonly unknown[], unknown][] = [
+  [
+    ["product-offers", "producto-44"],
+    Array.from({ length: 30 }, (_, k) => ({
+      id: 4400 + k,
+      store:
+        k === 0
+          ? longStore
+          : { ...STORES[k % STORES.length], slug: `tienda-${k}`, name: `${STORES[k % STORES.length].name} ${k}` },
+      url: `https://tienda-${k}.cl/p/44`,
+      title: "RTX 5090",
+      priceCash: 3_249_990 + k * 37_000,
+      priceCard: Math.round((3_249_990 + k * 37_000) * 1.05),
+      inStock: k % 7 !== 6,
+      stockQuantity: null,
+      lastSeenAt: worst.updatedAt,
+    })),
+  ],
+];
+
+const allOut: QuoteDetail = {
+  ...worst,
+  items: worstItems.map((i) => ({ ...i, offer: null })),
+  totals: { cash: 0, card: 0 },
+};
+
+const one: QuoteDetail = {
+  ...quote,
+  author: worstAuthor,
+  name: "PC",
+  description: null,
+  likeCount: 1,
+  items: [quote.items[0]],
+  itemCount: 1,
+  totals: { cash: quote.items[0].offer?.priceCash ?? 0, card: quote.items[0].offer?.priceCard ?? 0 },
+  compatibility: unchecked,
+};
+
+const empty: QuoteDetail = { ...one, name: "Mi próximo PC", items: [], itemCount: 0, totals: { cash: 0, card: 0 } };
+
+const DATASETS = { demo: withPinned, worst, out: allOut, one, empty } as const;
+const LABELS: Record<keyof typeof DATASETS, string> = {
+  demo: "Demo",
+  worst: "Peor caso",
+  out: "Sin stock",
+  one: "Uno",
+  empty: "Vacía",
+};
+
+/** Cambia el conjunto de datos en la frontera (el loader), no en el componente; `?data=` lo conserva al recargar. */
+function DataToggle() {
+  const initial = new URLSearchParams(window.location.search).get("data") as keyof typeof DATASETS | null;
+  const [data, setData] = useState<keyof typeof DATASETS>(initial && initial in DATASETS ? initial : "worst");
+  const choose = (next: keyof typeof DATASETS) => {
+    setData(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("data", next);
+    window.history.replaceState(window.history.state, "", url);
+  };
+  const detail = { ...DATASETS[data], author: data === "demo" ? DATASETS[data].author : worstAuthor };
+  return (
+    <>
+      <QuoteRoute key={data} {...({ loaderData: { quote: detail } } as unknown as Parameters<typeof QuoteRoute>[0])} />
+      <nav
+        aria-label="Datos de prueba"
+        className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-full bg-neutral-200 p-1 font-sans text-[13px] text-neutral-600"
+      >
+        {(Object.keys(DATASETS) as (keyof typeof DATASETS)[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => choose(key)}
+            className={
+              data === key ? "rounded-full bg-white px-3 py-1 text-neutral-900 shadow-sm" : "cursor-pointer px-3 py-1"
+            }
+          >
+            {LABELS[key]}
+          </button>
+        ))}
+      </nav>
+    </>
+  );
+}
+
+export const PeorCaso: Story = {
+  name: "Peor caso (selector de datos)",
+  parameters: {
+    layout: "fullscreen",
+    session: { ...sessions.user, user: { ...sessions.user.user, username: worstAuthor.username } },
+  },
+  decorators: [
+    withQueryData([
+      ...offersOf(withPinned),
+      ...offersOf(worst).filter(([key]) => key[1] !== "producto-44"),
+      ...manyOffers,
+      [quoteKeys.condense(quote.id), highEndCondense],
+      [quoteKeys.condense(worst.id), highEndCondense],
+    ]),
+  ],
+  render: () => <DataToggle />,
 };

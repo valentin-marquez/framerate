@@ -2,7 +2,9 @@ import { type CompatCheck, type Offer, QUOTE_SLOT_LABELS, type QuoteItem } from 
 import { imageVariant } from "@framerate/kit";
 import { IconExternalLink, IconMinus, IconPlus, IconTag, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router";
+import { CategoryIcon } from "~/features/category/components/category-icon";
 import { productsService } from "~/features/product/services/products";
 import { StoreScore } from "~/features/store-reviews/components/store-score";
 import { OutboundLink } from "~/shared/components/outbound-link";
@@ -35,6 +37,7 @@ interface QuoteItemDetailProps extends ItemHandlers {
 export const lineCash = (item: QuoteItem) => (item.offer ? item.offer.priceCash * item.quantity : null);
 
 export function QuoteThumb({ item, className }: { item: QuoteItem; className?: string }) {
+  const [broken, setBroken] = useState(false);
   return (
     <span
       className={cn(
@@ -42,13 +45,16 @@ export function QuoteThumb({ item, className }: { item: QuoteItem; className?: s
         className,
       )}
     >
-      {item.product.imageUrl && (
+      {item.product.imageUrl && !broken ? (
         <img
+          onError={() => setBroken(true)}
           src={imageVariant(item.product.imageUrl, 400)}
           alt=""
           loading="lazy"
           className={cn("size-full object-contain p-1 mix-blend-multiply", !item.offer && "opacity-50 grayscale")}
         />
+      ) : (
+        <CategoryIcon category={item.product.category} className="text-muted-foreground" />
       )}
     </span>
   );
@@ -114,7 +120,7 @@ export function QuoteItemDetail({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p
             // Como el total: al cambiar unidades o tienda la cifra nueva entra desde abajo.
@@ -181,7 +187,13 @@ export function QuoteItemDetail({
         </div>
         {offers.isLoading && <p className="text-muted-foreground text-paragraph-xs">{t("quote_offers_loading")}</p>}
         {offers.isError && <p className="text-destructive text-paragraph-xs">{t("quote_offers_error")}</p>}
-        <ul className="scrollbar-slim -mx-1 max-h-72 space-y-0.5 overflow-y-auto px-1">
+        <ul
+          className={cn(
+            "scrollbar-slim -mx-1 max-h-72 space-y-0.5 overflow-y-auto px-1",
+            // ponytail: desde 7 tiendas la lista ya no cabe en max-h-72; el degradado avisa que sigue.
+            inStock.length > 6 && "[mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]",
+          )}
+        >
           {inStock.map((o, i) => {
             const on = offer?.id === o.id;
             return (
@@ -198,14 +210,16 @@ export function QuoteItemDetail({
                   <StoreLogo store={o.store} className="size-6 rounded-md" />
                   <span className="grid min-w-0 flex-1 text-left">
                     <span className="truncate">{o.store.name}</span>
-                    <StoreScore store={o.store} />
+                    {/* "Más barato" va en la segunda línea: en la primera le quitaba el ancho al nombre de la tienda. */}
+                    {i === 0 ? (
+                      <span className="flex items-center gap-1 text-label-2xs text-success">
+                        <IconTag className="size-3" />
+                        {t("quote_cheapest_badge")}
+                      </span>
+                    ) : (
+                      <StoreScore store={o.store} />
+                    )}
                   </span>
-                  {i === 0 && (
-                    <Badge variant="success" className="max-sm:hidden">
-                      <IconTag data-icon="inline-start" />
-                      {t("quote_cheapest_badge")}
-                    </Badge>
-                  )}
                   <span className="tabular-nums">{formatCLP(o.priceCash)}</span>
                 </Button>
                 <Button
@@ -244,6 +258,7 @@ export function QuoteItemDetail({
                 <li key={alt.id} className="flex items-center gap-2 px-3 py-2">
                   <Link
                     to={`/producto/${alt.product.slug}`}
+                    title={alt.product.name}
                     className="min-w-0 flex-1 truncate text-label-xs underline-offset-2 hover:underline"
                   >
                     {alt.product.name}

@@ -146,7 +146,20 @@ export function QuoteItemsList({
                   )}
                   <QuoteThumb item={item} />
                   <span className="min-w-0">
-                    <span className="block text-label-xs text-muted-foreground">{QUOTE_SLOT_LABELS[item.slot]}</span>
+                    {/* Unidades y alternativas van junto al componente: en la línea del nombre le quitaban el ancho a 320 px. */}
+                    <span className="flex flex-wrap items-center gap-x-1.5 text-label-xs text-muted-foreground">
+                      <span className="whitespace-nowrap">{QUOTE_SLOT_LABELS[item.slot]}</span>
+                      {item.quantity > 1 && (
+                        <Badge variant="secondary" className="tabular-nums">
+                          ×{item.quantity}
+                        </Badge>
+                      )}
+                      {alternatives.length > 0 && (
+                        <Badge variant="outline" title={`${alternatives.length} alternativas guardadas`}>
+                          +{alternatives.length}
+                        </Badge>
+                      )}
+                    </span>
                     <span className="flex min-w-0 items-center gap-1.5">
                       {issues.length > 0 && (
                         <IconAlertTriangle
@@ -159,22 +172,12 @@ export function QuoteItemsList({
                       )}
                       <span
                         className={cn(
-                          "truncate text-label-sm",
+                          "line-clamp-2 min-w-0 text-label-sm",
                           item.offer ? "text-foreground" : "text-muted-foreground",
                         )}
                       >
                         {item.product.name}
                       </span>
-                      {item.quantity > 1 && (
-                        <Badge variant="secondary" className="tabular-nums">
-                          ×{item.quantity}
-                        </Badge>
-                      )}
-                      {alternatives.length > 0 && (
-                        <Badge variant="outline" title={`${alternatives.length} alternativas guardadas`}>
-                          +{alternatives.length}
-                        </Badge>
-                      )}
                     </span>
                   </span>
                   <span className="flex items-center justify-end gap-2 text-label-sm tabular-nums">
