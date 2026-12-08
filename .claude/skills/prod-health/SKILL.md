@@ -73,6 +73,19 @@ select id, brand, image_url, image_key from products where image_blocked = 1 lim
 Lo confirmado se suma a `BLOCKED_IMAGE_HASHES` (`packages/kit/src/images.ts`) con la huella que da
 `bun apps/resizer/scripts/audit-images.ts --hash <url>`; sin argumentos, el script recorre todas las copias del CDN.
 
+## Condición de las ofertas (#253)
+
+Ofertas sin caja (`tray`, procesadores) y OEM por categoría, y productos cuyo precio destacado no es de una oferta
+normal (sólo tienen ofertas con condición). Un `tray` fuera de `cpu` o un salto de golpe es la regla de título
+(`offerCondition` en ingest) marcando de más:
+
+```sql
+select category, condition, count(*) n from listings where is_active=1 and condition <> 'retail' group by 1,2 order by n desc
+select best_price_condition, count(*) n from products where best_price is not null group by 1
+```
+
+Procesadores que siguen separados sólo por el empaque: `bun apps/match/scripts/fusionar-empaque.ts` (en seco).
+
 ## Calibración de la recomendación de mouses (#218)
 
 Casos por agarre y qué tal le queda a cada uno. Con al menos 100 casos y 20 por agarre, el dueño decide si cambian las
