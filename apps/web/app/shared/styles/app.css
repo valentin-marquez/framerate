@@ -1125,14 +1125,6 @@ details[open] > :not(summary) {
   object-fit: cover;
 }
 
-/* Cambio de tema (theme-toggle.tsx): cambian los colores de toda la página y cada `transition-colors` arrancaba su
-   transición a la vez (más de mil en la home). Se apagan durante el cuadro del cambio. */
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: none;
-}
-
 /* Filas de la cotización al quitar o deshacer (withRowsTransition en quote-details.tsx). Los nombres existen sólo
    durante esa transición, así no chocan con los cambios de página. El resto de la página cambia sin fundido. */
 :root:active-view-transition-type(quote-rows) [data-quote-rows] > li,
