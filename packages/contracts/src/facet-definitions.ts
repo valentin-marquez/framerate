@@ -31,14 +31,30 @@ export interface FacetDefinition {
   steps?: readonly number[];
   /** Valores guardados que valen por varias opciones: cuentan en cada una y los trae cualquiera de ellas. */
   combined?: Record<string, readonly string[]>;
+  /** Sección del panel de filtros (`FACET_SECTIONS`). Sin ella, "Lo esencial": un filtro nuevo nunca queda fuera. */
+  section?: FacetSection;
 }
+
+/**
+ * Secciones del panel de filtros, por la pregunta de quien compra: qué es, cuánto rinde, si calza en su armado, qué se
+ * le conecta y el resto. Precio y marca abren "Lo esencial".
+ */
+export const FACET_SECTIONS = {
+  essential: "Lo esencial",
+  performance: "Rendimiento",
+  fit: "Compatibilidad",
+  connections: "Conexiones",
+  details: "Detalles",
+} as const;
+export type FacetSection = keyof typeof FACET_SECTIONS;
 
 const MEMORY_TYPES = { ddr3: "DDR3", ddr4: "DDR4", ddr5: "DDR5" };
 const COLORS = { black: "Negro", white: "Blanco", gray: "Gris", pink: "Rosado", red: "Rojo", beige: "Beige" };
 const YES_NO = (yes: string, no: string) => ({ true: yes, false: no });
 // `connection` de teclados y mouses, como llega limpio de las specs (mayúsculas). El que tiene ambas sale en las dos.
-const CONNECTION: Pick<FacetDefinition, "key" | "label" | "values" | "combined" | "source"> = {
+const CONNECTION: Pick<FacetDefinition, "key" | "label" | "values" | "combined" | "source" | "section"> = {
   key: "connection",
+  section: "connections",
   label: "Conexión",
   values: { WIRED: "Con cable", "2.4GHZ": "2,4 GHz", BLUETOOTH: "Bluetooth" },
   combined: { "2.4GHZ_BLUETOOTH": ["2.4GHZ", "BLUETOOTH"] },
@@ -50,34 +66,66 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     { key: "chipMaker", label: "Fabricante del chip", values: { nvidia: "NVIDIA", amd: "AMD", intel: "Intel" } },
     { key: "chipset", label: "Modelo" },
     { key: "vram", label: "Memoria mínima", unit: "GB", threshold: "min" },
-    { key: "memory_type", label: "Tipo de memoria", source: "specs" },
-    { key: "memory_bus_bit", label: "Bus de memoria", unit: "bits", source: "specs" },
+    { key: "memory_type", section: "performance", label: "Tipo de memoria", source: "specs" },
+    { key: "memory_bus_bit", section: "performance", label: "Bus de memoria", unit: "bits", source: "specs" },
     {
       key: "length_mm",
+      section: "fit",
       label: "Largo máximo",
       unit: "mm",
       source: "specs",
       threshold: "max",
       steps: [200, 250, 300, 330, 360],
     },
-    { key: "slots", label: "Ranuras máximas", unit: "ranuras", source: "specs", threshold: "max", steps: [2, 2.5, 3] },
+    {
+      key: "slots",
+      section: "fit",
+      label: "Ranuras máximas",
+      unit: "ranuras",
+      source: "specs",
+      threshold: "max",
+      steps: [2, 2.5, 3],
+    },
     {
       key: "tdp_w",
+      section: "fit",
       label: "Consumo máximo",
       unit: "W",
       source: "specs",
       threshold: "max",
       steps: [150, 200, 250, 300, 450],
     },
-    { key: "min_psu_w", label: "Fuente recomendada máxima", unit: "W", source: "specs", threshold: "max" },
+    {
+      key: "min_psu_w",
+      section: "fit",
+      label: "Fuente recomendada máxima",
+      unit: "W",
+      source: "specs",
+      threshold: "max",
+    },
   ],
   cpu: [
     { key: "model", label: "Modelo" },
-    { key: "socket", label: "Socket", source: "specs" },
-    { key: "cores_total", label: "Núcleos mínimos", unit: "núcleos", source: "specs", threshold: "min" },
-    { key: "threads", label: "Hilos mínimos", unit: "hilos", source: "specs", threshold: "min" },
+    { key: "socket", section: "fit", label: "Socket", source: "specs" },
+    {
+      key: "cores_total",
+      section: "performance",
+      label: "Núcleos mínimos",
+      unit: "núcleos",
+      source: "specs",
+      threshold: "min",
+    },
+    {
+      key: "threads",
+      section: "performance",
+      label: "Hilos mínimos",
+      unit: "hilos",
+      source: "specs",
+      threshold: "min",
+    },
     {
       key: "base_ghz",
+      section: "performance",
       label: "Frecuencia base mínima",
       unit: "GHz",
       source: "specs",
@@ -86,6 +134,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "boost_ghz",
+      section: "performance",
       label: "Frecuencia boost mínima",
       unit: "GHz",
       source: "specs",
@@ -94,15 +143,25 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "l3_mb",
+      section: "performance",
       label: "Caché L3 mínima",
       unit: "MB",
       source: "specs",
       threshold: "min",
       steps: [8, 16, 32, 64, 96],
     },
-    { key: "tdp_w", label: "TDP máximo", unit: "W", source: "specs", threshold: "max", steps: [35, 65, 105, 125, 170] },
+    {
+      key: "tdp_w",
+      section: "fit",
+      label: "TDP máximo",
+      unit: "W",
+      source: "specs",
+      threshold: "max",
+      steps: [35, 65, 105, 125, 170],
+    },
     {
       key: "max_power_w",
+      section: "fit",
       label: "Potencia máxima",
       unit: "W",
       source: "specs",
@@ -111,42 +170,75 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "includes_cooler",
+      section: "details",
       label: "Disipador",
       values: YES_NO("Con disipador", "Sin disipador"),
       source: "specs",
     },
   ],
   motherboard: [
-    { key: "socket", label: "Socket", source: "specs" },
+    { key: "socket", section: "fit", label: "Socket", source: "specs" },
     { key: "chipset", label: "Chipset" },
-    { key: "formFactor", label: "Formato", values: { eatx: "E-ATX", atx: "ATX", matx: "Micro ATX", itx: "Mini ITX" } },
-    { key: "memory", label: "Memoria", values: MEMORY_TYPES },
-    { key: "m2_slots", label: "Ranuras M.2 mínimas", unit: "M.2", source: "specs", threshold: "min" },
-    { key: "memory_slots", label: "Ranuras de memoria", unit: "ranuras", source: "specs" },
-    { key: "memory_max_gb", label: "Memoria admitida", unit: "GB", source: "specs", threshold: "min" },
+    {
+      key: "formFactor",
+      section: "fit",
+      label: "Formato",
+      values: { eatx: "E-ATX", atx: "ATX", matx: "Micro ATX", itx: "Mini ITX" },
+    },
+    { key: "memory", section: "fit", label: "Memoria", values: MEMORY_TYPES },
+    {
+      key: "m2_slots",
+      section: "connections",
+      label: "Ranuras M.2 mínimas",
+      unit: "M.2",
+      source: "specs",
+      threshold: "min",
+    },
+    { key: "memory_slots", section: "fit", label: "Ranuras de memoria", unit: "ranuras", source: "specs" },
+    { key: "memory_max_gb", section: "fit", label: "Memoria admitida", unit: "GB", source: "specs", threshold: "min" },
     {
       key: "memory_max_speed_mt_s",
+      section: "fit",
       label: "Velocidad de memoria admitida",
       unit: "MT/s",
       source: "specs",
       threshold: "min",
       steps: [3200, 4800, 6000, 7200, 8000],
     },
-    { key: "pcie_x16_slots", label: "Ranuras PCIe x16 mínimas", unit: "ranuras", source: "specs", threshold: "min" },
-    { key: "sata_ports", label: "Puertos SATA mínimos", unit: "SATA", source: "specs", threshold: "min" },
-    { key: "wifi", label: "Wi-Fi", values: YES_NO("Con Wi-Fi", "Sin Wi-Fi") },
+    {
+      key: "pcie_x16_slots",
+      section: "connections",
+      label: "Ranuras PCIe x16 mínimas",
+      unit: "ranuras",
+      source: "specs",
+      threshold: "min",
+    },
+    {
+      key: "sata_ports",
+      section: "connections",
+      label: "Puertos SATA mínimos",
+      unit: "SATA",
+      source: "specs",
+      threshold: "min",
+    },
+    { key: "wifi", section: "connections", label: "Wi-Fi", values: YES_NO("Con Wi-Fi", "Sin Wi-Fi") },
   ],
   ram: [
     { key: "type", label: "Tipo", values: MEMORY_TYPES },
-    { key: "formFactor", label: "Formato", values: { dimm: "PC (DIMM)", sodimm: "Notebook (SO-DIMM)" } },
-    { key: "modules", label: "Módulos", values: { "1": "1 módulo", "2": "Kit de 2", "4": "Kit de 4" } },
+    {
+      key: "formFactor",
+      section: "fit",
+      label: "Formato",
+      values: { dimm: "PC (DIMM)", sodimm: "Notebook (SO-DIMM)" },
+    },
+    { key: "modules", section: "fit", label: "Módulos", values: { "1": "1 módulo", "2": "Kit de 2", "4": "Kit de 4" } },
     { key: "capacity", label: "Capacidad mínima", unit: "GB", threshold: "min" },
-    { key: "speed", label: "Velocidad mínima", unit: "MT/s", threshold: "min" },
-    { key: "casLatency", label: "Latencia máxima", unit: "CL", threshold: "max" },
-    { key: "rgb", label: "Iluminación", values: YES_NO("Con RGB", "Sin RGB") },
+    { key: "speed", section: "performance", label: "Velocidad mínima", unit: "MT/s", threshold: "min" },
+    { key: "casLatency", section: "performance", label: "Latencia máxima", unit: "CL", threshold: "max" },
+    { key: "rgb", section: "details", label: "Iluminación", values: YES_NO("Con RGB", "Sin RGB") },
   ],
   psu: [
-    { key: "formFactor", label: "Formato", values: { atx: "ATX", sfx: "SFX" } },
+    { key: "formFactor", section: "fit", label: "Formato", values: { atx: "ATX", sfx: "SFX" } },
     { key: "wattage", label: "Potencia mínima", unit: "W", threshold: "min" },
     {
       key: "efficiency",
@@ -161,9 +253,15 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
         titanium: "80 Plus Titanium",
       },
     },
-    { key: "modular", label: "Cables", values: { full: "Modular", semi: "Semimodular", none: "Fijos" } },
+    {
+      key: "modular",
+      section: "connections",
+      label: "Cables",
+      values: { full: "Modular", semi: "Semimodular", none: "Fijos" },
+    },
     {
       key: "length_mm",
+      section: "fit",
       label: "Largo máximo",
       unit: "mm",
       source: "specs",
@@ -172,6 +270,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "pcie_6_plus_2_pin",
+      section: "connections",
       label: "Conectores PCIe 6+2 mínimos",
       unit: "conectores",
       source: "specs",
@@ -180,6 +279,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "sata_connectors",
+      section: "connections",
       label: "Conectores SATA mínimos",
       unit: "SATA",
       source: "specs",
@@ -188,18 +288,25 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "fanless",
+      section: "details",
       label: "Ventilador",
       values: YES_NO("Pasiva, sin ventilador", "Con ventilador"),
       source: "specs",
     },
   ],
   ssd: [
-    { key: "formFactor", label: "Formato", values: { "2.5": '2,5"', "2230": "M.2 2230", "2280": "M.2 2280" } },
-    { key: "interface", label: "Interfaz", values: { nvme: "NVMe", sata: "SATA" } },
-    { key: "pcieGen", label: "PCIe", values: { "3": "PCIe 3.0", "4": "PCIe 4.0", "5": "PCIe 5.0" } },
+    {
+      key: "formFactor",
+      section: "fit",
+      label: "Formato",
+      values: { "2.5": '2,5"', "2230": "M.2 2230", "2280": "M.2 2280" },
+    },
+    { key: "interface", section: "fit", label: "Interfaz", values: { nvme: "NVMe", sata: "SATA" } },
+    { key: "pcieGen", section: "fit", label: "PCIe", values: { "3": "PCIe 3.0", "4": "PCIe 4.0", "5": "PCIe 5.0" } },
     { key: "capacity", label: "Capacidad mínima", unit: "GB", threshold: "min" },
     {
       key: "read_speed_mb_s",
+      section: "performance",
       label: "Lectura mínima",
       unit: "MB/s",
       source: "specs",
@@ -208,6 +315,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "write_speed_mb_s",
+      section: "performance",
       label: "Escritura mínima",
       unit: "MB/s",
       source: "specs",
@@ -216,6 +324,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "tbw",
+      section: "performance",
       label: "Durabilidad mínima",
       unit: "TBW",
       source: "specs",
@@ -224,11 +333,12 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
   ],
   hdd: [
-    { key: "formFactor", label: "Formato", values: { "2.5": '2,5"', "3.5": '3,5"' } },
+    { key: "formFactor", section: "fit", label: "Formato", values: { "2.5": '2,5"', "3.5": '3,5"' } },
     { key: "capacity", label: "Capacidad mínima", unit: "GB", threshold: "min" },
-    { key: "rpm", label: "Velocidad", unit: "RPM" },
+    { key: "rpm", section: "performance", label: "Velocidad", unit: "RPM" },
     {
       key: "cache_mb",
+      section: "performance",
       label: "Caché mínima",
       unit: "MB",
       source: "specs",
@@ -241,6 +351,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     { key: "radiatorMm", label: "Radiador", unit: "mm" },
     {
       key: "height_mm",
+      section: "fit",
       label: "Alto máximo",
       unit: "mm",
       source: "specs",
@@ -249,12 +360,14 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "fan_count",
+      section: "details",
       label: "Ventiladores",
       values: { "1": "1 ventilador", "2": "2 ventiladores", "3": "3 ventiladores" },
       source: "specs",
     },
     {
       key: "tdp_rating_w",
+      section: "performance",
       label: "TDP soportado mínimo",
       unit: "W",
       source: "specs",
@@ -263,6 +376,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "noise_dba_max",
+      section: "performance",
       label: "Ruido máximo",
       unit: "dBA",
       source: "specs",
@@ -286,6 +400,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "max_gpu_length_mm",
+      section: "fit",
       label: "Largo de GPU admitido",
       unit: "mm",
       source: "specs",
@@ -294,6 +409,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "max_cpu_cooler_height_mm",
+      section: "fit",
       label: "Alto de cooler admitido",
       unit: "mm",
       source: "specs",
@@ -302,13 +418,14 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "max_psu_length_mm",
+      section: "fit",
       label: "Largo de fuente admitido",
       unit: "mm",
       source: "specs",
       threshold: "min",
       steps: [150, 160, 180, 200, 220],
     },
-    { key: "color", label: "Color", values: COLORS },
+    { key: "color", section: "details", label: "Color", values: COLORS },
   ],
   case_fan: [
     { key: "sizeMm", label: "Tamaño", unit: "mm" },
@@ -319,6 +436,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "rpm_max",
+      section: "performance",
       label: "Velocidad mínima",
       unit: "RPM",
       source: "specs",
@@ -327,6 +445,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "airflow_cfm_max",
+      section: "performance",
       label: "Flujo de aire mínimo",
       unit: "CFM",
       source: "specs",
@@ -335,6 +454,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "static_pressure_mmh2o",
+      section: "performance",
       label: "Presión estática mínima",
       unit: "mmH₂O",
       source: "specs",
@@ -343,13 +463,20 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "noise_dba_max",
+      section: "performance",
       label: "Ruido máximo",
       unit: "dBA",
       source: "specs",
       threshold: "max",
       steps: [20, 25, 30, 35],
     },
-    { key: "pwm", label: "Control de velocidad", values: YES_NO("Con PWM", "Sin PWM"), source: "specs" },
+    {
+      key: "pwm",
+      section: "details",
+      label: "Control de velocidad",
+      values: YES_NO("Con PWM", "Sin PWM"),
+      source: "specs",
+    },
   ],
   keyboard: [
     {
@@ -414,6 +541,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "length_mm",
+      section: "fit",
       label: "Largo máximo",
       unit: "mm",
       source: "specs",
@@ -422,6 +550,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "width_mm",
+      section: "fit",
       label: "Ancho máximo",
       unit: "mm",
       source: "specs",
@@ -430,6 +559,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "height_mm",
+      section: "fit",
       label: "Alto máximo",
       unit: "mm",
       source: "specs",
@@ -439,6 +569,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     CONNECTION,
     {
       key: "weight_g",
+      section: "fit",
       label: "Peso máximo",
       unit: "g",
       source: "specs",
@@ -447,6 +578,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "max_dpi",
+      section: "performance",
       label: "DPI mínimo",
       unit: "DPI",
       source: "specs",
@@ -455,6 +587,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "buttons",
+      section: "performance",
       label: "Botones mínimos",
       unit: "botones",
       source: "specs",
@@ -492,7 +625,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
       order: ["CARDIOID", "SUPERCARDIOID", "OMNIDIRECTIONAL", "BIDIRECTIONAL", "MULTIPATTERN"],
       closed: true,
     },
-    { key: "rgb", label: "RGB", values: YES_NO("Con RGB", "Sin RGB"), source: "specs" },
+    { key: "rgb", section: "details", label: "RGB", values: YES_NO("Con RGB", "Sin RGB"), source: "specs" },
   ],
   monitor: [
     { key: "size_in", label: "Tamaño", unit: "pulgadas" },
@@ -510,6 +643,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "refresh_hz",
+      section: "performance",
       label: "Frecuencia mínima",
       unit: "Hz",
       threshold: "min",
@@ -517,15 +651,17 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     },
     {
       key: "panel",
+      section: "performance",
       label: "Panel",
       source: "specs",
       values: { IPS: "IPS", VA: "VA", TN: "TN", OLED: "OLED", QD_OLED: "QD-OLED", MINI_LED: "Mini LED" },
       order: ["IPS", "VA", "TN", "OLED", "QD_OLED", "MINI_LED"],
       closed: true,
     },
-    { key: "curved", label: "Pantalla", values: YES_NO("Curva", "Plana") },
+    { key: "curved", section: "details", label: "Pantalla", values: YES_NO("Curva", "Plana") },
     {
       key: "aspect_ratio",
+      section: "details",
       label: "Formato",
       source: "specs",
       values: { "16_9": "16:9", "16_10": "16:10", "21_9": "21:9 (UltraWide)", "32_9": "32:9 (Super UltraWide)" },
