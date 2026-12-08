@@ -398,8 +398,9 @@ function IslandBar({
 }
 
 /**
- * Filtros de la categoría en un panel a la izquierda, fijo bajo la barra (`.filters-*` en app.css). Siempre montado:
- * entrar y salir de la categoría lo desliza.
+ * Filtros de la categoría en una isla a la izquierda (`.filters-*` en app.css): arriba de la página empieza bajo la
+ * barra y, cuando la barra se condensa, sube a la altura de la cápsula con su misma curva. Siempre montado: entrar y
+ * salir de la categoría la desliza.
  */
 function FiltersAside({ open, data }: { open: boolean; data: CatalogData }) {
   return (
@@ -407,19 +408,20 @@ function FiltersAside({ open, data }: { open: boolean; data: CatalogData }) {
       aria-label="Filtros"
       inert={!open}
       className={cn(
-        "filters-aside fixed inset-y-0 left-0 z-30 hidden w-64 overflow-hidden lg:block",
+        "filters-aside fixed top-0 bottom-3 left-3 z-30 hidden w-60 lg:block",
         !open && "pointer-events-none",
       )}
     >
       <div
         className={cn(
           "h-full transition-transform duration-base ease-out motion-reduce:transition-none",
-          open ? "translate-x-0" : "-translate-x-full",
+          open ? "translate-x-0" : "-translate-x-[calc(100%+0.75rem)]",
         )}
       >
-        <div className="filters-bg panel-surface absolute inset-0 border-border/60 border-r" />
-        <div className="filters-body relative flex flex-col gap-4 px-3 pt-[calc(4rem+12px)] pb-3">
-          <CategoryPanel data={data} />
+        <div className="filters-shell panel-surface overflow-hidden rounded-3xl border border-border/70 shadow-lg">
+          <div className="scrollbar-slim flex h-full flex-col gap-4 overflow-y-auto overscroll-contain p-3">
+            <CategoryPanel data={data} />
+          </div>
         </div>
       </div>
     </aside>
@@ -631,7 +633,7 @@ export function Navbar({
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
         {/* Hoja que sube desde el borde de abajo y se cierra arrastrando su manija. */}
         <DialogContent
-          className="top-auto bottom-0 max-h-[80dvh] w-full max-w-none translate-y-0 overflow-y-auto rounded-t-3xl rounded-b-none border-x-0 border-b-0 p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] zoom-in-100 zoom-out-100 slide-in-from-bottom-full slide-out-to-bottom-full lg:hidden"
+          className="top-auto bottom-0 max-h-[80dvh] w-full max-w-none translate-y-0 overflow-y-auto overscroll-contain rounded-t-3xl rounded-b-none border-x-0 border-b-0 p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] zoom-in-100 zoom-out-100 slide-in-from-bottom-full slide-out-to-bottom-full lg:hidden"
           dragToDismiss
         >
           {event && (

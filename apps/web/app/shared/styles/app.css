@@ -922,18 +922,20 @@ details[open] > :not(summary) {
 :root[data-panel="open"] .morph-ring {
   width: calc(var(--half) * 2);
 }
-.filters-bg {
-  clip-path: inset(4rem 0 0 0);
+/* La isla de filtros baja 4 px bajo la barra completa y sube a 8 px, el borde de la cápsula, cuando la barra se
+   condensa: mismo recorrido de tiempo y curva que `.morph-bg`, para que se lean como un solo gesto. */
+.filters-shell {
+  height: calc(100% - 4rem - 4px);
+  transform: translateY(calc(4rem + 4px));
 }
-/* Con la isla el fondo se descubre hasta arriba; el contenido del panel no se mueve. */
-.morph[data-ready] ~ .filters-aside .filters-bg {
-  transition: clip-path var(--transition-duration-base) var(--ease-in-out);
+.morph[data-ready] ~ .filters-aside .filters-shell {
+  transition: transform var(--transition-duration-base) var(--ease-in-out);
 }
-.morph[data-island="true"] ~ .filters-aside .filters-bg {
-  clip-path: inset(0 0 0 0);
+.morph[data-island="true"] ~ .filters-aside .filters-shell {
+  transform: translateY(8px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .morph[data-ready] ~ .filters-aside .filters-bg {
+  .morph[data-ready] ~ .filters-aside .filters-shell {
     transition: none;
   }
 }

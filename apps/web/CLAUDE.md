@@ -99,9 +99,10 @@ ven en Storybook, Fundamentos/Movimiento.
 - **URLs públicas en español** (`/tiendas/:slug`, `/reclamar`, `/buscar`, `/categoria/:slug`, `/producto/:slug`,
   `/cotizacion/:slug`). Al renombrar una ruta, la versión vieja queda como redirect 301
   (`apps/web/app/features/stores/pages/redirect-old-*.tsx`). APIs, tablas y código, en inglés.
-- El estado de los filtros vive en los search params de la URL. En `/categoria/:slug` los filtros van en un **panel a
-  la izquierda, bajo la barra** (con la isla, el panel sube al hueco de la barra y la isla se centra sobre el
-  contenido): el navbar lee los datos del loader de esa ruta (`useMatches`) y monta `CategoryPanel`
+- El estado de los filtros vive en los search params de la URL. En `/categoria/:slug` los filtros van en una **isla a
+  la izquierda** (`rounded-3xl`, 12 px del borde): arriba de la página empieza bajo la barra completa y, cuando la barra
+  se condensa, sube a la altura de la cápsula con su misma curva y duración, como un solo gesto; nunca vuelve a ser una
+  hoja pegada al borde que llega hasta arriba (el degradado de la hora se veía distinto detrás de ella): el navbar lee los datos del loader de esa ruta (`useMatches`) y monta `CategoryPanel`
   (`features/catalog`); `F` o `Ctrl B` lo pliegan y en teléfono es una hoja (`FiltersButton`). Marca y las facetas
   admiten varios valores (`brand` y `spec` repetibles, "o" dentro del mismo filtro). Un filtro nuevo es una faceta en
   `contracts` (`CATEGORY_FACETS`): el panel la dibuja solo.
