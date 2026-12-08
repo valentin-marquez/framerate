@@ -72,7 +72,9 @@ export function CatalogToolbar({
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}>
+    // Una sola línea en todos los anchos: con flex-wrap, en teléfono la paginación bajaba o no según el largo del orden
+    // elegido y la barra cambiaba de alto.
+    <div className={cn("flex items-center gap-3", className)}>
       {lead}
       <Pick
         label="Ordenar por"
@@ -80,15 +82,16 @@ export function CatalogToolbar({
         options={SORT_OPTIONS}
         onChange={(v) => update({ sort: v === defaultSort ? null : v })}
       />
-      <div className="ml-auto flex items-center gap-3 text-muted-foreground text-paragraph-sm">
-        <span className="hidden sm:inline">Por página</span>
+      {/* En teléfono no cabe junto a Filtros y el orden; la paginación completa sigue al pie de la grilla. */}
+      <div className="ml-auto hidden items-center gap-3 text-muted-foreground text-paragraph-sm md:flex">
+        <span>Por página</span>
         <Pick
           label="Productos por página"
           value={String(pageSize)}
           options={PAGE_OPTIONS}
           onChange={(v) => update({ limit: Number(v) === PAGE_SIZES[0] ? null : v })}
         />
-        <span className="hidden tabular-nums sm:inline">
+        <span className="tabular-nums">
           {from} a {to} de {total.toLocaleString("es-CL")}
         </span>
         <div className="flex">
