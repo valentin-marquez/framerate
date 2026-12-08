@@ -29,7 +29,9 @@ export function CategoryHeader({
 
   return (
     <header className="space-y-3 pt-2 md:pt-6">
-      <h1 className={cn("text-pretty text-title-h4 md:text-title-h2", enterClass())}>
+      {/* Sin entrada: es la candidata a LCP en teléfono y, invisible en su primer pintado (opacidad 0), Chrome no la contaba
+          hasta redibujarla al llegar Satoshi (~4 s en 4G lento). */}
+      <h1 className="text-pretty text-title-h4 md:text-title-h2">
         <span className="text-foreground">{id ? CATEGORY_NAV_LABELS[id] : category}</span>{" "}
         <span className="text-muted-foreground">
           {total > 0
