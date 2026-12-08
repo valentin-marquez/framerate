@@ -1,4 +1,4 @@
-import { QUOTES_MAX_PAGE_SIZE, type QuoteSummary } from "@framerate/contracts";
+import { type PublicQuote, QUOTES_MAX_PAGE_SIZE } from "@framerate/contracts";
 import { IconAlertCircle } from "@tabler/icons-react";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
 import { getAuthUser, requireAuth } from "~/features/auth/services/auth.server";
@@ -33,10 +33,10 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 }
 
 /** Un fallo al listar cotizaciones no tumba el perfil: se muestra sin ellas. */
-const quotesOrEmpty = (load: Promise<{ items: QuoteSummary[] }>) =>
+const quotesOrEmpty = (load: Promise<{ items: PublicQuote[] }>) =>
   load
     .then((page) => page.items)
-    .catch((error): QuoteSummary[] => {
+    .catch((error): PublicQuote[] => {
       console.error("No se pudieron listar las cotizaciones", error);
       return [];
     });

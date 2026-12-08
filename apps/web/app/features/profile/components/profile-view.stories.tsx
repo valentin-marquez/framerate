@@ -1,9 +1,9 @@
-import type { PublicProfile, QuoteSummary } from "@framerate/contracts";
+import type { PublicProfile, PublicQuote } from "@framerate/contracts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { sessions } from "~/shared/storybook/fixtures";
+import { publicQuotes, sessions } from "~/shared/storybook/fixtures";
 import { ProfileView } from "./profile-view";
 
-/** /perfil y /u/:username en el sistema nuevo, sin portada de `getGradient` ni separadores. */
+/** /perfil y /u/:username: Vitrina, elegida entre tres variantes el 08-12-2026. */
 const meta = { title: "Cuenta/Perfil", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -17,44 +17,16 @@ const ana: PublicProfile = {
 };
 
 const author = { username: "ana", displayName: "Ana Rojas", avatarUrl: null };
-const quote = (
-  id: string,
-  name: string,
-  description: string | null,
-  itemCount: number,
-  visibility: QuoteSummary["visibility"],
-  updatedAt: string,
-): QuoteSummary => ({
-  id,
-  name,
-  description,
-  itemCount,
-  likeCount: 0,
-  visibility,
-  author,
-  createdAt: updatedAt,
-  updatedAt,
-});
+const dates = ["2026-12-03", "2026-11-21", "2026-11-08", "2026-10-15", "2026-09-28"];
+const visibilities: PublicQuote["visibility"][] = ["public", "unlisted", "public", "private", "public"];
 
-const quotes = [
-  quote(
-    "gamer-1440p",
-    "Gamer 1440p",
-    "Ryzen 7 con una RX 7800 XT, pensado para jugar a 1440p con todo en alto y dejar margen para actualizar la GPU.",
-    9,
-    "public",
-    "2026-09-28T12:00:00.000Z",
-  ),
-  quote("streaming", "Streaming silencioso", null, 7, "unlisted", "2026-09-20T12:00:00.000Z"),
-  quote(
-    "oficina",
-    "Oficina barata",
-    "Para planillas y videollamadas, sin tarjeta de video dedicada.",
-    1,
-    "private",
-    "2026-09-10T12:00:00.000Z",
-  ),
-];
+/** Las cotizaciones del inicio como si fueran de Ana, con una con link y una privada (sólo las ve ella). */
+const quotes: PublicQuote[] = publicQuotes.map((q, i) => ({
+  ...q,
+  author,
+  updatedAt: `${dates[i % dates.length]}T12:00:00.000Z`,
+  visibility: visibilities[i % visibilities.length],
+}));
 
 export const CabeceraPropio: Story = {
   name: "Perfil propio",

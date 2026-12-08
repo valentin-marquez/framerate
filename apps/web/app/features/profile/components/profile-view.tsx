@@ -1,14 +1,15 @@
-import type { PublicProfile, QuoteSummary } from "@framerate/contracts";
-import { IconCalendar, IconCpu, IconPencil, IconShare3 } from "@tabler/icons-react";
+import type { PublicProfile, PublicQuote } from "@framerate/contracts";
+import { IconCalendar, IconCpu, IconLock, IconPencil, IconShare3 } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { CreateQuoteDialog } from "~/features/quote/components/create-quote-dialog";
+import { QuoteCard } from "~/features/quote/components/quote-card";
 import { AsyncImage } from "~/shared/components/primitives/async-image";
 import { Button } from "~/shared/components/primitives/button";
-import { Card } from "~/shared/components/primitives/card";
 import { useTranslation } from "~/shared/hooks/use-translation";
+import { enterClass, enterStyle } from "~/shared/lib/initial-load";
 
-/** /perfil y /u/:username: identidad en una fila y debajo las cotizaciones como filas de texto (no tienen imagen). */
+/** /perfil y /u/:username (Vitrina): identidad en pirámide centrada y las cotizaciones como tarjetas con collage. */
 export function ProfileView({
   profile,
   isOwner,
@@ -16,14 +17,18 @@ export function ProfileView({
 }: {
   profile: PublicProfile;
   isOwner: boolean;
-  quotes: QuoteSummary[];
+  quotes: PublicQuote[];
 }) {
   const { t, lang } = useTranslation();
   const locale = lang === "en" ? "en-US" : "es-CL";
   // timeZone explícito: el servidor (Workers) y el cliente pueden estar en zonas distintas y la hidratación fallaría.
-  const date = (iso: string, options: Intl.DateTimeFormatOptions) =>
-    new Date(iso).toLocaleDateString(locale, { ...options, timeZone: "America/Santiago" });
+  const joined = new Date(profile.createdAt).toLocaleDateString(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Santiago",
+  });
   const name = profile.displayName || profile.username;
+  const likes = quotes.reduce((sum, q) => sum + q.likeCount, 0);
 
   const share = async () => {
     const url = `${window.location.origin}/u/${profile.username}`;
@@ -39,27 +44,37 @@ export function ProfileView({
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10 px-4 py-8">
-      <header className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:gap-5 sm:text-left">
-          <Avatar src={profile.avatarUrl} name={name} />
-          <div className="min-w-0 space-y-3 sm:space-y-2 sm:pt-1">
-            <div>
-              <h1 className="truncate text-title-h5 text-foreground sm:text-title-h4">{name}</h1>
-              <p className="text-muted-foreground">@{profile.username}</p>
-            </div>
-            {profile.bio && (
-              <p className="mx-auto max-w-xl whitespace-pre-line text-foreground/85 text-sm leading-relaxed sm:mx-0">
-                {profile.bio}
-              </p>
-            )}
-            <p className="inline-flex items-center justify-center gap-1.5 text-muted-foreground text-xs">
-              <IconCalendar className="size-3.5" stroke={1.75} />
-              {t("profile_joined", { date: date(profile.createdAt, { month: "long", year: "numeric" }) })}
-            </p>
-          </div>
+    <div className="mx-auto max-w-7xl px-4 pt-10 pb-16 md:px-6">
+      <header className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
+        <Avatar src={profile.avatarUrl} name={name} className={enterClass()} />
+        <div className={`min-w-0 max-w-full ${enterClass()}`} style={enterStyle(50)}>
+          <h1 className="text-balance break-words text-foreground text-title-h4">{name}</h1>
+          <p className="truncate text-muted-foreground text-paragraph-md">@{profile.username}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap justify-center gap-2 sm:justify-start">
+        {profile.bio && (
+          <p
+            className={`whitespace-pre-line text-foreground/85 text-paragraph-md ${enterClass()}`}
+            style={enterStyle(100)}
+          >
+            {profile.bio}
+          </p>
+        )}
+        <dl
+          className={`flex flex-wrap justify-center gap-x-6 gap-y-2 text-paragraph-sm ${enterClass()}`}
+          style={enterStyle(150)}
+        >
+          <Stat
+            value={quotes.length}
+            label={t(quotes.length === 1 ? "profile_stat_quotes_one" : "profile_stat_quotes_other")}
+            locale={locale}
+          />
+          <Stat value={likes} label={t("profile_stat_likes")} locale={locale} />
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <IconCalendar className="size-4" stroke={1.75} />
+            {t("profile_joined", { date: joined })}
+          </div>
+        </dl>
+        <div className={`flex flex-wrap justify-center gap-2 ${enterClass()}`} style={enterStyle(200)}>
           <Button variant="secondary" onClick={share}>
             <IconShare3 className="size-4" />
             {t("profile_share")}
@@ -73,48 +88,40 @@ export function ProfileView({
         </div>
       </header>
 
-      <section className="min-w-0 space-y-4 border-border border-t pt-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <h2 className="text-foreground text-title-h6">
+      <section className="mt-12 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="min-w-0 truncate text-foreground text-label-lg">
             {t(isOwner ? "profile_quotes_title_owner" : "profile_quotes_title_other", { name })}
           </h2>
           {isOwner && quotes.length > 0 && <CreateQuoteDialog />}
         </div>
-
         {quotes.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-3xl border border-border bg-card px-6 py-12 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-3xl border border-border border-dashed px-6 py-16 text-center">
             <IconCpu className="size-6 text-muted-foreground" stroke={1.5} />
-            <p className="font-medium text-foreground">
+            <p className="text-foreground text-label-md">
               {t(isOwner ? "profile_no_quotes_owner" : "profile_no_quotes_other")}
             </p>
             {isOwner && (
               <>
-                <p className="mb-2 max-w-sm text-muted-foreground text-sm">{t("profile_no_quotes_owner_cta")}</p>
+                <p className="mb-2 max-w-sm text-muted-foreground text-paragraph-sm">
+                  {t("profile_no_quotes_owner_cta")}
+                </p>
                 <CreateQuoteDialog />
               </>
             )}
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {quotes.map((quote) => (
-              <li key={quote.id}>
-                <Card className="transition-colors hover:bg-secondary/60 has-focus-visible:outline-2 has-focus-visible:outline-ring">
-                  <Link to={`/cotizacion/${quote.id}`} className="block space-y-2 px-5 py-4 focus-visible:outline-none">
-                    <h3 className="truncate font-medium text-base text-foreground tracking-tight">{quote.name}</h3>
-                    {quote.description && (
-                      <p className="line-clamp-2 text-muted-foreground text-sm">{quote.description}</p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground text-xs">
-                      <Chip>
-                        {t(quote.itemCount === 1 ? "quote_components_one" : "profile_components_count", {
-                          count: quote.itemCount,
-                        })}
-                      </Chip>
-                      <Chip>{date(quote.updatedAt, { day: "numeric", month: "short", year: "numeric" })}</Chip>
-                      {quote.visibility !== "public" && <Chip>{t(`quote_visibility_${quote.visibility}`)}</Chip>}
-                    </div>
-                  </Link>
-                </Card>
+              <li key={quote.id} className="relative">
+                <QuoteCard quote={quote} />
+                {/* Sólo el dueño ve las que no son públicas: un rótulo sobre el collage las distingue. */}
+                {quote.visibility !== "public" && (
+                  <span className="absolute top-2.5 right-2.5 z-[2] inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-card/90 px-1.5 py-0.5 text-label-2xs text-muted-foreground">
+                    {quote.visibility === "private" && <IconLock className="size-3" stroke={1.75} />}
+                    {t(`quote_visibility_${quote.visibility}`)}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -124,19 +131,24 @@ export function ProfileView({
   );
 }
 
-const Chip = ({ children }: { children: React.ReactNode }) => (
-  <span className="rounded-md bg-secondary px-2 py-0.5">{children}</span>
-);
+function Stat({ value, label, locale }: { value: number; label: string; locale: string }) {
+  return (
+    <div className="flex items-baseline gap-1">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="order-first text-foreground text-label-md tabular-nums">{value.toLocaleString(locale)}</dd>
+    </div>
+  );
+}
 
 /** Foto del proveedor de inicio de sesión o la inicial sobre la superficie del sistema (sin colores inventados). */
-function Avatar({ src, name }: { src: string | null; name: string }) {
+function Avatar({ src, name, className }: { src: string | null; name: string; className?: string }) {
   const initial = (
-    <span className="flex size-full items-center justify-center font-medium text-2xl text-muted-foreground">
+    <span className="flex size-full items-center justify-center text-muted-foreground text-title-h4">
       {name.charAt(0).toUpperCase()}
     </span>
   );
   return (
-    <div className="relative size-20 shrink-0 overflow-hidden rounded-full bg-secondary sm:size-24">
+    <div className={`relative size-24 shrink-0 overflow-hidden rounded-full bg-secondary ${className ?? ""}`}>
       {src ? (
         <AsyncImage src={src} alt={name} className="absolute inset-0 size-full object-cover" errorFallback={initial} />
       ) : (

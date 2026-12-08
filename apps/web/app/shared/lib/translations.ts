@@ -212,6 +212,9 @@ export const dictionaries: Record<Lang, Record<string, string>> = {
     profile_edit: "Editar perfil",
     profile_share: "Compartir perfil",
     profile_share_copied: "Enlace copiado al portapapeles",
+    profile_stat_quotes_one: "cotización",
+    profile_stat_quotes_other: "cotizaciones",
+    profile_stat_likes: "me gusta",
 
     // Navbar
     explore: "Explorar",
@@ -634,6 +637,9 @@ export const dictionaries: Record<Lang, Record<string, string>> = {
     profile_edit: "Edit profile",
     profile_share: "Share profile",
     profile_share_copied: "Link copied to clipboard",
+    profile_stat_quotes_one: "quote",
+    profile_stat_quotes_other: "quotes",
+    profile_stat_likes: "likes",
 
     // Navbar
     explore: "Explore",
@@ -1052,6 +1058,9 @@ export const dictionaries: Record<Lang, Record<string, string>> = {
     profile_edit: "Adkünun che",
     profile_share: "Wüllelu che",
     profile_share_copied: "Link wülley portapapeles mew",
+    profile_stat_quotes_one: "cotización",
+    profile_stat_quotes_other: "cotizaciones",
+    profile_stat_likes: "me gusta",
 
     // Navbar
     explore: "Inarumen", // to explore
