@@ -69,7 +69,9 @@ export function ProductGrid({ products, isLoading, className, trendingIds, missi
           >
             <ProductCard
               product={product}
-              priority={index < 8}
+              // Prioridad sólo para lo que se ve al abrir en un teléfono: cada una es una precarga que le quitaba ancho de
+              // banda al CSS (8 fotos, 117 KB).
+              priority={index < 2}
               trending={trendingIds?.has(product.id)}
               className="h-full"
             />

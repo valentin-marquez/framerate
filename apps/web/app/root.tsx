@@ -38,6 +38,7 @@ import { cn } from "~/shared/lib/utils";
 import { getClientEnv } from "~/shared/services/env.server";
 import { getCookieLang, resolveLang, setLangCookie } from "~/shared/services/lang.server";
 import { getTheme } from "~/shared/services/theme.server";
+import appCssInline from "~/shared/styles/app.css?inline";
 import appCssUrl from "~/shared/styles/app.css?url";
 import satoshiUrl from "~/shared/styles/fonts/Satoshi-Variable.woff2?url";
 import type { Route } from "./+types/root";
@@ -177,9 +178,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="google-adsense-account" content="ca-pub-9835660497171893" />
         {canonical && <link rel="canonical" href={canonical} />}
         <Meta />
-        {/* Con precedence React la emite antes que los modulepreload de los scripts; como <link> común quedaba al final
-            del <head>, detrás de 63 scripts que le peleaban el ancho de banda en 4G lento. */}
-        <link rel="stylesheet" href={appCssUrl} precedence="default" />
+        {/* En producción el CSS va dentro del HTML: como archivo aparte (31 KB) compartía el ancho de banda con ~90
+            scripts y fotos, y en 4G lento el primer pintado esperaba ~3 s. Sólo el servidor lleva el texto (en el cliente
+            `import.meta.env.SSR` es false y el import se descarta); React reusa el <style> por su href al hidratar. En
+            desarrollo queda el <link> para que el CSS se recargue en caliente. */}
+        {import.meta.env.DEV ? (
+          <link rel="stylesheet" href={appCssUrl} precedence="default" />
+        ) : (
+          <style href="app-css" precedence="default">
+            {import.meta.env.SSR ? appCssInline : ""}
+          </style>
+        )}
 
         <script
           nonce={nonce}
