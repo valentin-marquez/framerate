@@ -80,6 +80,11 @@ ven en Storybook, Fundamentos/Movimiento.
   `AdminPage` (`shared/components/layout/admin-page.tsx`). Por qué: el contenido se alinea con la barra y aprovecha el
   espacio que libera la isla (inferido, confirmado).
   <!-- 2026-12-06: "ahora podemos usar mas ancho el margen ahora lo rigue los limites del navbar del contenido por ende piudemos abarcar mas espacio" -->
+- **Las páginas de una persona o una tienda (perfil, ficha pública) abren con la identidad en pirámide centrada en
+  todos los anchos (foto, nombre, descripción, cifras, acciones) y muestran su contenido con imágenes, no como filas de
+  texto.** Por qué: lo que se mira en un perfil son los armados, y las fotos los hacen reconocibles de un vistazo
+  (inferido, confirmado). Referencia: `features/profile/components/profile-view.tsx`.
+  <!-- 2026-12-08: eligió "Vitrina" (pirámide + tarjetas con collage) sobre "Bitácora" (línea de tiempo) y "Destacada" (portada + filas); "write 1" -->
 - **React Router 8 en modo framework** (`react-router.config.ts`). Sus docs oficiales vienen en el paquete:
   `node_modules/react-router/docs/{start,how-to,explanation,upgrading}`; leerlas antes que recordar la API. Los
   `loader`/`action` reciben el `request` crudo (en una navegación del cliente trae el sufijo `.data` y `_routes`):
