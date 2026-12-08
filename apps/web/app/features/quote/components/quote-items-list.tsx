@@ -20,6 +20,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "~/shared/c
 import { Dialog, DialogContent, DialogTitle } from "~/shared/components/primitives/dialog";
 import { StoreLogo } from "~/shared/components/store-logo";
 import { useTranslation } from "~/shared/hooks/use-translation";
+import { enterClass, enterStyle } from "~/shared/lib/initial-load";
 import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
 import { CondenseStoresDialog } from "./condense-stores-dialog";
@@ -102,7 +103,7 @@ export function QuoteItemsList({
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
-      <Card className="max-lg:order-2">
+      <Card className={cn("max-lg:order-2", enterClass())} style={enterStyle(100)}>
         <CardHeader className="border-b [.border-b]:mb-0">
           <CardTitle className="whitespace-nowrap">
             {t("components")} <span className="text-muted-foreground tabular-nums">{rows.length}</span>
@@ -211,12 +212,13 @@ export function QuoteItemsList({
         )}
       </Card>
 
-      <div className="space-y-4 max-lg:order-1 lg:sticky lg:top-24">
+      <div className={cn("space-y-4 max-lg:order-1 lg:sticky lg:top-24", enterClass())} style={enterStyle(50)}>
         {summary}
         {current && (
           <Card className="hidden lg:flex">
-            <CardContent>
-              <QuoteItemDetail key={current.item.id} {...current} isOwner={isOwner} dense {...detailHandlers} />
+            {/* Al elegir otra fila el contenido se vuelve a montar y entra con un fundido corto: sin él, salta. */}
+            <CardContent key={current.item.id} className="fade-in-0 animate-in duration-fast ease-out">
+              <QuoteItemDetail {...current} isOwner={isOwner} dense {...detailHandlers} />
             </CardContent>
           </Card>
         )}

@@ -116,7 +116,13 @@ export function QuoteItemDetail({
 
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-title-h5 tabular-nums">{cash !== null ? formatCLP(cash) : t("out_of_stock")}</p>
+          <p
+            // Como el total: al cambiar unidades o tienda la cifra nueva entra desde abajo.
+            key={cash ?? "sin-stock"}
+            className="slide-in-from-bottom-1 fade-in-0 animate-in text-title-h5 tabular-nums duration-fast ease-out"
+          >
+            {cash !== null ? formatCLP(cash) : t("out_of_stock")}
+          </p>
           {offer && (
             <p className="text-muted-foreground text-paragraph-xs tabular-nums">
               Con tarjeta {formatCLP(offer.priceCard * quantity)}

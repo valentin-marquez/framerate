@@ -80,7 +80,12 @@ export function QuoteSummary({
             </Badge>
           )}
         </div>
-        {showChecks && <CompatibilityList compatibility={compatibility} className="rounded-xl shadow-none" />}
+        {showChecks && (
+          <CompatibilityList
+            compatibility={compatibility}
+            className="fade-in-0 animate-in rounded-xl shadow-none duration-fast ease-out"
+          />
+        )}
         {actions && <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">{actions}</div>}
       </CardContent>
     </Card>
