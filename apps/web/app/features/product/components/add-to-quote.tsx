@@ -93,18 +93,17 @@ export function AddToQuote({ product, className, label }: AddToQuoteProps) {
     <>
       <div className={cn("relative", className)}>
         {label === "short" ? (
-          // El hover invierte colores: en fast se ve como un parpadeo, va en base; la presión sigue en fast.
-          // Va en cada tarjeta (96 en la home): botón nativo sin tooltip, que con texto no muestra nada, y con clases
-          // cortas; el Button primitivo suma 857 caracteres de clases por tarjeta al HTML.
-          <button
-            type="button"
+          // `default` en claro y `secondary` en oscuro, como en /lienzo. Con texto no lleva tooltip.
+          <Button
+            size="sm"
+            className="w-full gap-1.5 dark:btn-secondary"
             onClick={onClick}
             aria-label={t("add_to_quote")}
-            className="flex h-8 w-full cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 font-medium text-sm outline-none quote-button transition-[color,background-color,border-color,scale] [transition-duration:var(--transition-duration-base),var(--transition-duration-base),var(--transition-duration-base),var(--transition-duration-fast)] active:scale-[0.97] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            type="button"
           >
-            <IconReceipt className="size-4 shrink-0" />
+            <IconReceipt className="size-4" />
             {t("quote_short")}
-          </button>
+          </Button>
         ) : (
           <Tooltip>
             <TooltipTrigger

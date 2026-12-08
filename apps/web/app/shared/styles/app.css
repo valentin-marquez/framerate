@@ -266,12 +266,6 @@
   --text-label-2xs--font-weight: 500;
 }
 
-/* El Cotizar de la tarjeta (96 en la home): la variante secondary de Button en reposo y la primaria en hover, como
-   clase para no repetir sus clases en cada tarjeta. */
-@utility quote-button {
-  @apply btn-raised btn-secondary bg-(color:--btn-fill) text-(color:--btn-ink) border-(color:--btn-edge) shadow-(--btn-shadow) hover:btn-primary;
-}
-
 /*
  * Campo de texto (Input, Textarea, InputGroup): borde de 1 px y una sombra corta en claro, hundido en oscuro. El foco
  * marca el borde y suma un halo neutro de 3 px, nunca el blanco o negro sólido. Sólo transiciona el color del borde; el
