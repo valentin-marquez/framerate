@@ -33,12 +33,12 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 }
 
 /** Un fallo al listar cotizaciones no tumba el perfil: se muestra sin ellas. */
-const quotesOrEmpty = (load: Promise<{ items: PublicQuote[] }>) =>
+const quotesOrEmpty = (load: Promise<{ items: PublicQuote[]; total: number }>) =>
   load
-    .then((page) => page.items)
-    .catch((error): PublicQuote[] => {
+    .then(({ items, total }) => ({ items, total }))
+    .catch((error) => {
       console.error("No se pudieron listar las cotizaciones", error);
-      return [];
+      return { items: [] as PublicQuote[], total: 0 };
     });
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -81,7 +81,8 @@ export default function Profile({ loaderData }: Route.ComponentProps) {
         createdAt: profileUser.created_at,
       }}
       isOwner={isOwner}
-      quotes={quotes}
+      quotes={quotes.items}
+      total={quotes.total}
     />
   );
 }

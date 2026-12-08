@@ -14,10 +14,13 @@ export function ProfileView({
   profile,
   isOwner,
   quotes,
+  total = quotes.length,
 }: {
   profile: PublicProfile;
   isOwner: boolean;
   quotes: PublicQuote[];
+  /** Cuántas tiene en total; la página sólo trae las primeras. */
+  total?: number;
 }) {
   const { t, lang } = useTranslation();
   const locale = lang === "en" ? "en-US" : "es-CL";
@@ -28,7 +31,9 @@ export function ProfileView({
     timeZone: "America/Santiago",
   });
   const name = profile.displayName || profile.username;
+  // Los me gusta salen de las cotizaciones cargadas (las primeras 50): con más, la suma es un piso y lleva "+".
   const likes = quotes.reduce((sum, q) => sum + q.likeCount, 0);
+  const partial = total > quotes.length;
 
   const share = async () => {
     const url = `${window.location.origin}/u/${profile.username}`;
@@ -48,12 +53,12 @@ export function ProfileView({
       <header className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
         <Avatar src={profile.avatarUrl} name={name} className={enterClass()} />
         <div className={`min-w-0 max-w-full ${enterClass()}`} style={enterStyle(50)}>
-          <h1 className="text-balance break-words text-foreground text-title-h4">{name}</h1>
+          <h1 className="text-balance text-foreground text-title-h4 wrap-anywhere">{name}</h1>
           <p className="truncate text-muted-foreground text-paragraph-md">@{profile.username}</p>
         </div>
         {profile.bio && (
           <p
-            className={`whitespace-pre-line text-foreground/85 text-paragraph-md ${enterClass()}`}
+            className={`max-w-full whitespace-pre-line text-foreground/85 text-paragraph-md wrap-anywhere ${enterClass()}`}
             style={enterStyle(100)}
           >
             {profile.bio}
@@ -64,11 +69,11 @@ export function ProfileView({
           style={enterStyle(150)}
         >
           <Stat
-            value={quotes.length}
-            label={t(quotes.length === 1 ? "profile_stat_quotes_one" : "profile_stat_quotes_other")}
+            value={total}
+            label={t(total === 1 ? "profile_stat_quotes_one" : "profile_stat_quotes_other")}
             locale={locale}
           />
-          <Stat value={likes} label={t("profile_stat_likes")} locale={locale} />
+          <Stat value={likes} plus={partial} label={t("profile_stat_likes")} locale={locale} />
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <IconCalendar className="size-4" stroke={1.75} />
             {t("profile_joined", { date: joined })}
@@ -119,7 +124,7 @@ export function ProfileView({
                 className={`relative ${i < 4 ? enterClass() : ""}`}
                 style={i < 4 ? enterStyle(250 + i * 50) : undefined}
               >
-                <QuoteCard quote={quote} />
+                <QuoteCard quote={quote} showAuthor={false} />
                 {/* Sólo el dueño ve las que no son públicas: un rótulo sobre el collage las distingue. */}
                 {quote.visibility !== "public" && (
                   <span className="absolute top-2.5 right-2.5 z-[2] inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-card/90 px-1.5 py-0.5 text-label-2xs text-muted-foreground">
@@ -136,11 +141,14 @@ export function ProfileView({
   );
 }
 
-function Stat({ value, label, locale }: { value: number; label: string; locale: string }) {
+function Stat({ value, plus, label, locale }: { value: number; plus?: boolean; label: string; locale: string }) {
   return (
     <div className="flex items-baseline gap-1">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="order-first text-foreground text-label-md tabular-nums">{value.toLocaleString(locale)}</dd>
+      <dd className="order-first text-foreground text-label-md tabular-nums">
+        {value.toLocaleString(locale)}
+        {plus && "+"}
+      </dd>
     </div>
   );
 }
@@ -149,7 +157,7 @@ function Stat({ value, label, locale }: { value: number; label: string; locale: 
 function Avatar({ src, name, className }: { src: string | null; name: string; className?: string }) {
   const initial = (
     <span className="flex size-full items-center justify-center text-muted-foreground text-title-h4">
-      {name.charAt(0).toUpperCase()}
+      {(name.match(/\p{L}/u)?.[0] ?? "?").toUpperCase()}
     </span>
   );
   return (

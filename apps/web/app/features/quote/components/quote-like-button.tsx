@@ -45,7 +45,7 @@ export function QuoteLikeButton({ liked, count, disabled, hint, onToggle }: Quot
       ) : (
         <IconHeart className="size-4" />
       )}
-      {count}
+      {count.toLocaleString("es-CL")}
     </button>
   );
 }
