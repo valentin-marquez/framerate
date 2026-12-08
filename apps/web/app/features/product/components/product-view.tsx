@@ -38,6 +38,7 @@ import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
 import { priceDrop } from "../utils/price-drop";
 import { type SpecRow, specLines } from "../utils/spec-labels";
+import { ConditionBadge, conditionNote } from "./condition-badge";
 
 interface ProductViewProps {
   product: ProductDetail;
@@ -63,9 +64,20 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
   const { offers, repeated } = onePerStore(product.offers);
   const inStock = offers.filter((o) => o.inStock);
   const outOfStock = offers.filter((o) => !o.inStock);
-  const best = offers[0];
+  // El precio destacado es el de una oferta normal si hay alguna con stock: una Tray más barata no lo fija (#253).
+  const best = inStock.find((o) => (o.condition ?? "retail") === "retail") ?? offers[0];
+  const bestNote = best?.inStock ? conditionNote(best.condition) : null;
   const specs = withoutRepeats([...specRows(product.attributes, product.category), ...specLines(product.specs)]);
-  const summary = summarizeHistory(history, offers, period.days, now);
+  // El veredicto compara el precio destacado con el historial de las mismas ofertas: sin las Tray si hay normales.
+  const retail = offers.filter((o) => (o.condition ?? "retail") === "retail");
+  const priced = retail.some((o) => o.inStock) ? retail : offers;
+  const pricedIds = new Set(priced.map((o) => o.id));
+  const summary = summarizeHistory(
+    history.filter((p) => pricedIds.has(p.listingId)),
+    priced,
+    period.days,
+    now,
+  );
 
   const choosePeriod = (key: string) =>
     setSearchParams(
@@ -112,8 +124,17 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
               {best?.inStock ? (
                 <div>
                   <p className="text-muted-foreground text-paragraph-xs">Mejor precio hoy, en {best.store.name}</p>
-                  <p className="text-title-h3 text-foreground tabular-nums">{formatCLP(best.priceCash)}</p>
-                  <PriceDropLine price={best.priceCash} reference={product.referencePrice} />
+                  <p className="flex flex-wrap items-center gap-2 text-title-h3 text-foreground tabular-nums">
+                    {formatCLP(best.priceCash)}
+                    <ConditionBadge condition={best.condition} />
+                  </p>
+                  {bestNote ? (
+                    <p className="text-muted-foreground text-paragraph-xs">
+                      No hay ofertas normales con stock. {bestNote.note}
+                    </p>
+                  ) : (
+                    <PriceDropLine price={best.priceCash} reference={product.referencePrice} />
+                  )}
                   <p className="text-muted-foreground text-paragraph-sm tabular-nums">
                     Con transferencia
                     {product.bestCardPrice !== null && product.bestCardPrice > best.priceCash && (
@@ -374,7 +395,11 @@ function StoreTable({
                         {o.store.name}
                       </OutboundLink>
                       {o.store.rating && <StoreScore store={o.store} link className="relative z-10" />}
+                      <ConditionBadge condition={o.condition} />
                     </div>
+                    {conditionNote(o.condition) && (
+                      <p className="text-muted-foreground text-paragraph-xs">{conditionNote(o.condition)?.note}</p>
+                    )}
                     <p className="flex gap-x-2 text-muted-foreground text-paragraph-xs">
                       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                         <span

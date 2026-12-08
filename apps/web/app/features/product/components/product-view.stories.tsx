@@ -23,3 +23,5 @@ export const SinHistorial = story(cases.sinHistorial, "Sin historial");
 export const UnaTienda = story(cases.unaTienda, "Una tienda");
 export const SinStock = story(cases.sinStock, "Sin stock");
 export const Retirado = story(cases.retirado, "Retirado: ninguna tienda lo publica");
+export const ConCondicion = story(cases.conCondicion, "Ofertas sin caja y OEM más baratas (#253)");
+export const SoloSinCaja = story(cases.soloSinCaja, "Sólo ofertas sin caja (#253)");

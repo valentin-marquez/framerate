@@ -159,6 +159,34 @@ export const cases = {
     product: { ...product, offers: noStock, bestPrice: null, bestCardPrice: null },
     history: history.map((p) => (Date.parse(p.observedAt) > Date.now() - 5 * DAY ? { ...p, inStock: false } : p)),
   },
+  // Una Tray y una OEM más baratas que las normales (#253): van en la tabla con su aviso y el precio destacado sigue
+  // siendo el de la normal más barata.
+  conCondicion: {
+    product: {
+      ...product,
+      offers: [
+        { ...offer(9, "megabytes", "Megabytes", 419_990, 439_990, true, 12), condition: "tray" as const },
+        { ...offer(10, "tecnocam", "Tecnocam", 489_990, 509_990, true, 30), condition: "oem" as const },
+        ...offers.map((o) => ({ ...o, condition: "retail" as const })),
+      ],
+      offerCount: offers.length + 2,
+      bestPriceCondition: "retail",
+    },
+    history,
+  },
+  // Sólo ofertas sin caja: el precio destacado es de una Tray, con su aviso y sin baja.
+  soloSinCaja: {
+    product: {
+      ...product,
+      offers: [{ ...offer(9, "megabytes", "Megabytes", 419_990, 439_990, true, 12), condition: "tray" as const }],
+      offerCount: 1,
+      bestPrice: 419_990,
+      bestCardPrice: 439_990,
+      bestPriceCondition: "tray",
+      referencePrice: null,
+    },
+    history: [],
+  },
   // Ninguna tienda lo publica: la URL se conserva para los buscadores, con su historial.
   retirado: {
     product: { ...product, offers: [], offerCount: 0, bestPrice: null, bestCardPrice: null },

@@ -10,6 +10,7 @@ import { Skeleton } from "~/shared/components/primitives/skeleton";
 import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
 import { AddToQuote } from "./add-to-quote";
+import { ConditionBadge } from "./condition-badge";
 import { PsuBadge } from "./psu-badge";
 
 interface ProductCardProps {
@@ -221,6 +222,7 @@ export function ProductCard({ product, priority = false, trending = false, class
             {bestPrice ? (
               <>
                 <span className="text-foreground text-title-h6 tabular-nums">{formatCLP(bestPrice)}</span>
+                <ConditionBadge condition={product.bestPriceCondition} />
                 {drop && product.referencePrice && (
                   <s className="text-muted-foreground text-xs tabular-nums" title="Precio habitual">
                     {formatCLP(product.referencePrice)}
