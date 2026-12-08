@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { SOURCE_TEXT_MAX } from "@framerate/contracts";
-import { cleanTitle, clipSourceText, normalizeOffer, type RawOffer } from "./normalize";
+import { cleanTitle, clipSourceText, normalizeOffer, offerCondition, type RawOffer } from "./normalize";
 
 test("cleanTitle quita las barras separadoras y el ruido comercial", () => {
   expect(cleanTitle("Nvidia RTX 3050 | MSI Ventus 2X | 6GB GDDR6")).toBe("Nvidia RTX 3050 MSI Ventus 2X 6GB GDDR6");
@@ -370,4 +370,38 @@ describe("monitores", () => {
   ])("fuera de alcance va a cuarentena: %s", (title) => {
     expect(reason(title)).not.toBe("ok");
   });
+});
+
+test("offerCondition: sin caja es tray en procesadores y oem en lo demás; sin disipador no cuenta (#253)", () => {
+  const cases: [string, Parameters<typeof offerCondition>[1], string][] = [
+    ["AMD Ryzen 7 5700X (SOLO CPU)", "cpu", "tray"],
+    ["Procesador AMD Ryzen 7 8700F Tray", "cpu", "tray"],
+    ["Procesador Intel Core i5-14600KF Socket LGA 1700 Sin Disipador Caja BX8071514600KF", "cpu", "retail"],
+    ["Procesador AMD Ryzen 7 9700X AM5", "cpu", "retail"],
+    ["Memoria Ram Hynix 8gb Ddr4 2666mhz Udimm Pc4-21300 Oem", "ram", "oem"],
+    ["ADATA DDR5 U-DIMM 8GB 5600 SINGLE TRAY (AD5U56008G-S)", "ram", "oem"],
+    ["Nvidia RTX 4060 Ti 8GB GDDR6 MSI Ventus 2X Black (Nueva OEM)", "gpu", "oem"],
+    ["SSD M.2 (2280) - 128 GB - TWSC NVMe PCIe 3.0 x4 BULK (Sin Embalaje)", "ssd", "oem"],
+    ["Ventilador 12 cm - AirFlow M57 MOLEX Auto RGB Fan OEM (Sin Caja) - 120mm", "case_fan", "oem"],
+    ["Fuente de poder Phoenix 650W 80 Plus Bronze", "psu", "retail"],
+  ];
+  for (const [title, category, expected] of cases)
+    expect([title, offerCondition(title, category)]).toEqual([title, expected]);
+  // Open box sigue en cuarentena antes de mirar la condición.
+  expect(normalizeOffer({ ...base, title: "RTX 4070 Super Open Box OEM" }, "gpu")).toMatchObject({
+    ok: false,
+    reason: "condition:not_new",
+  });
+  const tray = normalizeOffer(
+    {
+      ...base,
+      category: "cpu",
+      title: "AMD Ryzen 5 5600X (SOLO CPU)",
+      priceCash: 149_990,
+      priceCard: 159_990,
+      mpn: null,
+    },
+    "cpu",
+  );
+  expect(tray).toMatchObject({ ok: true, offer: { condition: "tray" } });
 });

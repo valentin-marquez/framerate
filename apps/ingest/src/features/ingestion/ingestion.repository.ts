@@ -288,6 +288,9 @@ export async function upsertListing(
     image_urls: toJson(offer.imageUrls),
     attributes: toJson(offer.attributes),
     source_text: offer.sourceText,
+    // Sale del título de la tienda, que entra al hash: sólo se reescribe si el título cambió, y no pisa una `tray` de
+    // Haiku sobre el mismo título (#253).
+    condition: offer.condition,
     norm_hash: hash,
   };
   const priceFields = {

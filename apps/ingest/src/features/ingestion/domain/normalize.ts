@@ -1,4 +1,5 @@
 import { type Category, CategorySchema, NORMALIZER_VERSION, SOURCE_TEXT_MAX } from "@framerate/contracts";
+import type { OfferCondition } from "@framerate/database";
 import { collapseWhitespace, decodeEntities, fold } from "@framerate/kit";
 import {
   type Attributes,
@@ -59,6 +60,7 @@ export interface NormalizedOffer {
   fingerprint: Fingerprint;
   /** Ficha recortada a `SOURCE_TEXT_MAX`. */
   sourceText: string | null;
+  condition: OfferCondition;
 }
 
 export type NormalizeResult =
@@ -85,6 +87,16 @@ const PRICE_RANGE: Record<Category, [min: number, max: number]> = {
 
 const NOT_NEW =
   /\b(usad[oa]s?|reacondicionad[oa]s?|refurbished|open ?box|caja abierta|caja (mala|danada)|seminuev[oa]s?|segunda mano|outlet)\b/;
+// Sin caja ni empaque de venta (#253). "Sin disipador" no cuenta: los Intel K vienen así en caja. La migración 0044
+// repite estas palabras para las ofertas que ya estaban: mantenerlas iguales.
+const NO_RETAIL_BOX = /\b(tray|oem|bulk|solo cpu|sin (caja|embalaje|empaque))\b/;
+
+/** Una oferta sin caja es `tray` en procesadores (sin disipador, garantía de la tienda) y `oem` en lo demás. */
+export function offerCondition(rawTitle: string, category: Category): OfferCondition {
+  if (!NO_RETAIL_BOX.test(fold(rawTitle))) return "retail";
+  return category === "cpu" ? "tray" : "oem";
+}
+
 const BUNDLE = /\b(combo|bundle|kit (pc|gamer)|pc armad[oa])\b/;
 // "Pack de…" o "KIT placa + memoria" juntan productos distintos ("80+ Bronze" y "Xeon 4416+" no llevan " + "), salvo
 // en ventiladores: un pack de tres o un kit con controladora es un producto de la categoría.
@@ -242,6 +254,7 @@ export function normalizeOffer(input: unknown, expectedCategory: Category): Norm
       attributes: fingerprint.attributes,
       fingerprint,
       sourceText: clipSourceText(raw.sourceText?.trim() ?? "") || null,
+      condition: offerCondition(raw.title, raw.category),
     },
   };
 }
