@@ -200,7 +200,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <QueryClientProvider client={queryClient}>
           {children}
-          <Toaster position="bottom-center" />
+          {/* Sin `dir`, Sonner lo averigua con getComputedStyle(<html>) al montar y fuerza un recálculo de estilos de toda la
+              página en plena hidratación (~500 ms con CPU ×8). El sitio es sólo de izquierda a derecha. */}
+          <Toaster position="bottom-center" dir="ltr" />
           {/* Después del Toaster: su efecto corre cuando el Toaster ya escucha y el aviso de la primera carga no se pierde. */}
           <AuthFlash />
         </QueryClientProvider>
