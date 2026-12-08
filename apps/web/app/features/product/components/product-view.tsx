@@ -1,4 +1,5 @@
 import { CATEGORY_LABELS, CATEGORY_SLUGS, type Offer, type PricePoint, type ProductDetail } from "@framerate/contracts";
+import { imageVariant } from "@framerate/kit";
 import {
   IconArrowDown,
   IconArrowLeft,
@@ -57,6 +58,11 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
   const [, setSearchParams] = useSearchParams();
   const navigation = useNavigation();
   const location = useLocation();
+  // En un efecto y no al renderizar: el estado del historial sobrevive a recargar y el HTML del servidor no lo tiene.
+  const [cardPhoto, setCardPhoto] = useState(false);
+  useEffect(() => {
+    setCardPhoto((location.state as { fromCard?: boolean } | null)?.fromCard === true);
+  }, [location.state]);
   const changingPeriod = navigation.state === "loading" && navigation.location?.pathname === location.pathname;
 
   // La API ya las ordena: primero con stock y luego por precio. Una tienda que publica el mismo producto dos veces
@@ -98,15 +104,26 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-10">
         {/* Destino de la foto de la tarjeta de producto (app.css). */}
         <div
-          className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl bg-[var(--product-stage)] lg:col-start-1 lg:row-start-1 lg:aspect-square"
+          className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl bg-[var(--product-stage)] lg:col-start-1 lg:row-start-1 lg:aspect-square"
           style={{ viewTransitionName: "product-photo" }}
         >
+          {/* La transición captura la ficha antes de que llegue la foto grande: sin esto, la foto de la tarjeta viajaba
+              a un escenario vacío. La de 400 px ya está en caché; se quita al llegar la grande (dos con multiply oscurecen). */}
+          {cardPhoto && product.imageUrl && (
+            <img
+              src={imageVariant(product.imageUrl, 400)}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 size-full object-contain p-4 mix-blend-multiply"
+            />
+          )}
           {product.imageUrl ? (
             <AsyncImage
               src={product.imageUrl}
               alt={product.name}
               priority
-              className="size-full object-contain p-4 mix-blend-multiply"
+              onReady={() => setCardPhoto(false)}
+              className="relative size-full object-contain p-4 mix-blend-multiply"
             />
           ) : (
             <IconPhotoOff className="size-10 text-foreground/20" stroke={1.25} role="img" aria-label="Sin imagen" />

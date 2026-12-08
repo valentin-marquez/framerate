@@ -1102,11 +1102,17 @@ details[open] > :not(summary) {
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: var(--transition-duration-slow);
+  animation-duration: var(--transition-duration-base);
   animation-timing-function: var(--ease-out);
 }
+/* La página que sale se va antes de que termine de entrar la nueva: a la vez, a medio camino se ven dos páginas. */
+::view-transition-old(*) {
+  animation-duration: var(--transition-duration-fast);
+}
 
+/* La foto recorre media pantalla: lleva más tiempo y la curva de algo que se mueve en pantalla. */
 ::view-transition-group(product-photo) {
+  animation-duration: var(--transition-duration-slow);
   animation-timing-function: var(--ease-in-out);
 }
 
@@ -1183,11 +1189,14 @@ details[open] > :not(summary) {
     --tw-exit-blur: 0 !important;
   }
 
-  /* La regla de arriba no alcanza a los pseudo-elementos de View Transitions. */
-  ::view-transition-group(*),
+  /* La regla de arriba no alcanza a los pseudo-elementos de View Transitions. Sin viaje ni cambio de tamaño (group),
+     pero con un fundido corto: menos movimiento, no un corte. */
+  ::view-transition-group(*) {
+    animation: none;
+  }
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation: none;
+    animation-duration: var(--transition-duration-fast);
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: fin de la regla de movimiento reducido */

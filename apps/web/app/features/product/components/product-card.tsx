@@ -194,6 +194,7 @@ export function ProductCard({ product, priority = false, trending = false, class
               to={`/producto/${product.slug}`}
               prefetch="intent"
               viewTransition
+              state={{ fromCard: true }}
               onClick={() => {
                 morphOwner = cardId;
               }}

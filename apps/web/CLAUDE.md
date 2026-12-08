@@ -33,13 +33,15 @@ ven en Storybook, Fundamentos/Movimiento.
 | Entrada de algo grande (diálogo, panel, aviso, paso de un asistente) | `ease-out` | `base` (250 ms) |
 | Salida | `ease-out` | `fast`: sale más rápido de lo que entra |
 | Elemento que se transforma o se mueve en pantalla (el buscador que se acopla al navbar, la foto que pasa de una página a otra, el giro del logo) | `ease-in-out` | `base`, o `slow` si recorre media pantalla |
-| Cambio de página (View Transitions) y cascada de la carga inicial | `ease-out` | `slow` (400 ms) |
+| Cambio de página (View Transitions) | `ease-out` | `base` para la que entra, `fast` para la que sale; la foto que viaja, `ease-in-out` y `slow` |
+| Cascada de la carga inicial | `ease-out` | `slow` (400 ms) |
 
 - Un `transition-*` sin duración ni curva ya usa `fast` y `ease-out` (`--default-transition-*`): no hace falta escribirlas.
 - `ease-in` no se usa: arranca lento y la interfaz parece que no respondió. Tampoco `linear`, salvo lo que gira o
   avanza sin fin (un spinner).
 - Sin springs, salvo en lo que sigue al dedo (arrastrar, deslizar un carrusel): ahí la física da continuidad al soltar.
-- Cambio de página: `<Link viewTransition>` (o `NavLink`); las reglas `::view-transition-*` están en `app.css`. Un
+- Cambio de página: sólo anima la navegación que tiene un elemento compartido (la foto de tarjeta a ficha); las demás
+  cambian sin fundido. `<Link viewTransition>` (o `NavLink`); las reglas `::view-transition-*` están en `app.css`. Un
   elemento compartido lleva un `view-transition-name` que tiene que ser único en la página al capturarla: en una lista,
   sólo el elemento que navega lo lleva, y sólo mientras dura la transición (`useViewTransitionState(ruta)` o
   `isTransitioning` de `NavLink`). Volver atrás repite la transición sola. React Router 8.5 **deprecó** estas tres
