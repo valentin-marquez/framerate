@@ -48,9 +48,10 @@ export function QuoteSummary({
       <CardHeader>
         <CardDescription>{t("total_cash")}</CardDescription>
         <CardTitle
-          // La key la vuelve a montar al cambiar: la cifra nueva entra desde abajo, como el conteo del catálogo.
+          // La key la vuelve a montar al cambiar: la cifra nueva sube 4 px. Sin fundido, para que los clics seguidos
+          // en + no la hagan parpadear al reiniciar la animación.
           key={totals.cash}
-          className="slide-in-from-bottom-1 fade-in-0 animate-in text-title-h3 tabular-nums duration-fast ease-out"
+          className="slide-in-from-bottom-1 animate-in text-title-h3 tabular-nums duration-fast ease-out"
         >
           {formatCLP(totals.cash)}
         </CardTitle>
@@ -76,7 +77,10 @@ export function QuoteSummary({
             {checks > 0 && (
               <IconChevronDown
                 aria-hidden
-                className={cn("size-4 text-muted-foreground transition-transform", showChecks && "rotate-180")}
+                className={cn(
+                  "size-4 text-muted-foreground transition-transform ease-in-out",
+                  showChecks && "rotate-180",
+                )}
               />
             )}
           </button>
@@ -94,7 +98,7 @@ export function QuoteSummary({
         {showChecks && (
           <CompatibilityList
             compatibility={compatibility}
-            className="fade-in-0 animate-in rounded-xl shadow-none duration-fast ease-out"
+            className="fade-in-0 slide-in-from-top-1 animate-in rounded-xl shadow-none duration-fast ease-out"
           />
         )}
         {actions && <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">{actions}</div>}

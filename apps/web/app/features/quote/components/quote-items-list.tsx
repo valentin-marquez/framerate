@@ -219,8 +219,8 @@ export function QuoteItemsList({
         {summary}
         {current && (
           <Card className="hidden lg:flex">
-            {/* Al elegir otra fila el contenido se vuelve a montar y entra con un fundido corto: sin él, salta. */}
-            <CardContent key={current.item.id} className="fade-in-0 animate-in duration-fast ease-out">
+            {/* Sin animación: se recorre decenas de veces y un fundido desde 0 hacía parpadear el panel. */}
+            <CardContent key={current.item.id}>
               <QuoteItemDetail {...current} isOwner={isOwner} dense {...detailHandlers} />
             </CardContent>
           </Card>
