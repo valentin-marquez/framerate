@@ -71,8 +71,11 @@ function generateJsonLd() {
 
 // Mínimo de productos para que una fila/carrusel valga la pena mostrarse.
 const MIN_ROW_PRODUCTS = 4;
-// Cada tarjeta son ~35 nodos y la home tiene una docena de filas: más tarjetas engordan el HTML y la hidratación.
+// Cada tarjeta son ~35 nodos: más tarjetas engordan el HTML y la hidratación.
 const ROW_LIMIT = 8;
+// Con una fila por categoría (16 filas, 128 tarjetas) la home bloqueaba ~4 s el hilo en gama baja. Sólo las primeras
+// categorías llevan fila; las demás van como enlaces (CategoryLinks).
+const CATEGORY_ROWS = 3;
 
 /** Productos de una fila; si falla (o hay rate limit) la fila simplemente no se renderiza. */
 function rowItems(page: Promise<ProductPage>, key: string) {
@@ -89,7 +92,7 @@ export async function loader() {
   // Las filas no esperan a las categorías: la lista es fija y cada espera es un viaje a D1 (~140 ms desde Chile).
   // De la API sólo salen el orden, el nombre y el conteo.
   const rowBySlug = new Map(
-    LISTED_CATEGORIES.map((c) => {
+    LISTED_CATEGORIES.slice(0, CATEGORY_ROWS).map((c) => {
       const slug = CATEGORY_SLUGS[c];
       return [slug, rowItems(productsService.getAll({ category: slug, sort: "popularity", limit: ROW_LIMIT }), slug)];
     }),
@@ -117,7 +120,9 @@ export async function loader() {
     { key: "popular", title: "Lo más popular", href: "/buscar?sort=popularity", products: popular },
   ];
   for (const c of categories) {
-    const products = (await rowBySlug.get(c.slug)) ?? [];
+    const row = rowBySlug.get(c.slug);
+    if (!row) continue;
+    const products = await row;
     rows.push({ key: c.slug, title: c.label, href: `/categoria/${c.slug}`, products });
   }
 

@@ -1,6 +1,8 @@
+import { CATEGORY_NAV_LABELS } from "@framerate/contracts";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { CategoryIcon } from "~/features/category/components/category-icon";
 import { Button } from "~/shared/components/primitives/button";
 import { StoreLogo } from "~/shared/components/store-logo";
 import { cn } from "~/shared/lib/utils";
@@ -31,6 +33,35 @@ function StoreItem({ store, compact }: { store: Store; compact?: boolean }) {
         </span>
       </span>
     </Link>
+  );
+}
+
+/** Las categorías sin fila propia en la home, como en el panel "Componentes" del navbar. */
+export function CategoryLinks({ categories }: { categories: HomeData["categories"] }) {
+  if (categories.length === 0) return null;
+  return (
+    <section className="space-y-3">
+      <h2 className="text-foreground text-label-lg md:text-title-h6">Más categorías</h2>
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {categories.map((c) => (
+          <li key={c.id}>
+            <Link
+              to={`/categoria/${c.slug}`}
+              prefetch="intent"
+              className="flex h-14 items-center gap-3 rounded-xl border border-border bg-card px-3 text-sm transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary/70 text-foreground/80">
+                <CategoryIcon category={c.id} />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-foreground">{CATEGORY_NAV_LABELS[c.id]}</span>
+              <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+                {c.productCount.toLocaleString("es-CL")}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
