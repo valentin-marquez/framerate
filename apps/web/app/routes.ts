@@ -7,6 +7,7 @@ export default [
   route("action/auth", "features/auth/pages/auth-action.tsx"),
 
   // Info
+  route("acerca", "features/legal/pages/about-page.tsx"),
   route("privacidad", "features/legal/pages/privacy-page.tsx"),
   route("terminos", "features/legal/pages/terms-page.tsx"),
   route("desarrolladores", "features/developers/pages/developers-page.tsx"),

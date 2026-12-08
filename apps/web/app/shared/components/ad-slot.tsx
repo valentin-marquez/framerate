@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { cn } from "~/shared/lib/utils";
 
 const AD_CLIENT = "ca-pub-9835660497171893";
-const SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CLIENT}`;
+export const ADSENSE_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CLIENT}`;
 
 declare global {
   interface Window {
@@ -15,19 +15,10 @@ declare global {
  * `data-ad-format`, AdSense respeta el tamaño del `<ins>`), para que el anuncio no empuje la página al llegar.
  */
 export function AdSlot({ slot, className = "h-[100px] @3xl:h-[90px]" }: { slot: string; className?: string }) {
-  // El script entra después de hidratar: si viene en el HTML, mete el suyo en el <head> y React no lo reconoce.
   const pushed = useRef(false);
   useEffect(() => {
-    // Pedir anuncios desde localhost, Storybook o un preview manda URLs que no son el sitio aprobado: AdSense lo cuenta
-    // como datos inexactos en la solicitud.
+    // El script viene en el <head> desde root.tsx, sólo en framerate.cl.
     if (location.hostname !== "framerate.cl") return;
-    if (!document.querySelector(`script[src="${SCRIPT_SRC}"]`)) {
-      const script = document.createElement("script");
-      script.async = true;
-      script.src = SCRIPT_SRC;
-      script.crossOrigin = "anonymous";
-      document.head.appendChild(script);
-    }
     // StrictMode corre el efecto dos veces en desarrollo: un segundo push con el <ins> ya ocupado lanza TagError, y como
     // sale del efecto tumbaba la página entera. Un fallo de AdSense nunca debe llegar al usuario.
     if (pushed.current) return;

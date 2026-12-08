@@ -20,6 +20,7 @@ import { getAuthUser } from "~/features/auth/services/auth.server";
 import { useCategories } from "~/features/category/hooks/useCategories";
 import { categoriesService } from "~/features/category/services/categories";
 import { meToProfile } from "~/features/profile/services/profiles";
+import { ADSENSE_SRC } from "~/shared/components/ad-slot";
 import { Logo } from "~/shared/components/layout/logo";
 import { Navbar } from "~/shared/components/layout/navbar";
 import { SiteFooter } from "~/shared/components/layout/site-footer";
@@ -176,6 +177,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101010" />
         <meta name="color-scheme" content="light dark" />
         <meta name="google-adsense-account" content="ca-pub-9835660497171893" />
+        {/* La revisión de AdSense busca el script en el HTML de cada página, no inyectado tras hidratar. Sólo en
+            framerate.cl: pedir anuncios desde localhost o un preview cuenta como datos inexactos en la solicitud. */}
+        {requestInfo?.origin === "https://framerate.cl" && (
+          <script async src={ADSENSE_SRC} crossOrigin="anonymous" nonce={nonce} />
+        )}
         {canonical && <link rel="canonical" href={canonical} />}
         <Meta />
         {/* En producción el CSS va dentro del HTML: como archivo aparte (31 KB) compartía el ancho de banda con ~90

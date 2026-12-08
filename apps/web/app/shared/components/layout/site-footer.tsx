@@ -6,6 +6,7 @@ const LINKS = [
   { to: "/buscar", label: "Catálogo" },
   { to: "/reclamar", label: "Para tiendas" },
   { to: "/desarrolladores", label: "Desarrolladores" },
+  { to: "/acerca", label: "Acerca de" },
   { to: "/terminos", label: "Términos" },
   { to: "/privacidad", label: "Privacidad" },
 ];

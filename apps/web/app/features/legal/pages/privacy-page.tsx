@@ -165,10 +165,10 @@ export default function Privacy() {
             </h2>
             <p className="text-muted-foreground leading-relaxed">
               Nuestras cookies son técnicas: la de tu sesión, tu idioma, tu tema (claro u oscuro) y tu zona horaria,
-              para que la página llegue bien desde el servidor. Las páginas de categoría muestran un anuncio de{" "}
-              <span className="font-medium">Google AdSense</span>: Google y sus socios pueden usar cookies e
-              identificadores del dispositivo para mostrar anuncios según tus visitas a este y otros sitios. Puedes
-              desactivar los anuncios personalizados en{" "}
+              para que la página llegue bien desde el servidor. Algunas páginas (catálogo, categorías y productos)
+              muestran anuncios de <span className="font-medium">Google AdSense</span>: Google y sus socios pueden usar
+              cookies e identificadores del dispositivo para mostrar anuncios según tus visitas a este y otros sitios.
+              Puedes desactivar los anuncios personalizados en{" "}
               <a
                 href="https://adssettings.google.com"
                 className="text-primary underline"
