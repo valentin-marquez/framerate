@@ -116,14 +116,13 @@ export function ProfileView({
             )}
           </div>
         ) : (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {quotes.map((quote, i) => (
-              // La primera fila sigue la cascada de la cabecera; las de más abajo no se ven al cargar.
-              <li
-                key={quote.id}
-                className={`relative ${i < 4 ? enterClass() : ""}`}
-                style={i < 4 ? enterStyle(250 + i * 50) : undefined}
-              >
+          // La grilla entra como un bloque tras la cabecera: tarjeta por tarjeta alargaba la cascada a 9 tiempos.
+          <ul
+            className={`grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${enterClass()}`}
+            style={enterStyle(250)}
+          >
+            {quotes.map((quote) => (
+              <li key={quote.id} className="relative">
                 <QuoteCard quote={quote} showAuthor={false} />
                 {/* Sólo el dueño ve las que no son públicas: un rótulo sobre el collage las distingue. */}
                 {quote.visibility !== "public" && (
