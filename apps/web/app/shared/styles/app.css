@@ -1125,6 +1125,22 @@ details[open] > :not(summary) {
   object-fit: cover;
 }
 
+/* Cambio de tema (revealTheme en theme-toggle.tsx): la página nueva se revela con un círculo que anima el JS sobre
+   `::view-transition-new(root)`; sin el fundido de siempre y sin mezclar las dos capturas. Las transiciones de color
+   se apagan mientras dura: la página nueva ya tiene que estar en su color final cuando el círculo la descubre. */
+:root:active-view-transition-type(theme) *,
+:root:active-view-transition-type(theme) *::before,
+:root:active-view-transition-type(theme) *::after {
+  transition: none;
+}
+/* biome-ignore-start lint/correctness/noUnknownTypeSelector: `root` es el argumento del pseudo-elemento, no un tipo */
+:root:active-view-transition-type(theme)::view-transition-old(root),
+:root:active-view-transition-type(theme)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* biome-ignore-end lint/correctness/noUnknownTypeSelector: fin */
+
 /* Filas de la cotización al quitar o deshacer (withRowsTransition en quote-details.tsx). Los nombres existen sólo
    durante esa transición, así no chocan con los cambios de página. El resto de la página cambia sin fundido. */
 :root:active-view-transition-type(quote-rows) [data-quote-rows] > li,
