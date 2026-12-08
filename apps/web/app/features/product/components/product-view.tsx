@@ -129,7 +129,8 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
                     <ConditionBadge condition={best.condition} />
                   </p>
                   {bestNote ? (
-                    <p className="text-muted-foreground text-paragraph-xs">
+                    // La columna es `auto`: sin tope, el aviso la ensancha y aplasta el historial de al lado.
+                    <p className="max-w-xs text-pretty text-muted-foreground text-paragraph-xs">
                       No hay ofertas normales con stock. {bestNote.note}
                     </p>
                   ) : (
