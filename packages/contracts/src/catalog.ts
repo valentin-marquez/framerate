@@ -23,6 +23,13 @@ export const StoreSummarySchema = z.object({
 });
 export type StoreSummary = z.infer<typeof StoreSummarySchema>;
 
+/**
+ * Condición de venta de la oferta (#253): `tray` es un procesador sin caja ni disipador y `oem` un componente sin empaque
+ * de venta; la ficha los muestra con aviso y no fijan el precio destacado si hay ofertas `retail`. Ausente = `retail`.
+ */
+export const OfferConditionSchema = z.enum(["retail", "tray", "oem", "open_box", "refurbished", "used"]);
+export type OfferCondition = z.infer<typeof OfferConditionSchema>;
+
 export const OfferSchema = z.object({
   id: z.number().int(),
   store: StoreSummarySchema.extend({
@@ -36,6 +43,7 @@ export const OfferSchema = z.object({
   inStock: z.boolean(),
   stockQuantity: z.number().int().nonnegative().nullable(),
   lastSeenAt: z.iso.datetime(),
+  condition: OfferConditionSchema.optional(),
 });
 export type Offer = z.infer<typeof OfferSchema>;
 
@@ -59,13 +67,16 @@ export const ProductSummarySchema = z.object({
   bestPrice: z.number().int().nonnegative().nullable(),
   /** Mejor precio con tarjeta entre ofertas con stock (puede ser de otra tienda que `bestPrice`); null si nadie tiene stock. */
   bestCardPrice: z.number().int().nonnegative().nullable(),
+  /** Condición de las ofertas que fijan `bestPrice`: `retail` salvo que no haya ninguna normal con stock. */
+  bestPriceCondition: OfferConditionSchema.nullable().optional(),
   mpn: z.string().nullable(),
   /** Atributos extraídos del título (chipset, VRAM, capacidad…). */
   attributes: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])),
   offerCount: z.number().int().nonnegative(),
   /**
    * Precio habitual (promedio del mejor precio diario de los 30 días previos, sin los 2 últimos); null sin historia
-   * suficiente. Si `bestPrice` está bajo él, la diferencia es una baja real.
+   * suficiente. Si `bestPrice` está bajo él, la diferencia es una baja real. Null también cuando `bestPrice` no es de
+   * una oferta `retail`: una Tray más barata no es una baja.
    */
   referencePrice: z.number().int().nonnegative().nullable(),
   /**

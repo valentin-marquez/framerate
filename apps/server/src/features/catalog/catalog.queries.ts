@@ -218,7 +218,9 @@ function filteredQuery(
     base = base.where(sql<boolean>`p.id IN (SELECT rowid FROM products_fts WHERE products_fts MATCH ${match})`);
   // Baja de al menos 3 % bajo el precio habitual, en enteros para no depender de flotantes.
   if (filters.deals)
-    base = base.where(sql<boolean>`p.reference_price IS NOT NULL AND p.best_price * 100 <= p.reference_price * 97`);
+    base = base.where(
+      sql<boolean>`p.reference_price IS NOT NULL AND p.best_price_condition = 'retail' AND p.best_price * 100 <= p.reference_price * 97`,
+    );
 
   // A diferencia de las facetas, lo desconocido no pasa: no se le recomienda a nadie un mouse que no se sabe cuánto mide.
   if (filters.category === "mouse") {
@@ -278,6 +280,7 @@ export async function listProducts(
     "p.reference_price as referencePrice",
     "p.best_price as bestPrice",
     "p.best_price_card as bestCardPrice",
+    "p.best_price_condition as bestPriceCondition",
     "p.in_stock_offer_count as offerCount",
     mpnOf.as("mpn"),
     (isUnknown ?? sql<number>`0`).as("unknown"),
@@ -305,7 +308,10 @@ export async function listProducts(
       break;
     case "discount":
       // En SQLite NULL es el menor valor: en DESC los sin referencia quedan al final.
-      page = page.orderBy(sql`p.reference_price - p.best_price`, "desc").orderBy("p.name");
+      // Un precio de una Tray u OEM no es una baja (#253): va con los sin referencia.
+      page = page
+        .orderBy(sql`CASE WHEN p.best_price_condition = 'retail' THEN p.reference_price - p.best_price END`, "desc")
+        .orderBy("p.name");
       break;
   }
 
@@ -348,6 +354,7 @@ export async function listProducts(
       category: r.category as Category,
       attributes: parseJson<ProductSummary["attributes"]>(r.attributes, {}),
       offerCount: Number(r.offerCount),
+      referencePrice: r.bestPriceCondition === "retail" ? r.referencePrice : null,
       ...(isUnknown && { specMatch: Number(unknown) ? ("unknown" as const) : ("match" as const) }),
     })),
     page: query.page,
@@ -452,6 +459,7 @@ export async function getProduct(
         "l.stock_quantity",
         "l.last_seen_at",
         "l.is_active",
+        "l.condition",
       ])
       .where("pr.slug", "=", slug)
       .where("l.visible", "=", 1)
@@ -499,8 +507,13 @@ export async function getProduct(
       inStock: toBool(o.in_stock),
       stockQuantity: o.stock_quantity,
       lastSeenAt: o.last_seen_at,
+      condition: o.condition,
     }));
-  const inStock = offers.filter((o) => o.inStock);
+  // Como `summarySql`: las `retail` con stock fijan el precio y las demás sólo si no hay ninguna (#253).
+  const anyInStock = offers.filter((o) => o.inStock);
+  const retail = anyInStock.filter((o) => o.condition === "retail");
+  const inStock = retail.length > 0 ? retail : anyInStock;
+  const cheapest = inStock.toSorted((a, b) => a.priceCash - b.priceCash)[0];
   const summary: ProductSummary = {
     id: product.id,
     slug: product.slug,
@@ -510,11 +523,12 @@ export async function getProduct(
     imageUrl: productImageUrl(product, assetsBaseUrl),
     bestPrice: inStock.length > 0 ? Math.min(...inStock.map((o) => o.priceCash)) : null,
     bestCardPrice: inStock.length > 0 ? Math.min(...inStock.map((o) => o.priceCard)) : null,
+    bestPriceCondition: cheapest?.condition ?? null,
     mpn: product.mpn,
     attributes: parseJson<ProductSummary["attributes"]>(product.attributes, {}),
     // Tiendas, no publicaciones: una tienda puede publicar el mismo producto dos veces.
     offerCount: new Set(offers.map((o) => o.store.slug)).size,
-    referencePrice: product.reference_price,
+    referencePrice: cheapest?.condition === "retail" ? product.reference_price : null,
     specs: fuseSpecs(product.category as Category, specRows),
   };
   const family = await productFamily(db, product.id, product.family_key, assetsBaseUrl);
