@@ -47,7 +47,9 @@ function Option({
       >
         <IconCheck className={cn("size-3 transition-opacity", on ? "opacity-100" : "opacity-0")} stroke={3} />
       </span>
-      <span className="min-w-0 flex-1 truncate">{option.label}</span>
+      <span title={option.label} className="min-w-0 flex-1 truncate">
+        {option.label}
+      </span>
       {/* El conteo nuevo entra con un pop corto al filtrar. */}
       <span
         key={option.count}
@@ -141,6 +143,15 @@ function FieldCap({ label, filled }: { label: string; filled: boolean }) {
   );
 }
 
+/** Lo elegido completo, en el aviso del campo: las etiquetas se cortan y las que pasan de tres no se ven. */
+const selectedTitle = ({ label, options, selected }: FieldProps) =>
+  selected.length
+    ? `${label}: ${selected.map((v) => options.find((o) => o.value === v)?.label ?? v).join(", ")}`
+    : undefined;
+
+/** Más de tres etiquetas hacían crecer el campo hasta empujar todo el panel: el resto se cuenta y está en la lista. */
+const MAX_CHIPS = 3;
+
 /**
  * Lo elegido, una etiqueta por valor con su x para quitarlo sin abrir la lista. El contenedor deja pasar el clic al
  * botón del campo, que está debajo: sólo las x lo reciben.
@@ -152,7 +163,7 @@ function SelectedChips({
 }: Pick<FieldProps, "options" | "selected"> & { onRemove: (value: string) => void }) {
   return (
     <span className="pointer-events-none relative z-10 flex min-w-0 flex-1 flex-wrap gap-1 pr-6">
-      {selected.map((value) => {
+      {selected.slice(0, MAX_CHIPS).map((value) => {
         const label = options.find((o) => o.value === value)?.label ?? value;
         return (
           <span
@@ -171,6 +182,11 @@ function SelectedChips({
           </span>
         );
       })}
+      {selected.length > MAX_CHIPS && (
+        <span className="inline-flex items-center rounded-lg bg-primary/10 px-2 py-0.5 text-label-xs text-primary tabular-nums">
+          +{selected.length - MAX_CHIPS}
+        </span>
+      )}
     </span>
   );
 }
@@ -212,6 +228,7 @@ export function FilterField({ inline, ...given }: FieldProps & { inline?: boolea
           <button
             type="button"
             aria-label={props.label}
+            title={selectedTitle(props)}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
             className={trigger}
@@ -232,7 +249,7 @@ export function FilterField({ inline, ...given }: FieldProps & { inline?: boolea
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <div className={field(active)}>
-        <Popover.Trigger aria-label={props.label} className={trigger}>
+        <Popover.Trigger aria-label={props.label} title={selectedTitle(props)} className={trigger}>
           <FieldCap label={props.label} filled={active} />
         </Popover.Trigger>
         {chips}
@@ -295,8 +312,9 @@ export function PriceSlider({
           </Slider.Control>
         </Slider.Root>
         <div className="mt-2 flex justify-between text-muted-foreground text-paragraph-xs tabular-nums">
-          <span>{formatCLP(from)}</span>
-          <span>{formatCLP(to)}</span>
+          {/* En los extremos, el precio real y no el escalón: si no, lo más barato a $1.990 se lee "$0". */}
+          <span>{formatCLP(from <= lo ? bounds.min : from)}</span>
+          <span>{formatCLP(to >= hi ? bounds.max : to)}</span>
         </div>
       </div>
     </section>

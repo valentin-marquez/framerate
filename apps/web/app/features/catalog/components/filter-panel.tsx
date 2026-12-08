@@ -110,7 +110,7 @@ export function FilterPanel({
       <FilterField
         key={f.key}
         inline={inline}
-        label={f.label}
+        label={def.label}
         options={withSelected(f.values, selected, (v) => facetOptionLabel(def, v))}
         selected={selected}
         single={!!def.threshold}

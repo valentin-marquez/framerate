@@ -72,6 +72,7 @@ export default [
   // Sólo en desarrollo (el loader responde 404 en producción).
   route("lienzo", "features/canvas/pages/canvas-page.tsx"),
   route("prototipos/tarjeta", "features/prototypes/pages/product-card-prototype.tsx"),
+  route("prototipos/filtros-limite", "features/prototypes/filtros-limite/page.tsx"),
 
   route("theme-switcher", "shared/components/theme/theme-switcher.ts"),
   route("lang-switcher", "shared/components/lang/lang-switcher.ts"),

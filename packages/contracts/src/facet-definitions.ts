@@ -98,7 +98,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     {
       key: "min_psu_w",
       section: "fit",
-      label: "Fuente recomendada máxima",
+      label: "Fuente recomendada",
       unit: "W",
       source: "specs",
       threshold: "max",
