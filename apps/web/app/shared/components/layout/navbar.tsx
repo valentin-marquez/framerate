@@ -414,8 +414,9 @@ function FiltersAside({ open, data }: { open: boolean; data: CatalogData }) {
     >
       <div
         className={cn(
-          "h-full transition-transform duration-base ease-out motion-reduce:transition-none",
-          open ? "translate-x-0" : "-translate-x-[calc(100%+0.75rem)]",
+          "h-full transition-transform ease-out motion-reduce:transition-none",
+          // Sale más rápido de lo que entra: quien deja la categoría ya decidió irse.
+          open ? "translate-x-0 duration-base" : "-translate-x-[calc(100%+0.75rem)] duration-fast",
         )}
       >
         <div className="filters-shell panel-surface overflow-hidden rounded-3xl border border-border/70 shadow-lg">
