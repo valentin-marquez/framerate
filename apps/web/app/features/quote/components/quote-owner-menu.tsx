@@ -1,5 +1,5 @@
 import { QUOTE_VISIBILITIES, type QuoteDetail, type QuoteVisibility } from "@framerate/contracts";
-import { IconLoader2, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconDotsVertical, IconLoader2, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -11,24 +11,32 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "~/shared/components/primitives/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "~/shared/components/primitives/dropdown-menu";
 import { Input } from "~/shared/components/primitives/input";
 import { Label } from "~/shared/components/primitives/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shared/components/primitives/select";
 import { Textarea } from "~/shared/components/primitives/textarea";
 import { useTranslation } from "~/shared/hooks/use-translation";
-import { cn } from "~/shared/lib/utils";
 
-interface QuoteOwnerBarProps {
+interface QuoteOwnerMenuProps {
   quote: QuoteDetail;
   /** La cotización con el cambio: se muestra al instante y se reemplaza por la respuesta del servidor. */
   onChange: (quote: QuoteDetail) => void;
 }
 
-/** Lo que sólo ve el dueño: quién puede ver la cotización, editarla y borrarla. El enlace se copia con Compartir. */
-export function QuoteOwnerBar({ quote, onChange }: QuoteOwnerBarProps) {
+/** Lo que sólo ve el dueño: quién puede ver la cotización y, en el menú, editarla o borrarla. */
+export function QuoteOwnerMenu({ quote, onChange }: QuoteOwnerMenuProps) {
   const { t } = useTranslation();
   const update = useUpdateQuote();
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const changeVisibility = (visibility: QuoteVisibility) => {
     if (visibility === quote.visibility) return;
@@ -47,42 +55,52 @@ export function QuoteOwnerBar({ quote, onChange }: QuoteOwnerBarProps) {
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <fieldset className="inline-flex rounded-xl bg-secondary/50 p-1">
-          <legend className="sr-only">{t("quote_visibility")}</legend>
-          {QUOTE_VISIBILITIES.map((visibility) => (
-            <button
-              key={visibility}
-              type="button"
-              aria-pressed={quote.visibility === visibility}
-              onClick={() => changeVisibility(visibility)}
-              className={cn(
-                "cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-                quote.visibility === visibility
-                  ? "bg-card text-foreground dark:bg-secondary"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t(`quote_visibility_${visibility}`)}
-            </button>
+    <div className="flex items-center gap-2">
+      <Select value={quote.visibility} onValueChange={(v) => changeVisibility(v as QuoteVisibility)}>
+        <SelectTrigger size="sm" className="w-36" aria-label={t("quote_visibility")}>
+          <SelectValue>{(v: QuoteVisibility) => t(`quote_visibility_${v}`)}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {QUOTE_VISIBILITIES.map((v) => (
+            <SelectItem key={v} value={v}>
+              <span className="grid">
+                {t(`quote_visibility_${v}`)}
+                <span className="text-muted-foreground text-paragraph-xs">{t(`quote_visibility_hint_${v}`)}</span>
+              </span>
+            </SelectItem>
           ))}
-        </fieldset>
-
-        <div className="ml-auto flex items-center gap-2">
-          <EditQuoteDialog quote={quote} onChange={onChange} />
-          <DeleteQuoteDialog quote={quote} />
-        </div>
-      </div>
-      <p className="text-sm text-muted-foreground">{t(`quote_visibility_hint_${quote.visibility}`)}</p>
+        </SelectContent>
+      </Select>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Más acciones" />}>
+          <IconDotsVertical />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => setEditing(true)}>
+            <IconPencil />
+            {t("edit_quote")}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
+            <IconTrash />
+            {t("delete_quote")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <EditQuoteDialog quote={quote} onChange={onChange} open={editing} onOpenChange={setEditing} />
+      <DeleteQuoteDialog quote={quote} open={deleting} onOpenChange={setDeleting} />
     </div>
   );
 }
 
-function EditQuoteDialog({ quote, onChange }: QuoteOwnerBarProps) {
+interface DialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+function EditQuoteDialog({ quote, onChange, open, onOpenChange }: QuoteOwnerMenuProps & DialogProps) {
   const { t } = useTranslation();
   const update = useUpdateQuote();
-  const [open, setOpen] = useState(false);
   const [name, setName] = useState(quote.name);
   const [description, setDescription] = useState(quote.description ?? "");
 
@@ -93,7 +111,7 @@ function EditQuoteDialog({ quote, onChange }: QuoteOwnerBarProps) {
       {
         onSuccess: (detail) => {
           onChange(detail);
-          setOpen(false);
+          onOpenChange(false);
         },
         onError: () => toast.error(t("quote_update_error")),
       },
@@ -104,19 +122,13 @@ function EditQuoteDialog({ quote, onChange }: QuoteOwnerBarProps) {
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        setOpen(next);
+        onOpenChange(next);
         if (next) {
           setName(quote.name);
           setDescription(quote.description ?? "");
         }
       }}
     >
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2">
-          <IconPencil className="size-4" />
-          {t("edit_quote")}
-        </Button>
-      </DialogTrigger>
       <DialogContent className="sm:max-w-md bg-card">
         <DialogHeader>
           <DialogTitle>{t("edit_quote_title")}</DialogTitle>
@@ -141,7 +153,7 @@ function EditQuoteDialog({ quote, onChange }: QuoteOwnerBarProps) {
             />
           </div>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="link" onClick={() => setOpen(false)}>
+            <Button type="button" variant="link" onClick={() => onOpenChange(false)}>
               {t("cancel")}
             </Button>
             <Button type="submit" disabled={update.isPending || name.trim() === ""}>
@@ -155,11 +167,10 @@ function EditQuoteDialog({ quote, onChange }: QuoteOwnerBarProps) {
   );
 }
 
-function DeleteQuoteDialog({ quote }: { quote: QuoteDetail }) {
+function DeleteQuoteDialog({ quote, open, onOpenChange }: { quote: QuoteDetail } & DialogProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const remove = useDeleteQuote();
-  const [open, setOpen] = useState(false);
 
   const confirm = () =>
     remove.mutate(quote.id, {
@@ -171,20 +182,14 @@ function DeleteQuoteDialog({ quote }: { quote: QuoteDetail }) {
     });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="destructive" size="sm" className="gap-2">
-          <IconTrash className="size-4" />
-          {t("delete_quote")}
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md bg-card">
         <DialogHeader>
           <DialogTitle>{t("delete_quote_title")}</DialogTitle>
           <DialogDescription>{t("delete_quote_desc")}</DialogDescription>
         </DialogHeader>
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="link" onClick={() => setOpen(false)}>
+          <Button type="button" variant="link" onClick={() => onOpenChange(false)}>
             {t("cancel")}
           </Button>
           <Button type="button" variant="destructive" disabled={remove.isPending} onClick={confirm}>

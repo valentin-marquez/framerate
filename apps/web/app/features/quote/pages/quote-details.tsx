@@ -17,8 +17,8 @@ import { QuoteActions } from "~/features/quote/components/quote-actions";
 import { QuoteHeader } from "~/features/quote/components/quote-header";
 import { QuoteItemsList } from "~/features/quote/components/quote-items-list";
 import { QuoteLikeButton, useLikeHint } from "~/features/quote/components/quote-like-button";
-import { QuoteOwnerBar } from "~/features/quote/components/quote-owner-bar";
-import { QuoteTotals } from "~/features/quote/components/quote-totals";
+import { QuoteOwnerMenu } from "~/features/quote/components/quote-owner-menu";
+import { QuoteSummary } from "~/features/quote/components/quote-summary";
 import { useQuoteAddItem, useQuoteRemoveItem, useQuoteUpdateItem } from "~/features/quote/hooks/useQuotes";
 import { quotesService } from "~/features/quote/services/quotes";
 import { useQuoteInteractionStore } from "~/features/quote/store/quote-interaction";
@@ -343,56 +343,54 @@ export default function QuoteRoute({ loaderData }: Route.ComponentProps) {
   };
 
   return (
-    <div className="flex min-h-svh w-full justify-center p-4 md:p-8">
-      <div className="w-full max-w-6xl space-y-4 pb-16">
-        <QuoteHeader
-          quote={quote}
-          actions={
-            (quote.visibility !== "private" || quote.items.length > 0) && (
-              <>
-                {quote.visibility !== "private" && (
-                  <Button variant="outline" onClick={handleShare}>
-                    <IconShare />
-                    Compartir
-                  </Button>
-                )}
-                {quote.items.length > 0 && (
-                  <QuoteActions
-                    onExportPDF={handleExportPDF}
-                    onExportExcel={() => exportToExcel(quote)}
-                    onCopyClipboard={() => copyToClipboard(quote)}
-                  />
-                )}
-              </>
-            )
-          }
-        >
-          {quote.visibility === "public" && (
-            <QuoteLikeButton
-              liked={quote.likedByMe}
-              count={quote.likeCount}
-              disabled={!user || isOwner}
-              hint={likeHint}
-              onToggle={handleToggleLike}
-            />
-          )}
-        </QuoteHeader>
+    <div className="mx-auto max-w-7xl space-y-6 px-4 pt-8 pb-16 md:px-6">
+      <QuoteHeader quote={quote} actions={isOwner && <QuoteOwnerMenu quote={quote} onChange={setQuote} />}>
+        {quote.visibility === "public" && (
+          <QuoteLikeButton
+            liked={quote.likedByMe}
+            count={quote.likeCount}
+            disabled={!user || isOwner}
+            hint={likeHint}
+            onToggle={handleToggleLike}
+          />
+        )}
+      </QuoteHeader>
 
-        {isOwner && <QuoteOwnerBar quote={quote} onChange={setQuote} />}
-
-        <QuoteTotals quote={quote} />
-
-        <QuoteItemsList
-          quote={quote}
-          isOwner={isOwner}
-          onChangeQuantity={handleChangeQuantity}
-          onRemove={handleRemove}
-          onSelect={handleSelect}
-          onChooseOffer={isOwner ? handleChooseOffer : handleViewerOffer}
-          onChooseCheapest={isOwner ? handleChooseCheapest : handleViewerCheapest}
-          onCondense={isOwner ? handleCondense : handleViewerCondense}
-        />
-      </div>
+      <QuoteItemsList
+        quote={quote}
+        isOwner={isOwner}
+        summary={
+          <QuoteSummary
+            quote={quote}
+            actions={
+              (quote.visibility !== "private" || quote.items.length > 0) && (
+                <>
+                  {quote.visibility !== "private" && (
+                    <Button variant="outline" size="lg" className="w-full" onClick={handleShare}>
+                      <IconShare />
+                      Compartir
+                    </Button>
+                  )}
+                  {quote.items.length > 0 && (
+                    <QuoteActions
+                      block
+                      onExportPDF={handleExportPDF}
+                      onExportExcel={() => exportToExcel(quote)}
+                      onCopyClipboard={() => copyToClipboard(quote)}
+                    />
+                  )}
+                </>
+              )
+            }
+          />
+        }
+        onChangeQuantity={handleChangeQuantity}
+        onRemove={handleRemove}
+        onSelect={handleSelect}
+        onChooseOffer={isOwner ? handleChooseOffer : handleViewerOffer}
+        onChooseCheapest={isOwner ? handleChooseCheapest : handleViewerCheapest}
+        onCondense={isOwner ? handleCondense : handleViewerCondense}
+      />
     </div>
   );
 }

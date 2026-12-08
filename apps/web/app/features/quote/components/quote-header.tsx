@@ -7,44 +7,44 @@ interface QuoteHeaderProps {
   quote: Pick<QuoteDetail, "name" | "description" | "author" | "updatedAt">;
   /** Va junto al autor y la fecha (el me gusta). */
   children?: ReactNode;
-  /** Va a la derecha en escritorio (Compartir y "Guardar como"). */
+  /** Va a la derecha en escritorio (lo del dueño: visibilidad y su menú). */
   actions?: ReactNode;
 }
 
-/** Título, autor, fecha y acciones en una línea, con la descripción debajo; en teléfono, una columna centrada. */
+/** Título, autor, fecha y descripción; las acciones a la derecha. En teléfono, una columna centrada (la pirámide). */
 export function QuoteHeader({ quote, children, actions }: QuoteHeaderProps) {
   const { t } = useTranslation();
   const { author } = quote;
 
   return (
-    <header className="flex flex-col items-center gap-2 text-center lg:flex-row lg:flex-wrap lg:gap-x-4 lg:text-left">
-      <h1 className="order-1 min-w-0 text-foreground text-title-h5 md:text-title-h4">{quote.name}</h1>
-      {quote.description && (
-        <p className="order-2 max-w-2xl text-muted-foreground text-paragraph-sm lg:order-4 lg:basis-full">
-          {quote.description}
-        </p>
-      )}
-      <div className="order-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-label-xs text-muted-foreground lg:order-2">
-        <Link to={`/u/${author.username}`} className="flex items-center gap-1.5 hover:text-foreground">
-          {author.avatarUrl && (
-            <img src={author.avatarUrl} alt="" className="size-5 rounded-full" referrerPolicy="no-referrer" />
-          )}
-          @{author.username}
-        </Link>
-        <span>
-          {t("updated_on", {
-            // react-doctor-disable-next-line rendering-hydration-mismatch-time -- timezone-stabilized output (es-CL, America/Santiago)
-            date: new Date(quote.updatedAt).toLocaleDateString("es-CL", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-              timeZone: "America/Santiago",
-            }),
-          })}
-        </span>
-        {children}
+    <header className="flex flex-col gap-4 max-lg:items-center max-lg:text-center lg:flex-row lg:items-end">
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <h1 className="text-foreground text-title-h4">{quote.name}</h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label-xs text-muted-foreground max-lg:justify-center">
+          <Link to={`/u/${author.username}`} className="flex items-center gap-1.5 hover:text-foreground">
+            {author.avatarUrl && (
+              <img src={author.avatarUrl} alt="" className="size-5 rounded-full" referrerPolicy="no-referrer" />
+            )}
+            @{author.username}
+          </Link>
+          <span>
+            {t("updated_on", {
+              // react-doctor-disable-next-line rendering-hydration-mismatch-time -- timezone-stabilized output (es-CL, America/Santiago)
+              date: new Date(quote.updatedAt).toLocaleDateString("es-CL", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                timeZone: "America/Santiago",
+              }),
+            })}
+          </span>
+          {children}
+        </div>
+        {quote.description && (
+          <p className="max-w-3xl text-muted-foreground text-paragraph-sm max-lg:mx-auto">{quote.description}</p>
+        )}
       </div>
-      {actions && <div className="order-4 flex items-center gap-2 lg:order-3 lg:ml-auto">{actions}</div>}
+      {actions}
     </header>
   );
 }

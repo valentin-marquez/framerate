@@ -155,7 +155,7 @@ const quote: QuoteDetail = {
   compatibility,
 };
 
-/** El selector de tienda pide las ofertas del producto: aquí sólo la que ya trae la cotización. */
+/** El componente abierto pide las ofertas del producto: aquí sólo la que ya trae la cotización. */
 const offersOf = (detail: QuoteDetail): [readonly unknown[], unknown][] =>
   detail.items.flatMap((i) =>
     i.offer
@@ -192,6 +192,7 @@ export const Dueno: Story = {
 export const Visitante: Story = {
   name: "Visitante",
   parameters: { layout: "fullscreen", session: visitor },
+  decorators: [withQueryData([...offersOf(withPinned), [quoteKeys.condense(quote.id), highEndCondense]])],
   render: page(withPinned),
 };
 
@@ -214,6 +215,7 @@ const lowEndTotal = (pick: "priceCash" | "priceCard") =>
 export const GamaBaja: Story = {
   name: "Gama baja sin tarjeta de video",
   parameters: { layout: "fullscreen" },
+  decorators: [withQueryData(lowEndItems.flatMap((i) => offersOf({ ...quote, items: [i] })))],
   render: page({
     ...quote,
     id: "5JN27XNGZA",
