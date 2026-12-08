@@ -46,10 +46,13 @@ const isDesktop = () => window.matchMedia("(min-width: 64rem)").matches;
 // Bajo 1280 px el campo no cabe junto a los enlaces centrados: ahí también se busca con la lupa, como en la isla.
 const fieldFits = () => window.matchMedia("(min-width: 80rem)").matches;
 
+// La pestaña activa lleva una cápsula `bg-secondary` tras el ícono, como lo seleccionado en el lienzo: el color solo no
+// se distinguía en 11 px. El ícono es el que lleva la cápsula para no envolver cada pestaña en otro elemento.
 const tabClass = (active: boolean) =>
   cn(
-    "flex flex-col items-center justify-center gap-0.5 text-label-2xs transition-[color,scale] active:scale-[0.94]",
-    active ? "text-foreground" : "text-foreground/50",
+    "flex min-w-0 flex-col items-center justify-center gap-1 text-label-2xs transition-[color,scale] active:scale-[0.94]",
+    "[&>svg]:box-content [&>svg]:rounded-full [&>svg]:px-4 [&>svg]:py-1 [&>svg]:transition-colors",
+    active ? "text-foreground [&>svg]:bg-secondary" : "text-muted-foreground",
   );
 
 /**
@@ -80,13 +83,13 @@ function useQuoteEntry() {
   return { signedIn: !!user, href: profile?.username ? `/u/${profile.username}` : "/perfil", show, dialogs };
 }
 
-/** Pestaña "Mis cotizaciones" de la barra inferior del teléfono: crear queda en el perfil y en el menú del avatar. */
+/** Pestaña "Cotizaciones" de la barra inferior del teléfono: crear queda en el perfil y en el menú del avatar. */
 function QuotesTab() {
   const { signedIn, href, show, dialogs } = useQuoteEntry();
   const content = (
     <>
       <IconLayoutList className="size-5" stroke={1.75} />
-      Mis cotizaciones
+      Cotizaciones
     </>
   );
   return (
@@ -620,7 +623,7 @@ export function Navbar({
             Black Friday
           </NavLink>
         )}
-        <button type="button" className={tabClass(sheetOpen)} onClick={() => setSheetOpen(true)}>
+        <button type="button" className={tabClass(sheetOpen || inCategory)} onClick={() => setSheetOpen(true)}>
           <IconCategory className="size-5" stroke={1.75} />
           Categorías
         </button>
