@@ -67,8 +67,8 @@ export async function crawlCategory(
     return { runId, status: "skipped", stats };
   }
   await startRun(db, { id: runId, storeId: storeRow.id, category, now: startedAt });
-  const previousActive = await countActiveListings(db, storeRow.id, category);
-  log.info("crawl.started", { previousActive });
+  const { active: previousActive, inStock: previousInStock } = await countActiveListings(db, storeRow.id, category);
+  log.info("crawl.started", { previousActive, previousInStock });
 
   const seen = new Set<string>();
   const unchangedIds: number[] = [];
@@ -139,7 +139,8 @@ export async function crawlCategory(
     }
 
     await touchSeen(db, unchangedIds, now());
-    if (previousActive > 0 && stats.valid === 0) {
+    // Sólo con stock: una tienda que se queda sin la categoría deja ofertas agotadas y no es un sitio roto.
+    if (previousInStock > 0 && stats.valid === 0) {
       throw new Error("La corrida no trajo ofertas válidas pero la tienda tenía ofertas activas (¿cambió el sitio?)");
     }
     if (stats.valid >= previousActive * MIN_HEALTHY_RATIO) {

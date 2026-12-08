@@ -480,15 +480,19 @@ export async function listingsForStage(
   return (await query.execute()).map((r) => r.id);
 }
 
-export async function countActiveListings(db: Db, storeId: number, category: Category): Promise<number> {
+export async function countActiveListings(
+  db: Db,
+  storeId: number,
+  category: Category,
+): Promise<{ active: number; inStock: number }> {
   const row = await db.query
     .selectFrom("listings")
-    .select((eb) => eb.fn.countAll<number>().as("n"))
+    .select((eb) => [eb.fn.countAll<number>().as("n"), eb.fn.sum<number>("in_stock").as("s")])
     .where("store_id", "=", storeId)
     .where((eb) => eb(eb.fn.coalesce("crawl_category", "category"), "=", category))
     .where("is_active", "=", 1)
     .executeTakeFirst();
-  return Number(row?.n ?? 0);
+  return { active: Number(row?.n ?? 0), inStock: Number(row?.s ?? 0) };
 }
 
 /**

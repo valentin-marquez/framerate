@@ -111,12 +111,14 @@ select substr(at,1,10) dia, purpose, status, count(*) llamadas, round(sum(usd),4
 where at >= datetime('now','-7 days') group by 1,2,3 order by 1 desc, 2
 ```
 
-Productos sin publicar (`published_at is null`) y ofertas ocultas con su antigüedad; a las 24 h el Cron de ingest
-las publica por `fallback`, así que más viejas que eso es un problema:
+Ofertas ocultas con producto vinculado: a las 24 h `publishOverdue` (`apps/match`) las publica, así que más viejas
+que eso es un problema. Las ocultas sin producto son las que Haiku rechazó (`norm_status = 'failed'`: accesorios,
+fuentes de CCTV) y siguen ocultas a propósito; los productos sin publicar que no tienen ofertas activas son restos:
 
 ```sql
-select count(*) ocultas, min(first_seen_at) mas_vieja from listings where visible=0 and is_active=1
-select count(*) sin_publicar, min(created_at) mas_viejo from products where published_at is null
+select count(*) ocultas, min(first_seen_at) mas_vieja from listings where visible=0 and is_active=1 and product_id is not null
+select count(*) sin_publicar, min(created_at) mas_viejo from products p where published_at is null
+  and exists (select 1 from listings l where l.product_id = p.id and l.is_active = 1)
 ```
 
 Cuánto intenta inventar Haiku (campos de identidad que declaró "de conocimiento", que el anclaje descarta):

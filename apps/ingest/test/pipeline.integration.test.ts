@@ -91,6 +91,11 @@ describe("ingesta", () => {
     expect(empty.status).toBe("failed");
     const active = await all(deps.db, "listings").then((r) => r.filter((l) => l.is_active === 1));
     expect(active).toHaveLength(models.length);
+
+    // La tienda se queda sin la categoría: lo que queda ya estaba agotado, no es un sitio roto (tytgamer, dic. 2026).
+    await deps.db.query.updateTable("listings").set({ in_stock: 0 }).execute();
+    const sinStock = await crawlCategory(deps, tienda.store, "cpu");
+    expect(sinStock.status).toBe("succeeded");
   });
 
   test("una tienda que falla deja la corrida marcada como fallida", async () => {
