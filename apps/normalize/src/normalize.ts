@@ -373,6 +373,16 @@ export async function normalizeListing(
       .values(row)
       .onConflict((oc) => oc.columns(["listing_id", "version"]).doUpdateSet(row)),
     db.query.updateTable("listings").set({ norm_status: "normalized", norm_at: at }).where("id", "=", listingId),
+    // Haiku ve la ficha además del título: una CPU que anota tray pasa a `tray`. Nunca baja la condición del título.
+    ...(identity.category === "cpu" && identity.identity.packaging === "tray"
+      ? [
+          db.query
+            .updateTable("listings")
+            .set({ condition: "tray" })
+            .where("id", "=", listingId)
+            .where("condition", "=", "retail"),
+        ]
+      : []),
   ]);
   // Haiku vio dos fichas del mismo SKU entre los candidatos: se fusionan en la que eligió, salvo que un dato
   // estructural, un `forbid` o un rechazo previo lo frenen (`mergeBlocker`), o que las dos fichas tengan MPN y ninguno

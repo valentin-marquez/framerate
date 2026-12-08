@@ -159,7 +159,8 @@ const gpu: CategoryProfile = {
 
 const cpu: CategoryProfile = {
   keyFields: ["model"],
-  discriminators: ["model", "packaging"],
+  // El empaque (box, tray) no separa productos: va en la condición de la oferta (#253).
+  discriminators: ["model"],
   keyIsUnique: true,
   extract(title) {
     // "7800X 3D" (PC Express) es el 7800X3D; "9950X3DAMD" (Notebooksya) trae la marca pegada al modelo.

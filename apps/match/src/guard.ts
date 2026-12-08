@@ -62,9 +62,10 @@ const identified = (s: Side) => !!(canonicalBrand(s.brand) ?? detectBrand(s.titl
 function identityConflicts(a: Side["identity"], b: Side["identity"]): string[] {
   if (!a || !b) return [];
   if (a.category !== b.category) return ["category"];
-  const freeText = freeTextFields(a.category);
+  // El empaque tampoco: Box y Tray del mismo modelo son el mismo producto y la oferta lleva su condición (#253).
+  const ignored = [...freeTextFields(a.category), "packaging"];
   return Object.keys(a.identity).filter(
-    (k) => k in b.identity && a.identity[k] !== b.identity[k] && !freeText.includes(k),
+    (k) => k in b.identity && a.identity[k] !== b.identity[k] && !ignored.includes(k),
   );
 }
 

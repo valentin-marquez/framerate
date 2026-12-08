@@ -131,3 +131,22 @@ test("identidades ancladas: un campo que los dos lados dicen distinto frena, aun
     reason: "identidad distinta: category",
   });
 });
+
+test("el empaque no frena: Box y Tray del mismo modelo son el mismo producto (#253); otro modelo sí", () => {
+  const cpu = (title: string, identity: Record<string, string>) => ({
+    title,
+    brand: "AMD",
+    mpn: null,
+    identity: { category: "cpu", name: title, identity },
+  });
+  const box = cpu("Procesador AMD Ryzen 7 8700F 8 Núcleos Caja", { model: "ryzen 7 8700f", packaging: "box" });
+  const conCooler = cpu("Procesador AMD Ryzen 7 8700F (AM5, 8 Cores)", {
+    model: "ryzen 7 8700f",
+    packaging: "box with cooler",
+  });
+  const tray = cpu("Procesador AMD Ryzen 7 8700F Tray", { model: "ryzen 7 8700f", packaging: "tray" });
+  const g = cpu("Procesador AMD Ryzen 7 8700G", { model: "ryzen 7 8700g", packaging: "box" });
+  expect(acceptGuard(box, conCooler)).toEqual({ ok: true });
+  expect(acceptGuard(tray, box)).toEqual({ ok: true });
+  expect(acceptGuard(box, g)).toEqual({ ok: false, reason: "identidad distinta: model" });
+});

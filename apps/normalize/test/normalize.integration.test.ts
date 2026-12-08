@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import Anthropic from "@anthropic-ai/sdk";
-import { type LinkMessage, NORMALIZER_VERSION } from "@framerate/contracts";
+import { type LinkMessage, NORMALIZER_VERSION, SPEC_FIELDS } from "@framerate/contracts";
 import type { Db } from "@framerate/database";
 import { all, createTestD1, resetD1 } from "@framerate/database/testing";
 import { searchText, silentLogger } from "@framerate/kit";
@@ -215,6 +215,42 @@ describe("normalizeListing", () => {
 
     expect(await listingRow(id)).toEqual({ norm_status: "normalized", norm_at: now.toISOString() });
     expect(link.sent).toEqual([{ listingId: id, version: NORMALIZER_VERSION, reason: "new" }]);
+  });
+
+  test("una CPU que Haiku anota tray pasa a condición tray; nunca baja una condición del título (#253)", async () => {
+    const cpu = (packaging: string) =>
+      ok({
+        category: "cpu",
+        brand: "AMD",
+        name: "AMD Ryzen 5 5600X",
+        mpn: "",
+        identity: { model: "ryzen 5 5600x", packaging } as never,
+        identity_from_mpn: [],
+        identity_from_knowledge: [],
+        specs: Object.fromEntries(SPEC_FIELDS.cpu.map((f) => [f, ""])) as never,
+        specs_from_knowledge: [],
+      });
+    const seedCpu = (externalId: string, title: string, condition: "retail" | "tray") =>
+      seedListing({
+        external_id: externalId,
+        title,
+        raw_title: title,
+        category: "cpu",
+        brand: "AMD",
+        mpn: null,
+        condition,
+      });
+    const conditionOf = async (id: number) =>
+      (await db.query.selectFrom("listings").select("condition").where("id", "=", id).executeTakeFirstOrThrow())
+        .condition;
+
+    const sube = await seedCpu("cpu-1", "Procesador AMD Ryzen 5 5600X Tray AM4", "retail");
+    expect(await run(sube, config(fakeHaiku(cpu("tray"))))).toEqual({ status: "normalized" });
+    expect(await conditionOf(sube)).toBe("tray");
+
+    const queda = await seedCpu("cpu-2", "Procesador AMD Ryzen 5 5600X Caja AM4", "tray");
+    expect(await run(queda, config(fakeHaiku(cpu("box"))))).toEqual({ status: "normalized" });
+    expect(await conditionOf(queda)).toBe("tray");
   });
 
   test("misma entrada y misma versión: no vuelve a pagar, y vuelve a pedir el vínculo si no corrió", async () => {
