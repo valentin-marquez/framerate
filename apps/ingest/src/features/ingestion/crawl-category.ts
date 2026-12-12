@@ -12,9 +12,11 @@ import {
   finishRun,
   startRun,
   touchSeen,
+  unseenListings,
   upsertListing,
 } from "./ingestion.repository";
 import type { CrawlContext, StoreDefinition } from "./stores/adapter";
+import { HttpError } from "./stores/http";
 
 /**
  * Si una corrida trae menos de esta fracción de las ofertas activas conocidas,
@@ -22,6 +24,9 @@ import type { CrawlContext, StoreDefinition } from "./stores/adapter";
  * las ofertas no vistas (sería vaciar el catálogo de esa tienda por un bug).
  */
 export const MIN_HEALTHY_RATIO = 0.5;
+
+/** Con la guardia activa, hasta cuántas ofertas no vistas se revisan ficha por ficha (#254). Más es un sitio roto. */
+export const MAX_PROBED_UNSEEN = 10;
 
 export interface CrawlCategoryDeps {
   db: Db;
@@ -82,7 +87,8 @@ export async function crawlCategory(
   };
 
   try {
-    for await (const raw of store.adapter.crawlCategory(category, deps.createContext(runId))) {
+    const ctx = deps.createContext(runId);
+    for await (const raw of store.adapter.crawlCategory(category, ctx)) {
       stats.seen++;
       const result = normalizeOffer(raw, category);
       if (!result.ok) {
@@ -140,14 +146,24 @@ export async function crawlCategory(
 
     await touchSeen(db, unchangedIds, now());
     // Sólo con stock: una tienda que se queda sin la categoría deja ofertas agotadas y no es un sitio roto.
-    if (previousInStock > 0 && stats.valid === 0) {
-      throw new Error("La corrida no trajo ofertas válidas pero la tienda tenía ofertas activas (¿cambió el sitio?)");
-    }
-    if (stats.valid >= previousActive * MIN_HEALTHY_RATIO) {
+    const empty = previousInStock > 0 && stats.valid === 0;
+    if (!empty && stats.valid >= previousActive * MIN_HEALTHY_RATIO) {
       stats.deactivated = await deactivateUnseen(db, storeRow.id, category, startedAt, now());
     } else {
-      stats.deactivationSkipped = true;
-      log.warn("crawl.deactivation_skipped", { valid: stats.valid, previousActive });
+      // En una categoría chica, "la tienda sacó los productos" se ve igual que un sitio roto: lo decide cada ficha.
+      const unseen = await unseenListings(db, storeRow.id, category, startedAt, MAX_PROBED_UNSEEN + 1);
+      const gone = unseen.length <= MAX_PROBED_UNSEEN ? await goneFromStore(ctx, unseen) : [];
+      if (gone.length > 0)
+        stats.deactivated = await deactivateUnseen(db, storeRow.id, category, startedAt, now(), gone);
+      if (gone.length < unseen.length) {
+        if (empty) {
+          throw new Error(
+            "La corrida no trajo ofertas válidas pero la tienda tenía ofertas activas (¿cambió el sitio?)",
+          );
+        }
+        stats.deactivationSkipped = true;
+        log.warn("crawl.deactivation_skipped", { valid: stats.valid, previousActive, gone: gone.length });
+      }
     }
 
     await refreshPriceSummary(db, {
@@ -169,4 +185,17 @@ export async function crawlCategory(
     log.error("crawl.failed", { error, ...stats });
     return { runId, status: "failed", stats, error: message };
   }
+}
+
+/** Las ofertas cuya ficha la tienda borró (404 o 410). Cualquier otra respuesta, o un error de red, no cuenta. */
+async function goneFromStore(ctx: CrawlContext, listings: { id: number; url: string }[]): Promise<number[]> {
+  const gone: number[] = [];
+  for (const { id, url } of listings) {
+    try {
+      await ctx.http.get(url);
+    } catch (error) {
+      if (error instanceof HttpError && (error.status === 404 || error.status === 410)) gone.push(id);
+    }
+  }
+  return gone;
 }

@@ -502,17 +502,37 @@ export async function countActiveListings(
  * Marca como inactivas las ofertas que la tienda ya no publica (no vistas en esta corrida). Se buscan por la
  * categoría de la corrida que las trajo, no por `category`, que el normalizador puede corregir (#97).
  */
-export async function deactivateUnseen(db: Db, storeId: number, category: Category, runStartedAt: string, now: string) {
-  const rows = await db.query
+export async function deactivateUnseen(
+  db: Db,
+  storeId: number,
+  category: Category,
+  runStartedAt: string,
+  now: string,
+  onlyIds?: number[],
+) {
+  let query = db.query
     .updateTable("listings")
     .set({ is_active: 0, updated_at: now })
     .where("store_id", "=", storeId)
     .where((eb) => eb(eb.fn.coalesce("crawl_category", "category"), "=", category))
     .where("is_active", "=", 1)
-    .where("last_seen_at", "<", runStartedAt)
-    .returning("id")
-    .execute();
+    .where("last_seen_at", "<", runStartedAt);
+  if (onlyIds) query = query.where("id", "in", onlyIds);
+  const rows = await query.returning("id").execute();
   return rows.length;
+}
+
+/** Las ofertas activas que esta corrida no vio, con un tope: más que eso no se revisa una por una. */
+export async function unseenListings(db: Db, storeId: number, category: Category, runStartedAt: string, limit: number) {
+  return db.query
+    .selectFrom("listings")
+    .select(["id", "url"])
+    .where("store_id", "=", storeId)
+    .where((eb) => eb(eb.fn.coalesce("crawl_category", "category"), "=", category))
+    .where("is_active", "=", 1)
+    .where("last_seen_at", "<", runStartedAt)
+    .limit(limit)
+    .execute();
 }
 
 /** Las ofertas activas de una tienda por URL, de vuelta en la forma del adaptador (ver `CrawlContext.known`). */

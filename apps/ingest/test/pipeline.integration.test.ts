@@ -10,6 +10,7 @@ import {
   purgeQuarantine,
   startRun,
 } from "@/features/ingestion/ingestion.repository";
+import { HttpError } from "@/features/ingestion/stores/http";
 import { fakeStore, offer, steppingClock, testDeps } from "./helpers";
 
 /**
@@ -96,6 +97,41 @@ describe("ingesta", () => {
     await deps.db.query.updateTable("listings").set({ in_stock: 0 }).execute();
     const sinStock = await crawlCategory(deps, tienda.store, "cpu");
     expect(sinStock.status).toBe("succeeded");
+  });
+
+  test("guardia de salud: lo que la tienda borró (ficha en 404) se desactiva aunque la categoría quede vacía", async () => {
+    const clock = steppingClock();
+    const deps = testDeps(d1, clock);
+    const tienda = fakeStore("alfa", { hdd: ["hdd"] });
+    const hdds = ["16TB", "20TB"].map((c, i) =>
+      offer("alfa", String(i), { category: "hdd", title: `HDD WD Ultrastar DC H555 ${c} 7200RPM`, priceCash: 900_000 }),
+    );
+    tienda.setOffers(hdds);
+    await crawlCategory(deps, tienda.store, "hdd");
+
+    // Cintegral, dic. 2026: quedan sólo SSD mal categorizados (cuarentena) y una de las dos fichas ya no existe.
+    const ssd = offer("alfa", "9", {
+      category: "hdd",
+      title: "SSD M.2 2280 PCIe4 NVMe 1000GB KINGSTON NV3",
+      priceCash: 1,
+    });
+    tienda.setOffers([ssd]);
+    const context = deps.createContext("x");
+    const http = (url: string) =>
+      url.endsWith("/p/0") ? Promise.reject(new HttpError(url, 404)) : Promise.reject(new HttpError(url, 403));
+    deps.createContext = () => ({ ...context, http: { get: http, post: http } });
+    const blocked = await crawlCategory(deps, tienda.store, "hdd");
+    expect(blocked.status).toBe("failed");
+    expect(blocked.stats.deactivated).toBe(1);
+
+    deps.createContext = () => ({
+      ...context,
+      http: { get: (u) => Promise.reject(new HttpError(u, 404)), post: http },
+    });
+    const cleared = await crawlCategory(deps, tienda.store, "hdd");
+    expect(cleared.status).toBe("succeeded");
+    const active = await all(deps.db, "listings").then((r) => r.filter((l) => l.is_active === 1));
+    expect(active).toHaveLength(0);
   });
 
   test("una tienda que falla deja la corrida marcada como fallida", async () => {
