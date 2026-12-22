@@ -1533,7 +1533,6 @@ export const STORES: readonly StoreDefinition[] = [
     name: "CTMAN",
     url: "https://www.ctman.cl",
     minIntervalMs: 1000,
-    pausedReason: "Su agent-instructions.md pide no ayudar a scrapearla: espera la decisión del dueño (21-12-2026)",
     adapter: createCtmanAdapter({
       baseUrl: "https://www.ctman.cl",
       // RAM sólo de escritorio. "Coolers para PC" mezcla coolers y ventiladores: va sólo como cpu_cooler.
