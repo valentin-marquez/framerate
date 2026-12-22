@@ -4,7 +4,7 @@ import { type LinkMessage, NORMALIZER_VERSION, SPEC_FIELDS } from "@framerate/co
 import type { Db } from "@framerate/database";
 import { all, createTestD1, resetD1 } from "@framerate/database/testing";
 import { searchText, silentLogger } from "@framerate/kit";
-import { NORMALIZE_MODEL } from "@framerate/matching/normalize";
+import { createNormalizer, NORMALIZE_MODEL } from "@framerate/matching/normalize";
 import { billingCycle, dailyCapUsd } from "@/budget";
 import { type NormalizeConfig, normalizeListing } from "@/normalize";
 
@@ -352,6 +352,25 @@ describe("normalizeListing", () => {
       log: silentLogger,
     });
     expect(resumed).toEqual({ status: "normalized" });
+  });
+
+  // El cliente real vive en `packages/matching`, que puede resolver otra copia del SDK: `instanceof` no la reconoce.
+  test.each([
+    [400, "Your credit balance is too low to access the Anthropic API.", "no_credit"],
+    [429, "rate limited", "rate_limited"],
+  ] as const)("un %i lanzado por el cliente de createNormalizer queda clasificado", async (status, text, reason) => {
+    const id = await seedListing();
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      Response.json(
+        { type: "error", error: { type: "api_error", message: text } },
+        { status },
+      )) as unknown as typeof fetch;
+    const create = createNormalizer("test");
+    globalThis.fetch = realFetch;
+    expect(await run(id, { ...config(fakeHaiku()), create })).toMatchObject({ status: "wait", reason });
+    expect((await all(db, "ai_usage"))[0]?.status).toBe(reason);
+    expect((await all(db, "pipeline_state")).some((s) => s.paused_until)).toBe(reason === "no_credit");
   });
 
   test("otro error de la API: reintento normal sin pausa", async () => {

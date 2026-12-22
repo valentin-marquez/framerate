@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import Anthropic from "@anthropic-ai/sdk";
 import type { Category } from "@framerate/contracts";
 import { createNormalizer, normalizeWithHaiku } from "@framerate/matching/normalize";
 import gold from "../../ingest/src/features/ingestion/domain/match-gold.json";
+import { usageStatusOf } from "../src/usage";
 import {
   type GoldPair,
   identityFingerprint,
@@ -76,7 +76,7 @@ async function normalize(side: NormalizedSide, attempt = 0): Promise<void> {
     });
     if (r.status !== "ok") console.error(`  ${r.status}: ${side.rawTitle} (${r.error})`);
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError && attempt < 3) {
+    if (usageStatusOf(error) === "rate_limited" && attempt < 3) {
       await new Promise((resolve) => setTimeout(resolve, 5_000 * 2 ** attempt));
       return normalize(side, attempt + 1);
     }

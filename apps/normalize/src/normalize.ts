@@ -1,4 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
 import {
   CATEGORIES,
   type Category,
@@ -448,9 +447,10 @@ async function reject(
 
 /** 429 → espera; 402/403 o 400 de crédito → pausa global; lo demás (5xx, red, clave) → reintento normal. */
 function classify(error: unknown): "rate_limited" | "no_credit" | "error" {
-  if (!(error instanceof Anthropic.APIError)) return "error";
-  if (error.status === 429) return "rate_limited";
-  if (error.status === 402 || error.status === 403) return "no_credit";
-  if (error.status === 400 && /credit|billing/i.test(error.message)) return "no_credit";
+  // Por `status` y no con `instanceof`: el bundle puede traer dos copias del SDK y el error es de la otra.
+  const status = (error as { status?: unknown } | null)?.status;
+  if (status === 429) return "rate_limited";
+  if (status === 402 || status === 403) return "no_credit";
+  if (status === 400 && error instanceof Error && /credit|billing/i.test(error.message)) return "no_credit";
   return "error";
 }
