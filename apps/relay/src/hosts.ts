@@ -17,6 +17,7 @@ export const RELAY_HOSTS: readonly string[] = [
   "www.opcstore.cl",
   "ibeam.cl",
   "promusic.cl",
+  "prafer.cl",
 ];
 
 /**

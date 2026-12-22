@@ -1634,6 +1634,8 @@ export const STORES: readonly StoreDefinition[] = [
     slug: "prafer",
     name: "Prafer",
     url: "https://prafer.cl",
+    // 403 a la salida de los Workers de producción (22-12-2026); desde la red del relay responde.
+    egress: "relay",
     minIntervalMs: 1000,
     adapter: createWooCommerceAdapter({
       baseUrl: "https://prafer.cl",
