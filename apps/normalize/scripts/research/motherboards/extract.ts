@@ -50,7 +50,7 @@ async function worker() {
 await Promise.all(Array.from({ length: Number(conc) }, worker));
 const name = batch
   .split("/")
-  .pop()!
-  .replace(/\.txt$/, ".json");
+  .pop()
+  ?.replace(/\.txt$/, ".json");
 await Bun.write(`${S}/extracted/${name}`, JSON.stringify(out, null, 1));
 console.log(`${name}: ${out.length}/${files.length} fichas, tokens entrada ${inTok}, salida ${outTok}`);
