@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:tes
 import type { Db } from "@framerate/database";
 import { all, createTestD1, resetD1 } from "@framerate/database/testing";
 import { crawlCategory } from "@/features/ingestion/crawl-category";
+import type { RawOffer } from "@/features/ingestion/domain/normalize";
 import {
   closeStuckRuns,
   deactivateStale,
@@ -132,6 +133,26 @@ describe("ingesta", () => {
     expect(cleared.status).toBe("succeeded");
     const active = await all(deps.db, "listings").then((r) => r.filter((l) => l.is_active === 1));
     expect(active).toHaveLength(0);
+  });
+
+  test("guardia de salud: lo agotado que la tienda saca del listado se desactiva si su ficha lo confirma", async () => {
+    const deps = testDeps(d1, steppingClock());
+    const tienda = fakeStore("alfa", { gpu: ["gpu"] });
+    const placa = offer("alfa", "1", GPU_A);
+    tienda.setOffers([placa]);
+    await crawlCategory(deps, tienda.store, "gpu");
+    tienda.setOffers([]);
+    const ficha = (patch: Partial<RawOffer>) => {
+      tienda.store.adapter.refreshOffers = async function* () {
+        yield { ...placa, category: "gpu", ...patch } as RawOffer;
+      };
+      return crawlCategory(deps, tienda.store, "gpu");
+    };
+
+    expect((await ficha({ inStock: true })).status).toBe("failed");
+    // Una ficha rota (sin precio) no prueba que se haya agotado.
+    expect((await ficha({ inStock: false, priceCash: 0 })).status).toBe("failed");
+    expect(await ficha({ inStock: false })).toMatchObject({ status: "succeeded", stats: { deactivated: 1 } });
   });
 
   test("una tienda que falla deja la corrida marcada como fallida", async () => {

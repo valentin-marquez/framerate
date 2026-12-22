@@ -300,7 +300,6 @@ export async function upsertListing(
     stock_quantity: offer.stockQuantity,
     is_active: 1 as const,
     last_seen_at: now,
-    updated_at: now,
   };
   const pricePoint = {
     price_cash: offer.priceCash,
@@ -322,6 +321,7 @@ export async function upsertListing(
         ...identityFields,
         ...priceFields,
         norm_status: "pending",
+        updated_at: now,
         visible: 0,
       }),
       // INSERT … SELECT: el punto de precio toma el id de la oferta insertada en el mismo batch.
@@ -371,7 +371,7 @@ export async function upsertListing(
     .updateTable("listings")
     .set(
       changed
-        ? { ...identityFields, ...priceFields, norm_status: "pending" }
+        ? { ...identityFields, ...priceFields, norm_status: "pending", updated_at: now }
         : legacy
           ? { ...priceFields, norm_hash: hash }
           : priceFields,
@@ -409,7 +409,10 @@ export function touchSeen(db: Db, ids: readonly number[], now: string) {
   );
 }
 
-/** `updated_at` acompaña cada cambio de `norm_status`: el server mide con él la antigüedad de lo `pending`. */
+/**
+ * `updated_at` acompaña cada cambio de `norm_status` (y la baja), nunca el precio: el server mide con él la antigüedad de lo `pending`, y
+ * si un cambio de precio lo moviera, `retryStuck` no alcanzaría nunca a una oferta que cambia a diario (#227).
+ */
 export function markPending(db: Db, ids: readonly number[], now: string) {
   return db.batch(
     chunks(ids).map((c) =>
@@ -526,7 +529,7 @@ export async function deactivateUnseen(
 export async function unseenListings(db: Db, storeId: number, category: Category, runStartedAt: string, limit: number) {
   return db.query
     .selectFrom("listings")
-    .select(["id", "url"])
+    .select(["id", "url", "external_id as externalId"])
     .where("store_id", "=", storeId)
     .where((eb) => eb(eb.fn.coalesce("crawl_category", "category"), "=", category))
     .where("is_active", "=", 1)
@@ -634,7 +637,6 @@ export async function refreshListing(db: Db, current: ImportantOffer, offer: Nor
         in_stock: fromBool(offer.inStock),
         stock_quantity: offer.stockQuantity,
         last_seen_at: now,
-        updated_at: now,
       })
       .where("id", "=", current.id),
     ...(priceChanged

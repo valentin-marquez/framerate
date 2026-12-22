@@ -334,6 +334,20 @@ describe("reintento de lo atascado (Cron)", () => {
     expect(await retryStuckNormalize(env, clock())).toBe(0);
     expect(normalize).toHaveLength(2);
   });
+
+  test("un cambio de precio no reinicia la espera (#227)", async () => {
+    const clock = steppingClock();
+    const deps = testDeps(d1, clock);
+    const alfa = fakeStore("alfa", { gpu: ["gpu"] });
+    alfa.setOffers([offer("alfa", "1", GPU)]);
+    await crawlCategory(deps, alfa.store, "gpu");
+    clock.advance(20 * HOUR);
+    alfa.setOffers([offer("alfa", "1", { ...GPU, priceCash: 640_000 })]);
+    await crawlCategory(deps, alfa.store, "gpu");
+    expect((await listingOf(deps.db, "1")).price_cash).toBe(640_000);
+    clock.advance(5 * HOUR);
+    expect(await retryStuckNormalize(testEnv(d1).env, clock())).toBe(1);
+  });
 });
 
 describe("RPC enqueuePipeline", () => {

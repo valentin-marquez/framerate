@@ -152,7 +152,7 @@ export async function crawlCategory(
     } else {
       // En una categoría chica, "la tienda sacó los productos" se ve igual que un sitio roto: lo decide cada ficha.
       const unseen = await unseenListings(db, storeRow.id, category, startedAt, MAX_PROBED_UNSEEN + 1);
-      const gone = unseen.length <= MAX_PROBED_UNSEEN ? await goneFromStore(ctx, unseen) : [];
+      const gone = unseen.length <= MAX_PROBED_UNSEEN ? await goneFromStore(store, category, ctx, unseen) : [];
       if (gone.length > 0)
         stats.deactivated = await deactivateUnseen(db, storeRow.id, category, startedAt, now(), gone);
       if (gone.length < unseen.length) {
@@ -187,10 +187,31 @@ export async function crawlCategory(
   }
 }
 
-/** Las ofertas cuya ficha la tienda borró (404 o 410). Cualquier otra respuesta, o un error de red, no cuenta. */
-async function goneFromStore(ctx: CrawlContext, listings: { id: number; url: string }[]): Promise<number[]> {
+/**
+ * Las ofertas que la tienda da por agotadas (Jumpseller las saca del listado pero deja la ficha: Mercado Store, dic. 2026)
+ * o cuya ficha borró (404 o 410). Cualquier otra respuesta, o un error de red, no cuenta.
+ */
+async function goneFromStore(
+  store: StoreDefinition,
+  category: Category,
+  ctx: CrawlContext,
+  listings: { id: number; url: string; externalId: string }[],
+): Promise<number[]> {
   const gone: number[] = [];
-  for (const { id, url } of listings) {
+  const pending = new Map(listings.map((l) => [l.externalId, l]));
+  try {
+    const refs = listings.map(({ externalId, url }) => ({ externalId, url, category }));
+    for await (const raw of store.adapter.refreshOffers?.(refs, ctx) ?? []) {
+      const listing = pending.get(raw.externalId);
+      // Una ficha que ya no se sabe leer también sale "sin stock": sólo cuenta si el resto de la oferta es válido.
+      if (!listing || !normalizeOffer(raw, category).ok) continue;
+      pending.delete(raw.externalId);
+      if (!raw.inStock) gone.push(listing.id);
+    }
+  } catch (error) {
+    ctx.log.warn("crawl.unseen_check_failed", { error });
+  }
+  for (const { id, url } of pending.values()) {
     try {
       await ctx.http.get(url);
     } catch (error) {
