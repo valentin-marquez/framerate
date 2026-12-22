@@ -49,6 +49,17 @@ describe("adaptador Winpy", () => {
     expect(listingCards(fixture.listing)[0]?.priceCash).toBe(449_920);
   });
 
+  test("un slug de `skip` no pide su ficha", async () => {
+    const { ctx, urls } = fakeContext();
+    const winpy = createWinpyAdapter({
+      baseUrl: BASE,
+      categories: { gpu: ["partes-y-piezas/tarjetas-graficas"] },
+      skip: { gpu: /^kit-/ },
+    });
+    await Array.fromAsync(winpy.crawlCategory("gpu", ctx));
+    expect(urls.filter((url) => url.includes("/venta/"))).toEqual([`${BASE}/venta/${GPU}/`]);
+  });
+
   test("un producto conocido con el mismo precio no pide la ficha; con otro precio o en su turno diario, sí", async () => {
     const url = `${BASE}/venta/${GPU}/`;
     const guardada = { ...toRawOffer(fixture.product, url, "gpu"), stockQuantity: 9 };

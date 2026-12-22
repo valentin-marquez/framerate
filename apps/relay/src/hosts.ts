@@ -14,6 +14,9 @@ export const RELAY_HOSTS: readonly string[] = [
   "mybox.cl",
   "progaming.cl",
   "dust2.gg",
+  "www.opcstore.cl",
+  "ibeam.cl",
+  "promusic.cl",
 ];
 
 /**
@@ -25,4 +28,7 @@ export const HOST_INTERVAL_MS: Readonly<Record<string, number>> = {
   "mybox.cl": 2500,
   "progaming.cl": 2000,
   "dust2.gg": 2000,
+  "www.opcstore.cl": 2000,
+  "ibeam.cl": 2000,
+  "promusic.cl": 2000,
 };

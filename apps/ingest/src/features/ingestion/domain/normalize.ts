@@ -69,11 +69,13 @@ export type NormalizeResult =
 
 /** Rango de precios plausible por categoría (CLP). Fuera de rango = error de parseo casi seguro. */
 const PRICE_RANGE: Record<Category, [min: number, max: number]> = {
-  gpu: [40_000, 15_000_000],
+  // Las GT 710 y N210 nuevas cuestan $39.690 a $39.990; la RTX PRO 6000, $20.990.000.
+  gpu: [39_000, 25_000_000],
   cpu: [25_000, 20_000_000],
   motherboard: [30_000, 5_000_000],
   ram: [8_000, 5_000_000],
-  psu: [15_000, 3_000_000],
+  // Fuentes de 500 a 650 W sin certificación (Xtech, Clio) desde $11.500 en seis tiendas.
+  psu: [11_000, 3_000_000],
   ssd: [10_000, 5_000_000],
   hdd: [15_000, 5_000_000],
   cpu_cooler: [2_500, 2_000_000],
@@ -128,9 +130,10 @@ const PERIPHERAL_COMBO = (t: string) => KEYBOARD_WORD.test(t) && MOUSE_WORD.test
 // Micrófonos: sólo de escritorio y streaming (#248). Fuera solapa, inalámbricos de cámara, de cañón, audífonos con
 // micrófono, kits con brazo o interfaz, y los accesorios (el título empieza por lo que son).
 // Monitores: sólo de escritorio (#249). Fuera portátiles, televisores, proyectores, monitores de estudio (parlantes),
-// y los accesorios, que empiezan por lo que son ("Soporte para monitor").
+// y los accesorios, que empiezan por lo que son ("Soporte para monitor"). KVM y Smart TV también son funciones de un
+// monitor ("Gigabyte M27Q KVM", "Samsung Smart Monitor M8").
 const MONITOR_JUNK =
-  /\b(portatil|portable|smart tv|televisor|television|proyector|de estudio|studio monitor|bebe|baby|presion|signos vitales|kvm)\b|^(soporte|brazo|base|pedestal|cable|adaptador|lampara|barra de luz|protector|filtro|limpiador|kit de limpieza|parlantes?)\b/;
+  /\b(portatil|portable|televisor|television|proyector|de estudio|studio monitor|bebe|baby|presion|signos vitales|soporte (para )?monitor)\b|^(?!.*\bmonitor\b).*\bsmart tv\b|^(kvm|switch|conmutador|soporte|brazo|base|pedestal|cable|adaptador|lampara|barra de luz|protector|filtro|limpiador|kit de limpieza|parlantes?)\b/;
 const MICROPHONE_JUNK =
   /\b(solapa|lavalier|corbatero|inalambric[oa]s?|wireless|shotgun|de canon|para camaras?|karaoke|audifonos?|auriculares|headsets?|diadema|brazo|interfaz|interface|webcam|parlantes?)\b|^(soporte|pedestal|tripode|filtro|anti ?pop|pop filter|espuma|paravientos?|shock ?mount|arana|cables?|adaptador|mezcladora|mixer|mouse|teclado)\b/;
 
@@ -164,7 +167,12 @@ const MISPLACED: Partial<Record<Category, Array<[misplaced: (title: string) => b
     [(t) => EXTERNAL_DRIVE.test(t), "category:external_drive"],
     // Discos mecánicos publicados como SSD: Bookcomputer (Ultrastar, WD Purple, N300) y los de servidor (7.2K, 10K, LFF).
     [(t) => HDD_TITLE.test(t) && !/\b(ssd|nvme|m\.?2)\b/.test(t), "category:hdd"],
-    [(t) => /\bddr[345]\b|\b(pendrive|micro ?sd|sdxc|sdhc|tarjeta de memoria)\b/.test(t), "category:other_product"],
+    [
+      (t) =>
+        (/\bddr[345]\b/.test(t) && !/\b(nvme|m\.?2|cache)\b/.test(t)) ||
+        /\b(pendrive|micro ?sd|sdxc|sdhc|tarjeta de memoria)\b/.test(t),
+      "category:other_product",
+    ],
   ],
   hdd: [
     [(t) => EXTERNAL_DRIVE.test(t), "category:external_drive"],

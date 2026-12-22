@@ -25,6 +25,11 @@ export interface JumpsellerConfig {
    */
   exclude?: Partial<Record<Category, readonly string[]>>;
   /**
+   * Categoría Framerate → qué nombres se toman, cuando la tienda mezcla todo en una categoría (AC Tech tiene los
+   * monitores, mouse y teclados en "perifericos"). Lo demás se salta sin pedir su ficha.
+   */
+  title?: Partial<Record<Category, RegExp>>;
+  /**
    * Qué es el SKU en esta tienda: "mpn" (código del fabricante; si es un UPC/EAN válido se usa como GTIN) o
    * "internal". El GTIN sale sobre todo del código de barras.
    */
@@ -91,6 +96,7 @@ export function createJumpsellerAdapter(config: JumpsellerConfig): StoreAdapter 
             }
             const product = parsed.data;
             if (seen.has(product.id) || excluded.some((name) => product.categories.includes(name))) continue;
+            if (config.title?.[category]?.test(product.name) === false) continue;
             seen.add(product.id);
 
             let listed = product.price;

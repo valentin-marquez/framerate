@@ -102,13 +102,18 @@ describe("adaptador WooCommerce", () => {
       baseUrl: "https://tienda.example",
       sku: "internal",
       attribute: "pa_tipo",
+      plainCategories: ["monitor"],
       perPage: 2,
-      categories: { gpu: ["tarjeta-de-video"] },
+      categories: { gpu: ["tarjeta-de-video"], monitor: ["monitores"] },
     });
     const url =
       "https://tienda.example/wp-json/wc/store/v1/products?attributes[0][attribute]=pa_tipo&attributes[0][slug][]=tarjeta-de-video&stock_status[]=instock&stock_status[]=outofstock&stock_status[]=onbackorder&per_page=2&page=1";
-    const { ctx } = fakeContext({ [url]: { body: [products[0]] } });
+    const { ctx } = fakeContext({
+      [url]: { body: [products[0]] },
+      [api("monitores", 1)]: { body: [products[0]] },
+    });
     expect(await Array.fromAsync(porAtributo.crawlCategory("gpu", ctx))).toHaveLength(1);
+    expect(await Array.fromAsync(porAtributo.crawlCategory("monitor", ctx))).toHaveLength(1);
   });
 
   test("skipSku deja fuera los productos cuyo SKU calza con el patrón", async () => {

@@ -51,6 +51,13 @@ describe("adaptador Tecnomas", () => {
     expect(offers.map((o) => o.externalId)).toEqual(["141711", "38131", "87310"]);
   });
 
+  test("una categoría con '/' se pide por su ruta y no por nombre", async () => {
+    const { ctx, requests } = fakeContext('<script type="application/ld+json">{"@type":"ItemList"}</script>');
+    const porRuta = createTecnomasAdapter({ baseUrl: BASE, categories: { monitor: ["monitores/monitores"] } });
+    await Array.fromAsync(porRuta.crawlCategory("monitor", ctx)).catch(() => {});
+    expect(requests[0]?.url).toBe(`${BASE}/categorias/monitores/monitores?condicion=%5BNuevo%5D&mostrar=48&pagina=1`);
+  });
+
   test("toma transferencia y Webpay, nunca el precio 'antes' tachado", async () => {
     const [offer] = await Array.fromAsync(adapter.crawlCategory("cpu", fakeContext().ctx));
     expect(offer).toMatchObject({

@@ -1,5 +1,6 @@
 import type { StoreDefinition } from "./adapter";
 import { createAlltecAdapter } from "./alltec";
+import { createCtmanAdapter } from "./ctman";
 import { createEylstoreAdapter } from "./eylstore";
 import { createJumpsellerAdapter } from "./jumpseller";
 import { createMyShopAdapter } from "./myshop";
@@ -210,6 +211,7 @@ export const STORES: readonly StoreDefinition[] = [
         ssd: ["almacenamiento-pc"],
         // Mezcla coolers y ventiladores: `normalize` aparta los ventiladores.
         cpu_cooler: ["refrigeracion-pc"],
+        case_fan: ["refrigeracion-pc"],
         case: ["gabinetes"],
         keyboard: ["teclados"],
         mouse: ["mouse"],
@@ -262,6 +264,8 @@ export const STORES: readonly StoreDefinition[] = [
         case_fan: ["647"],
         keyboard: ["1301"],
         mouse: ["1302"],
+        microphone: ["528"],
+        monitor: ["995"],
       },
     }),
   },
@@ -286,6 +290,8 @@ export const STORES: readonly StoreDefinition[] = [
         case_fan: ["148"],
         keyboard: ["73"],
         mouse: ["105"],
+        microphone: ["160"],
+        monitor: ["152"],
       },
     }),
   },
@@ -319,6 +325,9 @@ export const STORES: readonly StoreDefinition[] = [
         case_fan: ["componentes-pc?sub=gabinetes&tipo=ventilacion-gabinete"],
         keyboard: ["perifericos-gamer?sub=teclados"],
         mouse: ["perifericos-gamer?sub=mouse"],
+        microphone: ["perifericos-gamer?sub=microfonos"],
+        // Sin "monitores-portatiles", "accesorios-de-monitores" ni "pantallas-y-smart-tv".
+        monitor: ["monitores?sub=monitores-gamer", "monitores?sub=monitores-oled", "monitores?sub=monitores-oficina"],
       },
     }),
   },
@@ -378,6 +387,8 @@ export const STORES: readonly StoreDefinition[] = [
         case_fan: ["ventiladores-pc-474"],
         keyboard: ["teclados-554", "teclado-gamer-534"],
         mouse: ["mouse-491", "mouse-gamer-533"],
+        microphone: ["microfono-734"],
+        monitor: ["monitor-gamer-544", "monitor-pc-545"],
       },
     }),
   },
@@ -407,6 +418,7 @@ export const STORES: readonly StoreDefinition[] = [
         case_fan: ["73-ventiladores"],
         keyboard: ["48-teclados"],
         mouse: ["47-mouses"],
+        // Sin monitores: "27-monitores-y-proyectores" trae PC armados (dic. 2026).
       },
     }),
   },
@@ -430,9 +442,13 @@ export const STORES: readonly StoreDefinition[] = [
         hdd: ["101", "411", "412"],
         cpu_cooler: ["169"],
         case: ["119", "120", "278"],
-        case_fan: ["170"],
+        case_fan: ["170", "169"],
         keyboard: ["135", "318"],
         mouse: ["133", "319"],
+        // "Microfonos y Manos libres": `normalize` aparta los manos libres.
+        microphone: ["282"],
+        // Sin 129 (señalización digital).
+        monitor: ["128", "171"],
       },
     }),
   },
@@ -445,8 +461,7 @@ export const STORES: readonly StoreDefinition[] = [
     adapter: createTecnomasAdapter({
       baseUrl: "https://www.tecnomas.cl",
       // Fuera mientras `normalize` no aparte lo que no es de PC (sept. 2026): "Gabinetes" son ~85 % racks, bandejas y
-      // cajas IP66; "Fuentes de Poder" son mayoría fuentes industriales, PoE y de servidor. "Ventiladores y Sistemas de
-      // Enfriamiento" mezcla coolers con ventiladores y `normalize` no aparta coolers de `case_fan`. "Almacenamiento"
+      // cajas IP66; "Fuentes de Poder" son mayoría fuentes industriales, PoE y de servidor. "Almacenamiento"
       // mezcla SSD con pendrives y tarjetas SD que pasan como SSD.
       categories: {
         gpu: ["Tarjetas de Video"],
@@ -456,6 +471,12 @@ export const STORES: readonly StoreDefinition[] = [
         ssd: ["SSD - Disco Sólido"],
         hdd: ["HDD - Disco Duros"],
         cpu_cooler: ["Ventiladores y Sistemas de Enfriamiento"],
+        case_fan: ["Ventiladores y Sistemas de Enfriamiento"],
+        // Por ruta: como nombre, "Monitores" es la familia (con soportes y filtros) y los demás no los reconoce.
+        keyboard: ["perifericos-y-accesorios/teclados"],
+        mouse: ["perifericos-y-accesorios/mouse"],
+        microphone: ["audio/parlantes-y-microfonos/microfonos"],
+        monitor: ["monitores/monitores"],
       },
     }),
   },
@@ -479,6 +500,7 @@ export const STORES: readonly StoreDefinition[] = [
         hdd: ["equipos/almacenamiento/discos-duros-internos"],
         // Mezcla coolers y ventiladores: `normalize` aparta los ventiladores.
         cpu_cooler: ["equipos/componentes-informaticos/ventiladores-y-sistemas-de-enfriamiento"],
+        case_fan: ["equipos/componentes-informaticos/ventiladores-y-sistemas-de-enfriamiento"],
         case: ["cajas/gabinetes"],
         keyboard: ["equipos/perifericos/teclados", "gaming/perifericos/teclados-y-mouse"],
         mouse: ["equipos/perifericos/mouse", "gaming/perifericos/teclados-y-mouse"],
@@ -509,6 +531,7 @@ export const STORES: readonly StoreDefinition[] = [
         ssd: ["disco-estado-solido"],
         hdd: ["disco-duro-pcs"],
         cpu_cooler: ["componentes/disipadores"],
+        case_fan: ["componentes/disipadores"],
         keyboard: ["teclados"],
         mouse: ["mouse"],
         microphone: ["microfonos"],
@@ -641,7 +664,8 @@ export const STORES: readonly StoreDefinition[] = [
         keyboard: ["1252", "806"],
         mouse: ["876", "807"],
         microphone: ["1182", "851"],
-        monitor: ["1245", "810"],
+        // 1252 es "Teclados", pero trae monitores ROG que no están en las otras dos.
+        monitor: ["1245", "810", "1252"],
       },
     }),
   },
@@ -684,6 +708,7 @@ export const STORES: readonly StoreDefinition[] = [
         psu: ["fuentes-de-poder"],
         case: ["gabinetes"],
         cpu_cooler: ["por-aire", "liquida"],
+        case_fan: ["por-aire", "liquida"],
         keyboard: ["teclados"],
         mouse: ["mouse"],
         monitor: ["monitores"],
@@ -701,6 +726,14 @@ export const STORES: readonly StoreDefinition[] = [
     adapter: createWinpyAdapter({
       baseUrl: "https://www.winpy.cl",
       // "tarjetas-de-video" y "tarjetas-graficas" son la misma lista. "disco-duro-pc-s" estaba vacía (oct. 2026).
+      // "disipadores" mezcla coolers, AIO, ventiladores, pastas y adaptadores. Los monitores van por tamaño: el padre
+      // trae televisores y señalización; "monitores-hasta-20" es casi todo portátil, táctil o de punto de venta.
+      skip: {
+        cpu_cooler: /^(pasta|pad|thermal-pad|pack|ventilador|kit)-/,
+        case_fan: /^(pasta|pad|thermal-pad|pack|disipador|refrigeracion|kit-(adaptador|de-actualizacion))-/,
+        monitor: /^(extendor|monitor-(portatil|tactil)|televisor|smart-tv|soporte|brazo)-|-outlet$/,
+        microphone: /inalambrico|lavalier|solapa|-outlet$/,
+      },
       categories: {
         gpu: ["partes-y-piezas/tarjetas-graficas"],
         cpu: ["partes-y-piezas/procesadores"],
@@ -712,6 +745,15 @@ export const STORES: readonly StoreDefinition[] = [
         case: ["partes-y-piezas/gabinetes"],
         keyboard: ["accesorios/teclados"],
         mouse: ["accesorios/mouse"],
+        cpu_cooler: ["partes-y-piezas/disipadores"],
+        case_fan: ["partes-y-piezas/disipadores"],
+        microphone: ["accesorios/microfonos"],
+        monitor: [
+          "monitores/monitores-22",
+          "monitores/monitores-24",
+          "monitores/monitores-27",
+          "monitores/monitores-32",
+        ],
       },
     }),
   },
@@ -1058,6 +1100,7 @@ export const STORES: readonly StoreDefinition[] = [
       cardMarkup: 0.045,
       // Todos los componentes van en una categoría plana ("partes-y-piezas-ya"); el tipo está en este atributo.
       attribute: "pa_producto-partes-y-piezas",
+      plainCategories: ["keyboard", "mouse", "microphone", "monitor"],
       categories: {
         gpu: ["tarjeta-de-video"],
         cpu: ["procesadores"],
@@ -1069,6 +1112,9 @@ export const STORES: readonly StoreDefinition[] = [
         cpu_cooler: ["refrigeracion"],
         case: ["gabinetes"],
         case_fan: ["ventiladores", "refrigeracion"],
+        // "teclados" y "mouse" ya incluyen los gamer.
+        keyboard: ["teclados", "teclados-gamer"],
+        mouse: ["mouse"],
         microphone: ["microfonos"],
         monitor: ["monitores-ya", "monitores-gamer"],
       },
@@ -1152,6 +1198,7 @@ export const STORES: readonly StoreDefinition[] = [
         ssd: ["almacenamiento/ssd"],
         // Mezcla AIO y ventiladores: `normalize` aparta los ventiladores.
         cpu_cooler: ["refrigeracion"],
+        case_fan: ["refrigeracion"],
         case: ["gabinetes"],
         keyboard: ["perifericos"],
         mouse: ["perifericos"],
@@ -1297,6 +1344,409 @@ export const STORES: readonly StoreDefinition[] = [
         case: ["81-sin-fuente-de-poder", "82-con-fuente-de-poder"],
         cpu_cooler: ["92-water-cooling", "93-cpu-cooler"],
         case_fan: ["91-chassis-fan-ventiladores"],
+        // Sin teclados ni mouse: sólo tiene un mousepad y keycaps (dic. 2026).
+        monitor: ["27-monitores"],
+      },
+    }),
+  },
+  {
+    slug: "actech",
+    name: "AC Tech",
+    url: "https://actech.cl",
+    minIntervalMs: 1000,
+    adapter: createJumpsellerAdapter({
+      baseUrl: "https://actech.cl",
+      // SKU = número de parte del fabricante (LS24D366GALXZS, 920-011783, BX8071512400).
+      sku: "mpn",
+      // El precio publicado es el de tarjeta: transferencia + 5 % (verificado en 2 fichas, 21-12-2026).
+      cashDiscount: 1 - 1 / 1.05,
+      // Sólo hay dos categorías útiles, "componentes" y "perifericos", con todo mezclado: el nombre decide.
+      title: {
+        gpu: /^tarjeta de video/i,
+        cpu: /^procesador/i,
+        motherboard: /^placa madre/i,
+        ram: /^memoria ram|m[oó]dulo de memoria/i,
+        psu: /^fuente de poder/i,
+        ssd: /^(?!.*(port[aá]til|\bcaja\b|docking)).*(\bssd\b|estado s[oó]lido|serial ata)/i,
+        cpu_cooler: /^refrigeraci[oó]n|coreliquid|masterliquid|hyper 212/i,
+        case: /^gabinete|masterbox|elite 490|^xpg (invader|valor|lander)/i,
+        keyboard: /^(?!.*(reposamu|rat[oó]n incluido)).*(teclado|keyboard)/i,
+        mouse: /^(?!.*(reposamu|alfombrilla|mouse ?pad|teclado)).*(mouse|rat[oó]n|trackball)/i,
+        monitor: /^(?!.*soporte).*\bmonitor\b/i,
+      },
+      categories: {
+        gpu: ["componentes"],
+        cpu: ["componentes"],
+        motherboard: ["componentes"],
+        ram: ["componentes"],
+        psu: ["componentes"],
+        ssd: ["componentes"],
+        cpu_cooler: ["componentes"],
+        case: ["componentes"],
+        keyboard: ["perifericos"],
+        mouse: ["perifericos"],
+        monitor: ["perifericos"],
+      },
+    }),
+  },
+  {
+    slug: "ascparts",
+    name: "ASC Parts",
+    url: "https://www.ascparts.cl",
+    minIntervalMs: 1000,
+    adapter: createJumpsellerAdapter({
+      baseUrl: "https://www.ascparts.cl",
+      // Códigos propios (SM0-242, IX-ID024LOG57); el del fabricante va en el nombre. Un solo precio, con decimales.
+      sku: "internal",
+      // Sus categorías de teclados son repuestos de notebook. "Monitor" también trae pantallas interactivas de sala.
+      title: {
+        keyboard: /^(?!.*(funda|alfombrilla|studio series|mouse|rat[oó]n)).*(teclado|keyboard)/i,
+        mouse: /^(?!.*(pad\b|alfombrilla|reposa|apoya|teclado|keyboard)).*(mouse|trackball)/i,
+        monitor: /^(?!.*(interactiv|viewboard|LH\d\d|port[aá]til)).*("|monitor)/i,
+      },
+      categories: {
+        cpu: ["componentes-pc-procesadores"],
+        motherboard: ["componentes-pc-placas-madre"],
+        keyboard: ["computadores-accesorios-computacion"],
+        mouse: ["computadores-accesorios-computacion"],
+        monitor: ["monitor-tv-y-proyectores-tv/monitor"],
+      },
+    }),
+  },
+  {
+    slug: "fantech",
+    name: "Fantech Esports",
+    url: "https://www.fantechesports.cl",
+    minIntervalMs: 1000,
+    adapter: createJumpsellerAdapter({
+      baseUrl: "https://www.fantechesports.cl",
+      // Tienda oficial de la marca: su SKU es el modelo con el color (X17-WH), y muchos vienen vacíos.
+      sku: "mpn",
+      title: {
+        keyboard: /^(?!.*keycaps).*teclado/i,
+        mouse: /^(?!.*(mouse ?pad|bungee)).*mouse/i,
+      },
+      categories: {
+        case: ["tienda/gabinetes"],
+        keyboard: ["teclados-1"],
+        mouse: ["mouse"],
+        microphone: ["tienda/microfonos"],
+      },
+    }),
+  },
+  {
+    slug: "centraltech",
+    name: "Central Tech",
+    url: "https://centraltech.cl",
+    minIntervalMs: 1000,
+    adapter: createWooCommerceAdapter({
+      baseUrl: "https://centraltech.cl",
+      // Prefijo propio + número de parte (CTMNHPB0BU9UT); el del fabricante va entre paréntesis en el nombre.
+      sku: "internal",
+      // La ficha muestra tarjeta y transferencia, 5 % menos (verificado en 2 fichas, 21-12-2026).
+      cashDiscount: 0.05,
+      categories: {
+        ram: ["memorias-ram"],
+        ssd: ["ssd"],
+        keyboard: ["teclados"],
+        mouse: ["mouse"],
+        microphone: ["microfonos"],
+        monitor: ["monitores-y-proyectores"],
+      },
+    }),
+  },
+  {
+    slug: "scglobal",
+    name: "SC Global",
+    url: "https://scglobal.cl",
+    minIntervalMs: 1000,
+    adapter: createPrestaShopAdapter({
+      baseUrl: "https://scglobal.cl",
+      // Prefijo propio + número de parte (CSAMO-LS22D300GALXZS). Un solo precio (verificado en 2 fichas, 21-12-2026).
+      reference: "internal",
+      categories: {
+        keyboard: ["teclados-60"],
+        mouse: ["mouse-62"],
+        monitor: ["monitores-17"],
+      },
+    }),
+  },
+  {
+    slug: "opcstore",
+    name: "OPC Store",
+    url: "https://www.opcstore.cl",
+    // Shopify: por el relay, igual que Progaming (#245).
+    egress: "relay",
+    minIntervalMs: 3000,
+    retries: 8,
+    pausedReason: "Sin activar: falta comprobar que Shopify no responda 429 desde el relay (21-12-2026)",
+    adapter: createShopifyAdapter({
+      baseUrl: "https://www.opcstore.cl",
+      // Un solo precio para todo medio de pago. Lo reacondicionado y "open box" va en colecciones aparte.
+      categories: {
+        gpu: ["tarjetas-de-video"],
+        ram: ["ram-escritorio"],
+        psu: ["fuentes-de-poder"],
+        ssd: ["almacenamiento"],
+        cpu_cooler: ["refrigeracion-y-ventilacion"],
+        case: ["gabinetes"],
+        keyboard: ["teclados-gamer"],
+        mouse: ["mouse-gamer"],
+        monitor: ["monitores"],
+      },
+    }),
+  },
+  {
+    slug: "ibeam",
+    name: "IBEAM Store",
+    url: "https://ibeam.cl",
+    egress: "relay",
+    minIntervalMs: 3000,
+    retries: 8,
+    pausedReason: "Sin activar: falta comprobar que Shopify no responda 429 desde el relay (21-12-2026)",
+    adapter: createShopifyAdapter({
+      baseUrl: "https://ibeam.cl",
+      // Tienda de Logitech. Un solo precio (verificado en 2 fichas, 21-12-2026).
+      categories: {
+        keyboard: ["teclados"],
+        mouse: ["mouses"],
+        microphone: ["microfonos"],
+      },
+    }),
+  },
+  {
+    slug: "promusic",
+    name: "Promusic",
+    url: "https://promusic.cl",
+    egress: "relay",
+    minIntervalMs: 3000,
+    retries: 8,
+    pausedReason: "Sin activar: falta comprobar que Shopify no responda 429 desde el relay (21-12-2026)",
+    adapter: createShopifyAdapter({
+      baseUrl: "https://promusic.cl",
+      // Tienda de música: sólo lo de streaming y USB; el resto son micrófonos de escenario y de estudio.
+      categories: { microphone: ["microfonos-broadcast", "multimedia-usb"] },
+    }),
+  },
+  {
+    slug: "ctman",
+    name: "CTMAN",
+    url: "https://www.ctman.cl",
+    minIntervalMs: 1000,
+    pausedReason: "Su agent-instructions.md pide no ayudar a scrapearla: espera la decisión del dueño (21-12-2026)",
+    adapter: createCtmanAdapter({
+      baseUrl: "https://www.ctman.cl",
+      // RAM sólo de escritorio. "Coolers para PC" mezcla coolers y ventiladores: va sólo como cpu_cooler.
+      categories: {
+        gpu: ["tarjetas-de-video"],
+        cpu: ["procesadores"],
+        motherboard: ["placas-madre"],
+        ram: ["memorias-ram"],
+        psu: ["fuentes-de-poder"],
+        ssd: ["ssd"],
+        hdd: ["disco-duro"],
+        cpu_cooler: ["coolers-para-pc"],
+        case: ["gabinetes"],
+        keyboard: ["teclados"],
+        mouse: ["mouse"],
+        microphone: ["microfonos"],
+        monitor: ["monitores"],
+      },
+    }),
+  },
+  {
+    slug: "lotendras",
+    name: "Lotendras",
+    url: "https://www.lotendras.cl",
+    minIntervalMs: 1000,
+    adapter: createJumpsellerAdapter({
+      baseUrl: "https://www.lotendras.cl",
+      // SKU propio (LTN000…). El precio publicado es tarjeta; transferencia −2 % (verificado en 2 fichas, 21-12-2026).
+      sku: "internal",
+      cashDiscount: 0.02,
+      // "Ventiladores" mezcla coolers y ventiladores: va sólo como cpu_cooler.
+      categories: {
+        gpu: ["componentes-y-perifericos/tarjetas-de-video"],
+        cpu: ["componentes-y-perifericos/procesadores"],
+        motherboard: ["componentes-y-perifericos/placa-madre"],
+        ram: ["componentes-y-perifericos/memorias/memoria-ram-dimm"],
+        psu: ["fuentes-de-poder"],
+        ssd: ["ssd-unidades-de-estado-solido"],
+        cpu_cooler: ["componentes-y-perifericos/ventiladores"],
+        case: ["gabinetes"],
+        keyboard: ["componentes-y-perifericos/teclados"],
+        mouse: ["componentes-y-perifericos/mouse"],
+        monitor: ["monitores"],
+      },
+    }),
+  },
+  {
+    slug: "techbox",
+    name: "Techbox",
+    url: "https://www.techbox.cl",
+    minIntervalMs: 1000,
+    adapter: createWooCommerceAdapter({
+      baseUrl: "https://www.techbox.cl",
+      sku: "mpn",
+      // Tarjeta +5 % (verificado en 2 fichas, 21-12-2026).
+      cardMarkup: 0.05,
+      categories: {
+        cpu: ["procesadores"],
+        motherboard: ["placas-para-amd", "placas-para-intel"],
+        ram: ["memorias-desktops"],
+        psu: ["fuentes-de-poder"],
+        ssd: ["discos-ssd-m2"],
+        hdd: ["discos-duros-internos"],
+        cpu_cooler: ["coolers-y-ventiladores-computacion"],
+        case: ["gabinetes"],
+        keyboard: ["teclados"],
+        mouse: ["mouse"],
+        monitor: ["monitores"],
+      },
+    }),
+  },
+  {
+    slug: "esalepc",
+    name: "EsalePC",
+    url: "https://www.esalepc.cl",
+    minIntervalMs: 1000,
+    adapter: createWooCommerceAdapter({
+      baseUrl: "https://www.esalepc.cl",
+      // SKU propio (CP526ITL01). Tarjeta +3,44 % (verificado en 3 fichas, 21-12-2026).
+      sku: "internal",
+      cardMarkup: 0.0344,
+      // Sin GPU, gabinetes ni refrigeración: esas categorías no tienen stock.
+      categories: {
+        cpu: ["procesadores"],
+        motherboard: ["placa-madre-esalepc"],
+        ram: ["memorias-ram-esalepc"],
+        psu: ["fuentes-de-poder"],
+        ssd: ["ssd-esalepc"],
+        hdd: ["hdd-esalepc"],
+        keyboard: ["teclados-y-teclados-de-numeros"],
+        mouse: ["ratones"],
+        microphone: ["microfonos"],
+        monitor: ["monitores"],
+      },
+    }),
+  },
+  {
+    slug: "prafer",
+    name: "Prafer",
+    url: "https://prafer.cl",
+    minIntervalMs: 1000,
+    adapter: createWooCommerceAdapter({
+      baseUrl: "https://prafer.cl",
+      // SKU numérico propio. `price` es tarjeta; transferencia −5 % (verificado en 2 fichas, 21-12-2026).
+      sku: "internal",
+      cashDiscount: 0.05,
+      // Sin hdd ni ram: sólo usados y accesorios. "Refrigeración" mezcla coolers y ventiladores: va como cpu_cooler.
+      categories: {
+        gpu: ["tarjetas-de-video"],
+        cpu: ["procesadores"],
+        motherboard: ["placas-madre"],
+        psu: ["fuentes-de-poder"],
+        ssd: ["discos-ssd"],
+        cpu_cooler: ["refrigeracion-y-ventilacion"],
+        case: ["gabinetes"],
+        monitor: ["pantallas-y-monitores"],
+      },
+    }),
+  },
+  {
+    slug: "tecno-master",
+    name: "Tecno Master",
+    url: "https://tecno-master.cl",
+    minIntervalMs: 1000,
+    adapter: createWooCommerceAdapter({
+      baseUrl: "https://tecno-master.cl",
+      // El SKU mezcla números de parte y códigos propios ("9614-M"). Tarjeta +3 % (verificado en 3 fichas, 21-12-2026).
+      sku: "internal",
+      cardMarkup: 0.03,
+      categories: {
+        gpu: ["tarjetas-de-video"],
+        cpu: ["procesadores-hardware-productos"],
+        motherboard: ["placas-madres"],
+        ram: ["memorias-ram-hardware-productos"],
+        psu: ["fuentes-de-poder"],
+        ssd: ["discos-estado-solido-sdd"],
+        cpu_cooler: ["refrigeracion-ventiladores-hardware-productos"],
+        case: ["gabinetes-hardware-productos"],
+        keyboard: ["teclados-perifericos-productos"],
+        mouse: ["mouse-perifericos-productos"],
+        microphone: ["microfonos-y-streaming"],
+        monitor: ["monitores-perifericos-productos"],
+      },
+    }),
+  },
+  {
+    slug: "chilepc",
+    name: "Chile PC",
+    url: "https://chilepc.cl",
+    minIntervalMs: 1000,
+    adapter: createWooCommerceAdapter({
+      baseUrl: "https://chilepc.cl",
+      // Sin SKU. Un solo precio (verificado en 2 fichas, 21-12-2026).
+      sku: "internal",
+      categories: {
+        gpu: ["tarjetas-graficas"],
+        cpu: ["procesadores"],
+        motherboard: ["tarjetas-madre"],
+        ram: ["memorias"],
+        psu: ["fuentes-de-poder"],
+        ssd: ["discos-ssd"],
+        cpu_cooler: ["refrigeracion-cpu", "ventiladores-pc"],
+        case: ["gabinetes"],
+        keyboard: ["mouses-y-teclados"],
+        mouse: ["mouses-y-teclados"],
+        monitor: ["monitores"],
+      },
+    }),
+  },
+  {
+    slug: "megadrive",
+    name: "MegaDrive",
+    url: "https://megadrivestore.cl",
+    minIntervalMs: 1000,
+    adapter: createPrestaShopAdapter({
+      baseUrl: "https://megadrivestore.cl",
+      // Referencia propia ("0955"). Tarjeta +5 % (verificado en 2 fichas, 21-12-2026).
+      reference: "internal",
+      cardMarkup: 0.05,
+      categories: {
+        gpu: ["59-tarjetas-graficas"],
+        cpu: ["138-procesadores"],
+        motherboard: ["137-placas-madre"],
+        ram: ["140-ddr4", "141-ddr5"],
+        psu: ["85-fuentes-de-poder"],
+        ssd: ["77-discos-ssd"],
+        cpu_cooler: ["89-refrigeracion-liquida", "90-refrigeracion-por-aire"],
+        case: ["94-gabinetes"],
+        case_fan: ["92-ventiladores"],
+      },
+    }),
+  },
+  {
+    slug: "compratecno",
+    name: "CompraTecno",
+    url: "https://compratecno.cl",
+    minIntervalMs: 1000,
+    adapter: createPrestaShopAdapter({
+      baseUrl: "https://compratecno.cl",
+      // Referencia = número de parte o UPC del fabricante. Un solo precio, con decimales (verificado en 2 fichas, 21-12-2026).
+      reference: "mpn",
+      // Sin GPU (agotadas) ni gabinetes (son racks). "Teclado mouse" los mezcla: normalize aparta lo que no es.
+      categories: {
+        cpu: ["687-procesadores"],
+        motherboard: ["691-placas-madre"],
+        ram: ["693-memorias"],
+        psu: ["709-fuentes-de-poder"],
+        ssd: ["745-ssd-internos"],
+        hdd: ["690-discos-duros-internos"],
+        cpu_cooler: ["700-ventiladores-y-sistemas-de-enfriamiento"],
+        keyboard: ["307-teclado-mouse"],
+        mouse: ["307-teclado-mouse"],
+        monitor: ["723-monitores"],
       },
     }),
   },

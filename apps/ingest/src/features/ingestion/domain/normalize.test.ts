@@ -204,6 +204,7 @@ describe("categorías contaminadas", () => {
     expect(reason("case_fan", "Ventilador ARGB 120mm para gabinete Mid Tower")).toBe("ok");
     expect(reason("case_fan", "Ventilador 140mm torre gamer")).toBe("ok");
     expect(reason("ssd", "SSD Kingston Fury Renegade 1TB NVMe M.2 con disipador")).toBe("ok");
+    expect(reason("ssd", "SSD Kingston Fury Renegade G5 1TB NVMe M.2 con caché DDR4")).toBe("ok");
     expect(reason("case_fan", "Ventilador Gabinete 140mm ARCTIC P14 SLIM PWM PST con Cable Splitter")).toBe("ok");
     expect(reason("case_fan", "Ventilador Gabinete 140mm ARCTIC P14 PWM PST, con Splitter")).toBe("ok");
     expect(reason("case", "Gabinete Clio Rackmount 2U RY2U350-ATX (MicroATX/ITX, 2 Ventiladores, Negro)")).toBe("ok");
@@ -308,6 +309,10 @@ describe("teclados y mouses", () => {
       "mouse",
     );
     expect(cheap).toMatchObject({ ok: false, reason: "price:out_of_range" });
+    const at = (category: "gpu" | "psu", title: string, price: number) =>
+      normalizeOffer({ ...base, category, title, mpn: null, priceCash: price, priceCard: price }, category).ok;
+    expect(at("gpu", "TARJETA DE VIDEO MSI N210 1GB DDR3", 39_690)).toBe(true);
+    expect(at("psu", "Fuente de Poder Xtech de 500W ATX", 13_490)).toBe(true);
   });
 });
 
@@ -357,6 +362,8 @@ describe("monitores", () => {
     "Monitor Samsung Odyssey G5 32 pulgadas 165Hz",
     "Monitor AOC 24G2SP 23,8 IPS 165Hz con parlantes",
     "Monitor Xiaomi para Notebook y PC 27 IPS",
+    "Gigabyte Monitor Gamer 27 Pulgadas M27F 144Hz 1ms KVM USB-C Altura Regulable",
+    'MONITOR SAMSUNG SMART MONITOR M8 32" 4K UHD - 60HZ - 4MS- SMART TV',
   ])("de escritorio pasa: %s", (title) => {
     expect(reason(title)).toBe("ok");
   });
@@ -364,7 +371,9 @@ describe("monitores", () => {
   test.each([
     "Monitor Portátil ASUS ZenScreen MB16AC 15,6 USB-C",
     'Smart TV Samsung 50" Crystal UHD',
+    "Switch KVM HDMI 2 puertos para monitor",
     "Soporte Brazo para Monitor 17 a 32 pulgadas",
+    '17" a 32" SOPORTE MONITOR DUAL MSI MAG MT201',
     "Monitores de Estudio KRK Rokit 5 G4 (par)",
     "Proyector Epson PowerLite",
   ])("fuera de alcance va a cuarentena: %s", (title) => {

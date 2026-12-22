@@ -36,6 +36,8 @@ export interface WooCommerceConfig {
   /** Taxonomía de un atributo (`pa_…`): los slugs de `categories` son términos de ese atributo, no categorías. Para
    * tiendas con todos los componentes en una categoría plana y el tipo en un atributo (Notebooksya). */
   attribute?: string;
+  /** Con `attribute`: categorías cuyos slugs sí son categorías normales de la tienda. */
+  plainCategories?: readonly Category[];
   /** SKU de productos que no son ofertas reales (Trulu publica las piezas de sus PC armados, `…-PC`, a precio de costo). */
   skipSku?: RegExp;
   perPage?: number;
@@ -85,9 +87,10 @@ export function createWooCommerceAdapter(config: WooCommerceConfig): StoreAdapte
       const slugs = config.categories[category] ?? [];
       for (const slug of slugs) {
         for (let page = 1; page <= maxPages; page++) {
-          const filter = config.attribute
-            ? `attributes[0][attribute]=${config.attribute}&attributes[0][slug][]=${encodeURIComponent(slug)}&`
-            : `category=${encodeURIComponent(slug)}&`;
+          const filter =
+            config.attribute && !config.plainCategories?.includes(category)
+              ? `attributes[0][attribute]=${config.attribute}&attributes[0][slug][]=${encodeURIComponent(slug)}&`
+              : `category=${encodeURIComponent(slug)}&`;
           // Con "ocultar agotados" la Store API omite los agotados: sin pedirlos, una categoría agotada entera llega
           // vacía, la corrida falla por el resguardo y lo que teníamos sigue con stock (Dazbog, RAM, 16-10-2026).
           const url = `${config.baseUrl}/wp-json/wc/store/v1/products?${filter}${STOCK_STATUSES}per_page=${perPage}&page=${page}`;

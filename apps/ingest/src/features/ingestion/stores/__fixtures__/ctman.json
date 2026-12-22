@@ -1,0 +1,106 @@
+{
+  "x3d": {
+    "id": 583151,
+    "url": "https://www.ctman.cl/products/amd-ryzen-5-7600x3d-4-7ghz",
+    "slug": "amd-ryzen-5-7600x3d-4-7ghz",
+    "name": "Procesador AMD Ryzen 5 7600X3D, 6 núcleos, 12 hilos, hasta 4.7GHz, AM5, 96MB L3",
+    "price": 314520,
+    "blocked": false,
+    "vendor": {
+      "name": "AMD"
+    },
+    "description": "<p>El AMD Ryzen 5 7600X3D es un procesador de escritorio para gaming basado en la arquitectura Zen 4 y la plataforma AM5. Sus 6 núcleos, 12 hilos y 96 MB de caché L3 con tecnología AMD 3D V-Cache permiten mantener una respuesta ágil en juegos y cargas que se benefician de una gran memoria caché.</p>",
+    "images": [
+      {
+        "src": {
+          "large": "https://r.bolder.run/4184/large/1110560-583151_01_amd_ryzen_5_7600x3d_caja.webp"
+        }
+      },
+      {
+        "src": {
+          "large": "https://r.bolder.run/4184/large/1110561-583151_02_amd_ryzen_5_7600x3d_procesador.webp"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "available": true,
+        "online_stock": 23
+      }
+    ],
+    "attributes": [
+      {
+        "name": "Mpn",
+        "slug": "mpn",
+        "value": "100-100001721WOF"
+      },
+      {
+        "name": "EAN",
+        "slug": "ean",
+        "value": 730143317160
+      },
+      {
+        "name": "Modelo comercial",
+        "slug": "modelo-comercial",
+        "value": "Ryzen 5 7600X3D"
+      },
+      {
+        "name": "Socket",
+        "slug": "socket",
+        "value": "AM5"
+      }
+    ]
+  },
+  "i3": {
+    "id": 519760,
+    "url": "https://www.ctman.cl/products/procesador-intel-core-i3-12100f-4-nucleos-8-hilos-cache-de-12-mb-hasta-4-30-ghz",
+    "slug": "procesador-intel-core-i3-12100f-4-nucleos-8-hilos-cache-de-12-mb-hasta-4-30-ghz",
+    "name": "Procesador Intel® Core i3-12100F, 4-núcleos, 8-hilos, caché de 12 MB, hasta 4,30 GHz",
+    "price": 114150,
+    "blocked": false,
+    "vendor": {
+      "name": "INTEL"
+    },
+    "description": "¡Presentamos la nueva generación de procesadores Intel® Core™ i3 de 12ᵃ Generación! El procesador Intel® Core™ i3-12100F es la solución perfecta para usuarios de escritorio que buscan un rendimiento impresionante y una experiencia de juego increíble. Con una velocidad de reloj turbo máxima de 4,30 GHz y una caché inteligente de 12 MB, este procesador ofrece un rendimiento superior para cualquier aplicación de PC y juego.\r\n\r\nCon la litografía Intel de 7 nm, este procesador es eficiente en energía y ofrece un bajo consumo de energía, lo que lo convierte en una excelente opción para aquellos que buscan ahorrar en costos de energía y reducir su huella de carbono. Además, el i3-12100F cuenta con tecnologías avanzadas como Intel® Turbo Boost 2.0 y Intel® Hyper-Threading, que optimizan el rendimiento para tareas intensas de procesamiento de datos.\r\n\r\nLa memoria máxima de 128 GB, que se adapta a los tipos de memoria DDR5 y DDR4, junto con los 2 canales de memoria y una cantidad máxima de ancho de banda de memoria de 76,8 GB/s, aseguran una experiencia de usuario fluida y sin interrupciones. Además, las opciones de expansión, como la interfaz de medios directa (DMI) 4.0 y la revisión de PCI Express 5.0 y 4.0, ofrecen una gran capacidad de expansión.\r\n\r\n¡No espere más y experimente un rendimiento y una eficiencia sin precedentes con el procesador Intel® Core™ i3-12100F de 12ᵃ Generación!\r\n\r\n**Características claves:**\r\n\r\n1. Procesador Intel Core i3 de 12ᵃ generación con 4 núcleos y 8 subprocesos para un rendimiento sólido en aplicaciones de uso diario.\r\n2. Frecuencia turbo máxima de 4,3 GHz y 12 MB de caché Intel Smart para un rendimiento más rápido y eficiente.\r\n3. Soporta hasta 128 GB de memoria DDR5 4800 MT/s o DDR4 3200 MT/s para una multitarea suave y eficiente.\r\n4. Interfaz de medios directa (DMI) de revisión 4.0, PCI Express de revisión 5.0 y 4.0 para una conectividad de alta velocidad y opciones de expansión.\r\n5. Compatible con la tecnología Intel Optane y tecnología Intel Speed Shift para una mayor eficiencia energética y un rendimiento mejorado en aplicaciones intensivas.\r\n6. Soporte para tecnología Intel VT-x para virtualización y tecnología de virtualización Intel VT-d para E/S dirigida para mejorar la seguridad y la confiabilidad.\r\n7. Diseñado para su uso en sistemas de escritorio y tabletas, con un tamaño de paquete compacto de 45.0 mm x 37.5 mm para una fácil integración en diferentes plataformas.</p>",
+    "images": [
+      {
+        "src": {
+          "large": "https://r.bolder.run/4184/large/910068-837784-19-118-357-03.jpg"
+        }
+      },
+      {
+        "src": {
+          "large": "https://r.bolder.run/4184/large/910069-837785-19-118-357-01.jpg"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "available": true,
+        "online_stock": 262
+      }
+    ],
+    "attributes": [
+      {
+        "name": "Mpn",
+        "slug": "mpn",
+        "value": "BX8071512100F"
+      },
+      {
+        "name": "Modelo comercial",
+        "slug": "modelo-comercial",
+        "value": "Intel Core i3-12100F"
+      },
+      {
+        "name": "Socket del procesador",
+        "slug": "socket-del-procesador",
+        "value": "FCLGA1700"
+      },
+      {
+        "name": "Familia del procesador",
+        "slug": "familia-del-procesador",
+        "value": "Intel Core i3 de 12.ª generación"
+      }
+    ]
+  }
+}

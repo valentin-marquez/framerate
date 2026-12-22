@@ -117,6 +117,15 @@ En muchas, `regular_price` es el **precio "antes"** tachado. Nunca debe guardars
 | SIPO Online | Jumpseller, `sku: "mpn"` (EAN del fabricante casi siempre), `cashDiscount: 0.06` | El tema calcula transferencia = precio × 0,94 sobre el precio ya con promoción. ~119 válidas, todas con stock. La categoría padre no siempre contiene a las hijas: RAM y coolers van por subcategoría. Kronos usa códigos propios y EAN con prefijo 20 |
 | Lancenter | Adaptador `prestashop`, referencia = MPN, `cashDiscount: 0.035` | PrestaShop 1.7: el JSON del listado exige `X-Requested-With` y `Accept: application/json`. ~47 válidas (~30 con stock). Sin gabinetes ni refrigeración (una sola categoría mezcla todo). Los usados van en las mismas categorías |
 | AllTec | Adaptador `alltec`: listado HTML de a 50 (`?p=N`) y una ficha por producto | PrestaShop 1.6 sin JSON. `itemprop="sku"` = MPN (82–100 %), stock en `quantityAvailable`, tarjeta "por PAGO DEBITO / CREDITO / WEBPAY" (+3,5 %). Marca sólo en el título. ~305 válidas; ~320 fichas por ciclo. Las categorías padre traen accesorios: van las subcategorías |
+| CTMAN (en pausa) | Adaptador `ctman` (plataforma Bolder): `/products.json?types=<tipo>&page=N` y `/products/<slug>.json` por producto | 21-12-2026. **En pausa:** su `agent-instructions.md` pide no ayudar a scrapearla; se activa con su permiso o por decisión del dueño. MPN 71 a 100 % y unidades en el JSON de la ficha; tarjeta +6 %. 227 componentes y 364 monitores y periféricos, todos con stock. ~680 fichas la primera vez; después sólo las que cambian de precio o les toca el repaso diario. `price: 0` es "sólo cotización" |
+| CompraTecno | Adaptador `prestashop`, referencia = MPN o UPC, un solo precio | 21-12-2026. 456 componentes válidos (140 con stock), más monitores, mouse y teclados. Sin GPU (agotadas) ni gabinetes (racks) |
+| Prafer | WooCommerce, `sku: "internal"`, `cashDiscount: 0.05` | 21-12-2026. 725 componentes válidos (274 con stock, "Bodega Web" de 24 a 48 h). Casi sin MPN y con GPU de generaciones anteriores a precio alto. Lo usado lo dice el título y va a cuarentena |
+| Lotendras | Jumpseller, `sku: "internal"`, `cashDiscount: 0.02` | 21-12-2026. 180 componentes y 120 periféricos y monitores, casi todos con stock. Recicla fichas: la URL puede nombrar otro producto y algún código de barras no corresponde (un cooler genérico con un UPC ajeno) |
+| EsalePC | WooCommerce, `sku: "internal"`, tarjeta +3,44 % | 21-12-2026. 89 componentes y 159 periféricos y monitores, todos con stock. El MPN sale de la descripción (75 a 89 % en CPU, SSD y fuentes) |
+| Techbox | WooCommerce, `sku: "mpn"`, tarjeta +5 % | 21-12-2026. 877 válidas casi todas con MPN, la mayoría agotadas: 46 componentes y 113 periféricos y monitores con stock |
+| Tecno Master | WooCommerce, `sku: "internal"` (mezcla MPN y códigos propios), tarjeta +3 % | 21-12-2026: la web volvió. El MPN va entre corchetes en el título. 842 válidas, 77 con stock |
+| Chile PC | WooCommerce, sin SKU, un solo precio | 21-12-2026. 253 válidas, 68 con stock |
+| MegaDrive | Adaptador `prestashop`, referencia interna, tarjeta +5 % | 21-12-2026. 118 componentes, 77 con stock |
 
 Para evaluar una tienda antes de activarla: `bun run --cwd apps/ingest dry-run <tienda> [categoría]` (crawl real +
 `normalizeOffer`, sin base): reporta cobertura de MPN, GTIN, marca y precios, marcas fuera del diccionario y la
@@ -137,7 +146,7 @@ cuarentena por motivo.
 | 9 | ~~PC Express~~ | 519 | Integrada | JSON-LD con MPN y marca |
 | 10 | ~~NotebookStore y otras Jumpseller~~ | 389 + | Integradas (adaptador `jumpseller`) | Después sirve para Thundertech, Tecnocam, Valrod y V Gamers |
 | 11 | ~~MyBox, Todoclick, TYT Gamer~~ | 150 + 38 + 28 | Integradas (adaptador `prestashop`) | AllTec descartada: PrestaShop 1.6 sin JSON y casi sin componentes |
-| 12 | WooCommerce chicas con MPN | — | Configuración | Integradas Nuevatec, CCLink y Progaming; quedan DazBog (vende usados), Tecno Master y Tecno Shopping (en pausa) |
+| 12 | WooCommerce chicas con MPN | — | Configuración | Integradas Nuevatec, CCLink y Progaming; quedan DazBog (vende usados), Tecno Shopping (en pausa); Tecno Master se integró el 21-12-2026 |
 | 13 | ~~Wei, Eylstore, Tecno Saga~~ | 170 + 147 + 145 | Parsers HTML | Integradas (oct. 2026): ver la tabla de adaptadores |
 | 14 | El resto | — | — | SKU interno, títulos pobres o usados |
 
@@ -147,15 +156,16 @@ cuarentena por motivo.
 - TYT Gamer: pausada (`pausedReason` en el registro). Desde el 01-10-2026 responde 403 a todas las corridas desde Workers; desde una red residencial respondía 200. No se cambia el user agent para pasar el bloqueo. 10-10-2026: a través del relay (#154) el listado PrestaShop responde 200 a `FramerateBot`; despausada con `egress: "relay"` (#81). Catálogo chico (~60 componentes).
 - KDTEC: la Store API respondió a las 3 primeras peticiones y después cortó la conexión TCP (sin 403 ni 429; ¿límite por IP o servidor sobrecargado?). Reintentar otro día con `perPage` 20 y una petición cada 5 s; su robots.txt pide no rastrear filtros. Hay que leer la marca del atributo "Marca".
 - Tecno Shopping: el adaptador funciona (con `www` y desde una red residencial: 43 ofertas válidas), pero desde un Worker el captcha de SiteGround responde con un meta refresh a `/.well-known/sgcaptcha/` (HTML con 200, y el crawl falla con "Unexpected token <"). Es un bloqueo anti-bot por IP de Cloudflare: no se evade. Pausada con `pausedReason` el 05-10-2026. 10-10-2026: a través del relay (#154) la Store API responde 200 con `FramerateBot`; tiene `egress: "relay"` y se despausó con el relay en producción.
-- Tecno Master: la ficha muestra la tarjeta más barata que la transferencia (4.495.621 contra 4.616.610); aclarar antes de integrar. Oct. 2026: su web está "en construcción" (`Retry-After: 86400`) y no se ve la ficha; la Store API sí responde (364 productos), con `brands` vacío (marca sólo en el título). 10-10-2026: la Store API sigue respondiendo (~134 válidas, MPN 76–100 %) pero las fichas siguen "en construcción": configuración lista, activar cuando vuelva la web.
+- Tecno Master: la ficha muestra la tarjeta más barata que la transferencia (4.495.621 contra 4.616.610); aclarar antes de integrar. Oct. 2026: su web está "en construcción" (`Retry-After: 86400`) y no se ve la ficha; la Store API sí responde (364 productos), con `brands` vacío (marca sólo en el título). 10-10-2026: la Store API sigue respondiendo (~134 válidas, MPN 76–100 %) pero las fichas siguen "en construcción": configuración lista, activar cuando vuelva la web. 21-12-2026: integrada; en 3 fichas la tarjeta es 3 % más cara que la transferencia.
 - Fiestalan: su robots.txt prohíbe toda URL con `?` (incluida la Store API) y pide `Crawl-delay: 60` y 6 peticiones por hora (10-10-2026). 11-10-2026: integrada igual por decisión del dueño, con 5 s entre peticiones.
 - Notebooksya: integrada el 11-10-2026 filtrando por atributo (~150 componentes con stock).
 - Xtreme Components (11-10-2026): casi todo agotado, usado u "open box"; las GPU nuevas son preventa y el SKU viene vacío. No se integra. Tarjeta +3,5 % (Mercado Pago), no precio único.
 - Sondeo de tiendas fuera de SoloTodo (11-10-2026), descartadas: CompuElite (Jumpseller; casi todo PC armados y combos, un solo componente suelto), PCMod (sólo PC armados), HyperPC (sus "componentes" son opciones genéricas del configurador), ShopBox (bazar, ~5 componentes con stock), DESIT (Shopify, ~10 componentes, sin SKU ni código de barras; la transferencia va en `compare_at_price`) y Sistemax (OpenCart 3; de ~450 componentes, ~9 de cada 10 son importación a 7 o 14 días). Progaming justificó el adaptador Shopify (`stores/shopify.ts`, #231); CSByte y DESIT (≈ 45 componentes) quedan como configuración, con la transferencia de DESIT en `compare_at_price` por resolver.
 - KDTEC (11-10-2026): la Store API sigue sin responder (timeout de 25 s). Tecno Master: la web sigue "en construcción".
 - AllTec: PrestaShop 1.6 (no devuelve JSON). 11-10-2026: integrada con un adaptador HTML (~305 válidas).
+- Sondeo de tiendas de componentes (21-12-2026), sin integrar: Smartecno (Shopify, ~25 SSD, HDD y RAM; el resto son baterías de notebook) y CSByte (Shopify, ~30 componentes mezclados con usados) quedan como configuración posible. Descartadas: VyT Computación (~10 componentes con stock), CampCom (API propia con token, 25 ofertas), Tokyo Store (PC armados y periféricos), Bip (HTML propio, sin nombres en el listado), Gestión y Equipos (CCTV y servidores), Casa Royal (20 ofertas), Mr Click y Tokstock (bazar), GSM Pro (tienda no disponible, 423), Ingtech (servicios) y Arlekeybits (mexicana).
 
-**Fuera de alcance mientras sólo haya `fetch`:** Winpy, SP Digital, CTMAN y Nice One. Winpy tiene el catálogo más
+**Fuera de alcance mientras sólo haya `fetch`:** Winpy, SP Digital y Nice One (CTMAN dejó de bloquear, 21-12-2026). Winpy tiene el catálogo más
 grande: conviene probarla desde el Worker antes de descartarla, y si también bloquea, es la primera candidata para
 Browser Rendering.
 
@@ -179,7 +189,7 @@ a las del 30-09 donde se contradicen.
 | 4 | KDTEC (303) | La Store API respondió a dos peticiones y la tercera (categorías) se colgó 60 s, como el 30-09 | Integrada el 19-10-2026: el corte era a la red residencial, no a los Workers |
 | 5 | CSByte (22) | Shopify con `/products.json` abierto desde el Worker: 11 RAM y 24 de almacenamiento, el resto notebooks y periféricos | Adaptador Shopify chico; poco volumen |
 | | Gestión y Equipos | Shopify abierto, pero vende CCTV y citofonía: no sirve | No integrar |
-| | CTMAN | `www.ctman.cl/products.json` responde, pero sólo 24 accesorios; el catálogo de componentes no está ahí | No integrar por ahora |
+| | CTMAN | `www.ctman.cl/products.json` responde, pero sólo 24 accesorios; el catálogo de componentes no está ahí | Integrada el 21-12-2026: `?types=` filtra el catálogo completo |
 
 ### Las que necesitan navegador, y qué pasó con Browser Rendering
 
@@ -209,6 +219,38 @@ pasa los captchas de SiteGround y la protección básica de Cloudflare, pero no 
 bloqueo por IP (TYT Gamer). Lo que justifica hoy es SP Digital. Antes de usarlo en producción: medir los minutos
 incluidos en el plan y el costo por hora de navegador, y decidir si va como binding en `framerate-ingest` (puppeteer)
 o por REST desde el adaptador.
+
+## Periféricos y monitores (21-12-2026)
+
+Tiendas nuevas (precios comparados con la ficha en dos productos de cada una):
+
+| Tienda | Configuración | Notas |
+|---|---|---|
+| AC Tech | Jumpseller, `sku: "mpn"`, `cashDiscount: 1 − 1/1,05` | Todo mezclado en "componentes" y "perifericos": el nombre decide (`title`). 67 monitores, 22 mouse y ~110 componentes, casi todos con MPN. Entrega diferida de 48 h |
+| ASC Parts | Jumpseller, `sku: "internal"`, un solo precio | 166 monitores (la mitad con stock), 114 mouse y 15 teclados; 63 CPU y 41 placas (27 y 25 con stock). Sus categorías de teclados son repuestos de notebook: no se usan |
+| Central Tech | WooCommerce, `sku: "internal"` (prefijo + MPN), `cashDiscount: 0.05` | 41 monitores, 15 teclados, 14 mouse, 2 micrófonos, 6 RAM, 6 SSD |
+| Fantech Esports | Jumpseller, `sku: "mpn"`, un solo precio | Tienda de la marca: 49 mouse, 22 teclados, 8 gabinetes, 2 micrófonos. La ficha trae la promoción que el MCP calla (−30 %) |
+| SC Global | PrestaShop, referencia interna (prefijo + MPN), un solo precio | 25 monitores, 14 mouse, 4 teclados |
+| OPC Store, IBEAM Store, Promusic (por el relay) | Shopify, un solo precio | **Configuradas y sin activar** (`pausedReason`). Shopify limita por IP entre todas sus tiendas, y el relay ya sostiene Dust2 y Progaming: el sondeo del 21-12-2026 dejó en 429 la IP de la casa y la de los Workers por más de 20 min. OPC Store, con el listado guardado: 39 monitores, 15 teclados, 13 mouse y 36 componentes. IBEAM (Logitech): 89 mouse, 47 teclados y 3 micrófonos en el listado. Promusic: ~30 micrófonos de streaming y USB |
+
+Categorías sumadas a tiendas integradas: monitor y micrófono en PC Factory, MyShop, Sandos, Todoclick, PC Express y
+Notebooksya (que además suma teclado y mouse); las cuatro de periféricos en Tecnomas; monitor, micrófono, disipador y
+ventilador en Winpy; monitor en AllTec.
+
+- Tecnomas: un nombre de categoría que no reconoce devuelve el catálogo entero (~12.000 productos). Los periféricos van
+  por ruta (`/categorias/monitores/monitores`).
+- Winpy: `skip` descarta por slug lo que iría a cuarentena, porque cada ficha cuesta 6 s en todas las corridas.
+- TYT Gamer: "Monitores y proyectores" sólo tenía un PC armado. CCLink no tiene categoría de monitores; AllTec sólo tiene un
+  mousepad y keycaps; Bookcomputer no vende teclados ni mouse.
+
+Descartadas:
+
+- **Anti-bot o 403:** Nice One, ASUS Store, Travel Tienda, Alca Plus (Store API bloqueada).
+- **Sin adaptador:** Dreamtec y LOi (plataforma propia), Weplay (Magento), Audiomúsica y Casa Royal (VTEX), CNAVA y
+  Tecno-Site (WooCommerce sin Store API).
+- **Poco catálogo:** Acer Store (6 monitores), Prismo (~10 teclados Keychron, sin marca ni SKU en la mitad), CompuElite
+  (4 monitores), Kronos Gaming, Gaming House, Vantek.
+- **Usados o repuestos:** Digitek (seminuevos), BackOnline (teclados de notebook). LifeMax: colecciones desordenadas.
 
 ## Anexo: las 56 tiendas evaluadas
 

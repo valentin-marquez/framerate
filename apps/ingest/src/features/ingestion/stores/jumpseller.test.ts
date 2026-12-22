@@ -106,6 +106,20 @@ describe("adaptador Jumpseller", () => {
     ]);
   });
 
+  test("con `title`, lo que no calza en el nombre se salta sin pedir su ficha", async () => {
+    const adapter = createJumpsellerAdapter({
+      baseUrl: "https://tienda.example",
+      sku: "mpn",
+      perPage: 2,
+      title: { psu: /atlas 750/i },
+      categories: { psu: ["hardware/fuentes-de-poder"] },
+    });
+    const { ctx, fichas } = fakeContext();
+    const offers = await Array.fromAsync(adapter.crawlCategory("psu", ctx));
+    expect(fichas).toEqual(["https://valrod.cl/fuente-de-poder-cougar-atlas-750"]);
+    expect(offers.map((o) => o.externalId)).toEqual(["25422286"]);
+  });
+
   test("omite, sin pedir su ficha, los productos de una categoría excluida", async () => {
     const adapter = createJumpsellerAdapter({
       baseUrl: "https://tienda.example",

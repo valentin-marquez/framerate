@@ -17,6 +17,8 @@ export interface WinpyConfig {
   baseUrl: string;
   /** Categoría Framerate → rutas de categoría de la tienda ("partes-y-piezas/tarjetas-graficas"). */
   categories: Partial<Record<Category, readonly string[]>>;
+  /** Slugs que no se piden: lo que va a cuarentena no queda guardado y gastaría una ficha (6 s) en cada corrida. */
+  skip?: Partial<Record<Category, RegExp>>;
   /** Reloj para el repaso diario de fichas (tests). */
   now?: () => number;
 }
@@ -40,7 +42,7 @@ export function createWinpyAdapter(config: WinpyConfig): StoreAdapter {
           }
 
           for (const { slug, priceCash } of cards) {
-            if (seen.has(slug)) continue;
+            if (seen.has(slug) || config.skip?.[category]?.test(slug)) continue;
             seen.add(slug);
             const url = `${config.baseUrl}/venta/${slug}/`;
             // Winpy deja ~12 peticiones por minuto: la ficha sólo se pide si el producto es nuevo, si cambió su precio

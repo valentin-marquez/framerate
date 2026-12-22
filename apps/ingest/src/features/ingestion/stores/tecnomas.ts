@@ -13,7 +13,10 @@ import { findLd, getPage, type LdNode, parseClp, refreshByPage } from "./html";
 
 export interface TecnomasConfig {
   baseUrl: string;
-  /** Categoría Framerate → nombres de categoría de la tienda. */
+  /**
+   * Categoría Framerate → nombres de categoría de la tienda, o su ruta bajo `/categorias/` si lleva "/". Ojo: un nombre
+   * que la tienda no reconoce no da error, devuelve el catálogo entero (~12.000 productos).
+   */
   categories: Partial<Record<Category, readonly string[]>>;
 }
 
@@ -25,13 +28,16 @@ export function createTecnomasAdapter(config: TecnomasConfig): StoreAdapter {
     const urls = new Set<string>();
     for (let page = 1; page <= MAX_PAGES; page++) {
       // Sólo "Nuevo": la tienda también lista caja abierta, reacondicionados y "Mejorado".
+      const byPath = name.includes("/");
       const query = new URLSearchParams({
-        categorias: `[${name}]`,
+        ...(byPath ? {} : { categorias: `[${name}]` }),
         condicion: "[Nuevo]",
         mostrar: String(PER_PAGE),
         pagina: String(page),
       });
-      const res = await ctx.http.get(`${config.baseUrl}/productos?${query}`, { accept: "text/html" });
+      const res = await ctx.http.get(`${config.baseUrl}/${byPath ? `categorias/${name}` : "productos"}?${query}`, {
+        accept: "text/html",
+      });
       await ctx.snapshot(`${name}/page-${page}.html`, res.text);
 
       const list = findLd(res.text, "ItemList");
