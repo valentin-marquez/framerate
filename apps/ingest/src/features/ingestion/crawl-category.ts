@@ -44,6 +44,8 @@ export interface CrawlResult {
   status: "succeeded" | "failed" | "skipped";
   stats: CrawlStats;
   error?: string;
+  /** El estado HTTP con que la tienda cortó la corrida, si fue eso. */
+  httpStatus?: number;
 }
 
 /**
@@ -183,7 +185,13 @@ export async function crawlCategory(
     const message = error instanceof Error ? error.message : String(error);
     await finishRun(db, runId, { status: "failed", stats, error: message, now: now() });
     log.error("crawl.failed", { error, ...stats });
-    return { runId, status: "failed", stats, error: message };
+    return {
+      runId,
+      status: "failed",
+      stats,
+      error: message,
+      httpStatus: error instanceof HttpError ? error.status : undefined,
+    };
   }
 }
 

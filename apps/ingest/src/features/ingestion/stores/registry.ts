@@ -56,7 +56,6 @@ export const STORES: readonly StoreDefinition[] = [
     // Migró de WooCommerce a Shopify el 25-11-2026. Sale por el relay igual que Progaming (#245).
     egress: "relay",
     minIntervalMs: 3000,
-    retries: 8,
     adapter: createShopifyAdapter({
       baseUrl: "https://dust2.gg",
       // Tarjeta = "Otros medios de pago", +7 % (verificado en dos fichas, 29-11-2026).
@@ -197,7 +196,6 @@ export const STORES: readonly StoreDefinition[] = [
     // responde 200 con el User-Agent del bot; con uno de navegador da 429 siempre, que fue lo que confundió en #231 (#245).
     egress: "relay",
     minIntervalMs: 3000,
-    retries: 8,
     adapter: createShopifyAdapter({
       baseUrl: "https://progaming.cl",
       // Tarjeta = transferencia / 0,94: exacto en 12 fichas de seis categorías (05-11-2026, #231).
@@ -1478,7 +1476,6 @@ export const STORES: readonly StoreDefinition[] = [
     // Shopify: por el relay, igual que Progaming (#245).
     egress: "relay",
     minIntervalMs: 3000,
-    retries: 8,
     pausedReason: "Sin activar: falta comprobar que Shopify no responda 429 desde el relay (21-12-2026)",
     adapter: createShopifyAdapter({
       baseUrl: "https://www.opcstore.cl",
@@ -1502,7 +1499,6 @@ export const STORES: readonly StoreDefinition[] = [
     url: "https://ibeam.cl",
     egress: "relay",
     minIntervalMs: 3000,
-    retries: 8,
     pausedReason: "Sin activar: falta comprobar que Shopify no responda 429 desde el relay (21-12-2026)",
     adapter: createShopifyAdapter({
       baseUrl: "https://ibeam.cl",
@@ -1520,7 +1516,6 @@ export const STORES: readonly StoreDefinition[] = [
     url: "https://promusic.cl",
     egress: "relay",
     minIntervalMs: 3000,
-    retries: 8,
     pausedReason: "Sin activar: falta comprobar que Shopify no responda 429 desde el relay (21-12-2026)",
     adapter: createShopifyAdapter({
       baseUrl: "https://promusic.cl",
@@ -1533,6 +1528,7 @@ export const STORES: readonly StoreDefinition[] = [
     name: "CTMAN",
     url: "https://www.ctman.cl",
     minIntervalMs: 1000,
+    pausedReason: "Responde 403 a los Workers desde la primera corrida (22-12-2026) y pide a los agentes no scrapearla",
     adapter: createCtmanAdapter({
       baseUrl: "https://www.ctman.cl",
       // RAM sólo de escritorio. "Coolers para PC" mezcla coolers y ventiladores: va sólo como cpu_cooler.

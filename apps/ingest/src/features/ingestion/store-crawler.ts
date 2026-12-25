@@ -51,7 +51,7 @@ export class StoreCrawler extends DurableObject<Env> {
     if (current === null || (next !== null && next < current)) await this.wakeAt(next);
   }
 
-  async complete(key: string, runId: string, failed: boolean): Promise<void> {
+  async complete(key: string, runId: string, failed: boolean, httpStatus?: number): Promise<void> {
     completeTask(
       this.sql,
       key,
@@ -59,6 +59,7 @@ export class StoreCrawler extends DurableObject<Env> {
       failed,
       Date.now(),
       log.child({ feature: "coordinator", store: this.ctx.storage.kv.get<string>("slug") }),
+      httpStatus,
     );
     await this.wakeAt(nextWake(this.sql, Date.now()));
   }

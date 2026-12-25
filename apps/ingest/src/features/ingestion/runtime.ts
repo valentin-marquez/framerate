@@ -125,18 +125,21 @@ export async function runCrawl(
 export async function runDispatchedTask(env: Env, task: CrawlMessage, log: Logger): Promise<void> {
   const store = findStore(task.slug);
   let failed = true;
+  let httpStatus: number | undefined;
   try {
     if (store && !store.pausedReason) {
       const run =
         task.kind === "refresh"
           ? runRefresh(env, store, log, task.runId)
           : runCrawl(env, store, task.category as Category, log, task.runId);
-      failed = (await run).status === "failed";
+      const result = await run;
+      failed = result.status === "failed";
+      if ("httpStatus" in result) httpStatus = result.httpStatus;
     }
   } catch (error) {
     log.error("coordinator.task_failed", { store: task.slug, key: task.key, runId: task.runId, error });
   } finally {
-    await storeCrawler(env, task.slug).complete(task.key, task.runId, failed);
+    await storeCrawler(env, task.slug).complete(task.key, task.runId, failed, httpStatus);
   }
 }
 

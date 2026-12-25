@@ -59,9 +59,9 @@ function setup() {
       t += ms;
     },
     /** El aviso del consumer para la última tarea despachada. */
-    finish: (failed = false) => {
+    finish: (failed = false, httpStatus?: number) => {
       const last = dispatched.at(-1) as DispatchedTask;
-      completeTask(sql, last.key, last.runId, failed, t, silentLogger);
+      completeTask(sql, last.key, last.runId, failed, t, silentLogger, httpStatus);
     },
     failDispatch: (error: Error | null) => {
       dispatchError = error;
@@ -113,6 +113,22 @@ describe("coordinador por tienda", () => {
     s.finish(true);
     expect(s.crawled).toHaveLength(3);
     expect(s.tasks()).toEqual([]);
+  });
+
+  test("un 429 deja descansar a la tienda entera hasta el próximo slot", async () => {
+    const s = setup();
+    enqueueCrawls(s.sql, ["gpu", "cpu"], "schedule", s.now);
+    await runAlarmStep(s.sql, s.deps);
+    s.finish(true, 429);
+    expect(s.tasks()).toEqual([]);
+  });
+
+  test("un 403 no se reintenta, pero las demás categorías siguen", async () => {
+    const s = setup();
+    enqueueCrawls(s.sql, ["gpu", "cpu"], "schedule", s.now);
+    await runAlarmStep(s.sql, s.deps);
+    s.finish(true, 403);
+    expect(s.tasks().map((t) => t.key)).toEqual(["crawl:cpu"]);
   });
 
   test("un lease vencido cierra la corrida como interrumpida y su aviso tardío se ignora", async () => {

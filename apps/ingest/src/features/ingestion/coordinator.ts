@@ -186,7 +186,15 @@ export async function runAlarmStep(sql: Sql, deps: AlarmDeps): Promise<number | 
  * El aviso del consumer. Si la tarea ya no es esa corrida (venció el lease, la tienda se pausó), se ignora.
  * ponytail: una entrega duplicada de Queues correría la tarea dos veces; si pasa, reclamarla antes de ejecutar.
  */
-export function completeTask(sql: Sql, key: string, runId: string, failed: boolean, now: number, log: Logger) {
+export function completeTask(
+  sql: Sql,
+  key: string,
+  runId: string,
+  failed: boolean,
+  now: number,
+  log: Logger,
+  httpStatus?: number,
+) {
   const [task] = sql(
     "SELECT kind, attempts FROM tasks WHERE key = ? AND run_id = ? AND status = 'running'",
     key,
@@ -197,7 +205,16 @@ export function completeTask(sql: Sql, key: string, runId: string, failed: boole
     return;
   }
   log.info("coordinator.task_finished", { key, runId, failed });
-  if (failed) settleFailure(sql, key, String(task.kind), Number(task.attempts) + 1, now, log);
+  // El límite es por IP, no por categoría: insistir con las demás lo alimenta (Progaming y Dust2, 24-12-2026: 351
+  // peticiones por ciclo y un día entero sin enfriarse). La tienda descansa hasta su próximo slot.
+  if (failed && httpStatus === 429) {
+    sql("DELETE FROM tasks");
+    log.warn("coordinator.rate_limited", { key });
+    return;
+  }
+  // Un 403 no cambia en 5 minutos: sin reintento, pero las demás categorías sí se prueban.
+  if (failed)
+    settleFailure(sql, key, String(task.kind), httpStatus === 403 ? MAX_ATTEMPTS : Number(task.attempts) + 1, now, log);
   else sql("DELETE FROM tasks WHERE key = ?", key);
 }
 
