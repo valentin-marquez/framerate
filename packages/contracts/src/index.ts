@@ -15,6 +15,7 @@ export * from "./mouse-fit";
 export * from "./normalization";
 export * from "./pipeline";
 export * from "./pipeline-admin";
+export * from "./price-alerts";
 export * from "./price-history";
 export * from "./quotes";
 export * from "./specs";

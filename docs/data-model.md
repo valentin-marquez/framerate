@@ -53,6 +53,7 @@ erDiagram
 | **catalog** (lectura) + **ingestion** + **matching** (escritura) | `stores`, `products`, `product_identifiers`, `product_spec_values`, `product_variant_groups`, `product_slug_redirects`, `listings`, `price_points`, `product_price_daily`, `match_decisions`, `match_reviews`, `crawl_runs`, `quarantine` | home, `/explorar`, `/categoria/:slug`, `/producto/:slug`, búsqueda, `/admin/gatekeeper` |
 | **stores** | `store_profiles`, `store_claims`, `store_claim_events`, `store_reviews`, `store_review_votes` | `/tiendas/:slug`, `/tiendas/:slug/admin`, `/reclamar`, `/tiendas/:slug/resenas` |
 | **quotes** | `quotes`, `quote_items` | `/cotizacion/:id`, agregar a cotización, perfil |
+| **price-alerts** | `price_alerts` | botón «Crear alerta» de la ficha, `/ajustes/alertas` |
 | **comments** | `comments`, `comment_likes` | sección de comentarios del producto |
 | **moderation** | `reports`, `moderation_actions`, `translation_feedback` | `/admin/moderation`, botón reportar, feedback de traducciones |
 | **support** | `support_tickets`, `support_messages` | `/settings/tickets`, `/admin/support`, formulario de contacto |
@@ -184,6 +185,14 @@ Ver [architecture.md](./architecture.md) §4–5 para matching e ingesta. Lo nue
   tienda elegida, y si esa oferta desaparece se vuelve a NULL.
 - Un trigger actualiza `updated_at` e **invalida el análisis** al cambiar
   ítems. Antes `updated_at` no se actualizaba.
+
+## price-alerts
+
+- **`price_alerts`**: una fila por cuenta y producto (`UNIQUE (user_id, product_id)`), con el precio objetivo.
+- Activa es `notified_at IS NULL`. Al avisar se guardan `notified_at` y `notified_price`; crear otra vez sobre el mismo
+  producto la reactiva con el objetivo nuevo.
+- El precio que cuenta es `products.best_price`. La revisión corre en el Cron horario de `framerate-ingest`, con un tope
+  de 2.500 avisos al mes para no pasar los correos incluidos (#255).
 
 ## comments
 

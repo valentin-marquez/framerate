@@ -527,6 +527,17 @@ export interface HandProfilesTable {
   updated_at: string;
 }
 
+export interface PriceAlertsTable {
+  id: Generated<number>;
+  user_id: string;
+  product_id: number;
+  target_price: number;
+  created_at: string;
+  /** null = activa. */
+  notified_at: string | null;
+  notified_price: number | null;
+}
+
 export interface MouseFitReportsTable {
   id: Generated<number>;
   hand_length_mm: number;
@@ -839,6 +850,7 @@ export interface Database {
   quote_likes: QuoteLikesTable;
   hand_profiles: HandProfilesTable;
   mouse_fit_reports: MouseFitReportsTable;
+  price_alerts: PriceAlertsTable;
   reports: ReportsTable;
   moderation_actions: ModerationActionsTable;
   translation_feedback: TranslationFeedbackTable;
