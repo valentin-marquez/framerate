@@ -67,6 +67,7 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
   // Hasta que la persona toca algo, los cambios de estado vienen de la carga: ni se animan ni mueven el foco.
   const acted = useRef(false);
   const fieldId = useId();
+  const errorId = useId();
   const showForm = target === null || editing;
   const view = askLogin && !loggedIn ? "login" : showForm ? "form" : "status";
 
@@ -120,18 +121,26 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
         </div>
       ) : view === "form" ? (
         <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
-          <label htmlFor={fieldId} className="flex items-center gap-1.5 text-foreground text-label-sm">
+          <label
+            htmlFor={fieldId}
+            className="flex basis-full items-center gap-1.5 text-foreground text-label-sm sm:basis-auto"
+          >
             <IconBell className="size-4 text-muted-foreground" />
             {today === null ? "Avísame si vuelve por" : "Avísame si baja a"}
           </label>
-          <InputGroup className="w-36">
+          <InputGroup className="flex-1 sm:w-36 sm:flex-none">
             <InputGroupAddon>$</InputGroupAddon>
             <InputGroupInput
               id={fieldId}
               inputMode="numeric"
               autoComplete="off"
+              enterKeyHint="done"
               aria-invalid={error === "price" || undefined}
-              disabled={pending}
+              aria-describedby={error ? errorId : undefined}
+              // readOnly y no disabled: un campo deshabilitado suelta el foco y, si el guardado falla, hay que volver a buscarlo.
+              readOnly={pending}
+              // El campo viene relleno: quien entra a él casi siempre quiere escribir otro precio encima.
+              onFocus={(e) => e.target.select()}
               value={grouped(draft)}
               onChange={(e) => {
                 setDraft(Number(e.target.value.replace(/\D/g, "")));
@@ -162,7 +171,12 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
       ) : (
         <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", enter)}>
           <p className="flex flex-1 basis-56 items-center gap-1.5 text-foreground text-label-sm">
-            <IconBellCheck className={cn("size-4 shrink-0 text-success", acted.current && "zoom-in-50 animate-in")} />
+            <IconBellCheck
+              className={cn(
+                "size-4 shrink-0 text-success",
+                acted.current && "zoom-in-75 animate-in duration-base ease-out",
+              )}
+            />
             <span>
               Te avisamos por correo si {today === null ? "vuelve por" : "baja a"}{" "}
               <span className="whitespace-nowrap tabular-nums">{formatCLP(target ?? 0)}</span>
@@ -171,7 +185,6 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
           </p>
           <Button
             variant="ghost"
-            size="sm"
             disabled={pending}
             onClick={() => {
               acted.current = true;
@@ -181,13 +194,21 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
           >
             Cambiar
           </Button>
-          <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(onRemove)}>
+          <Button
+            variant="ghost"
+            disabled={pending}
+            onClick={() => {
+              // El formulario vuelve con el precio que tenía la alerta: crearla de nuevo es deshacer.
+              setDraft(target ?? suggested);
+              run(onRemove);
+            }}
+          >
             Quitar
           </Button>
         </div>
       )}
       {error && (
-        <p role="alert" className="text-destructive text-paragraph-xs">
+        <p id={errorId} role="alert" className="text-destructive text-paragraph-xs">
           {error === "limit" ? (
             <>
               Ya tienes {MAX_ACTIVE_PRICE_ALERTS} alertas activas. Quita una para crear otra.{" "}
