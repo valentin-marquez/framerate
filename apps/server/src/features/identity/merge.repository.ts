@@ -32,6 +32,7 @@ export const USER_REFERENCES: Readonly<Record<string, readonly string[]>> = {
   outbound_clicks: ["user_id"],
   hand_profiles: ["user_id"],
   price_alerts: ["user_id"],
+  filter_alerts: ["user_id"],
 };
 
 /** Una fusión pendiente por usuario: empezar otra reemplaza la anterior. */

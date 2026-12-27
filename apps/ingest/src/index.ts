@@ -27,7 +27,7 @@ import {
   runDispatchedTask,
 } from "@/features/ingestion/runtime";
 import { applyViews7d, fetchViews7d } from "@/features/popularity/views";
-import { sendPriceAlerts } from "@/features/price-alerts/send";
+import { cheapestFromServer, sendFilterAlerts, sendPriceAlerts } from "@/features/price-alerts/send";
 import { emailSender } from "@/shared/email";
 
 /**
@@ -73,8 +73,20 @@ export default {
     if (controller.cron === HOURLY_CRON) {
       log.info("coordinator.ensured", { stores: await ensureAllScheduled(env) });
       try {
-        const alerts = await sendPriceAlerts(createDb(env.DB), new Date().toISOString(), emailSender(env));
+        const now = new Date().toISOString();
+        const alerts = await sendPriceAlerts(createDb(env.DB), now, emailSender(env));
         (alerts.failed || alerts.monthlyCap ? log.warn : log.info)("price_alerts.sent", alerts);
+        const searches = await sendFilterAlerts(
+          createDb(env.DB),
+          now,
+          emailSender(env),
+          env.SERVER && cheapestFromServer(env.SERVER),
+          alerts.sent,
+        );
+        (searches.failed || searches.unreachable || searches.monthlyCap ? log.warn : log.info)(
+          "filter_alerts.sent",
+          searches,
+        );
       } catch (error) {
         // Un fallo en las alertas no deja sin fotos a los productos nuevos.
         log.error("price_alerts.failed", { error });

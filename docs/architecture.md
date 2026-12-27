@@ -68,6 +68,7 @@ flowchart TB
   server --> rl
   server -- "lee y escribe" --> d1
   server -- "RPC enqueueCrawls()" --> ingest
+  ingest -- "service binding<br/>GET /v1/products" --> server
   server --> emailSend
   server -. "login" .-> oauth
   mail --> emailRouting --> server
@@ -183,7 +184,13 @@ Reglas:
    + repositorio. Reciben sus dependencias como parámetros.
 4. **Las apps no se importan entre sí.** Lo compartido vive en `packages/`; la
    única conversación `server` → `ingest` es el RPC tipado de
-   `contracts/ingest.ts` (la API no conoce las tiendas ni la cola).
+   `contracts/ingest.ts` (la API no conoce las tiendas ni la cola). En el otro
+   sentido hay una sola: el Cron horario de `ingest` le pide a `server`, por
+   binding de servicio (`SERVER`), `GET /v1/products` para saber cuál es el
+   producto más barato de cada alerta de búsqueda (#257). Así la alerta usa la
+   misma consulta de filtros que ve quien navega la categoría, sin mover el SQL
+   del catálogo a un paquete para un solo consumidor más. El binding queda
+   circular: los dos Workers tienen que existir antes de desplegar cualquiera.
 5. **`packages/database` es dueño del esquema.** Una migración afecta a ambos
    Workers; los tests de invariantes viven ahí.
 6. Sin DI containers ni registries mágicos: funciones y objetos planos.

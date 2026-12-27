@@ -53,6 +53,10 @@
   // Correos de la plataforma (Cloudflare Email Service): avisos de reclamo vencido o con TXT perdido.
   "send_email": [{ "name": "EMAIL" }],
 
+  // Las alertas de búsqueda (#257) le preguntan al catálogo, que vive en server, el más barato de cada búsqueda. Server
+  // ya apunta a este Worker (`INGEST`): el binding es circular a propósito y los dos Workers tienen que existir.
+  "services": [{ "binding": "SERVER", "service": "framerate-server" }],
+
   "queues": {
     "producers": [
       // Las consumen framerate-normalize y framerate-match (#153); toda oferta nueva o cambiada pasa por ellas.

@@ -20,6 +20,8 @@ export interface Env {
   LINK_QUEUE: Queue<PipelineMessage>;
   /** Correos de la plataforma (avisos de reclamos); sin binding (tests) no se envía nada. */
   EMAIL?: SendEmail;
+  /** La API (#257): ingest le pregunta al catálogo el más barato de una búsqueda. Sin binding (tests) no se revisan. */
+  SERVER?: Fetcher;
   /** Cuenta de Cloudflare, para la API SQL de Analytics Engine. */
   CF_ACCOUNT_ID?: string;
   /** Token con permiso "Account Analytics: Read". `wrangler secret put ANALYTICS_API_TOKEN`. Sin él no se recalcula

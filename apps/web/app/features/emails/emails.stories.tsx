@@ -5,6 +5,7 @@ import {
   claimRevokedEmail,
   claimStaleEmail,
   type Email,
+  filterAlertEmail,
   priceAlertEmail,
   render,
   storeInvitationEmail,
@@ -163,6 +164,22 @@ export const AlertaDePrecio: Story = {
       productSlug: "msi-geforce-rtx-5070-ventus-2x-oc-12gb",
       price: 589_990,
       targetPrice: 600_000,
+      storeName: "SP Digital",
+      baseUrl: base,
+    }),
+  ),
+};
+
+export const AlertaDeBusqueda: Story = {
+  name: "Alerta de búsqueda: llegó al objetivo",
+  render: show(
+    filterAlertEmail({
+      searchLabel: "Memoria RAM: DDR4, 1 módulo, CL16 o menos",
+      searchPath: "/categoria/memorias-ram?spec=casLatency%3A16&spec=modules%3A1&spec=type%3Addr4",
+      productName: "ADATA XPG Gammix D35 8GB 3200MHz",
+      productSlug: "adata-xpg-gammix-d35-8gb-3200mhz",
+      price: 19_990,
+      targetPrice: 20_000,
       storeName: "SP Digital",
       baseUrl: base,
     }),
