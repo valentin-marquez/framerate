@@ -63,6 +63,8 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
   const [askLogin, setAskLogin] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<AlertError | null>(null);
+  // La confirmación entra animada sólo cuando se acaba de guardar: al cancelar un cambio vuelve sin celebrar nada.
+  const [saved, setSaved] = useState(false);
   const rowRef = useRef<HTMLDivElement>(null);
   // Hasta que la persona toca algo, los cambios de estado vienen de la carga: ni se animan ni mueven el foco.
   const acted = useRef(false);
@@ -103,15 +105,18 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
     if (!loggedIn) return setAskLogin(true);
     if (!(draft > 0)) return setError("empty");
     if (today !== null && draft >= today) return setError("price");
-    if (draft === target || (await run(() => onSave(draft)))) setEditing(false);
+    if (draft === target) return setEditing(false);
+    if (!(await run(() => onSave(draft)))) return;
+    setSaved(true);
+    setEditing(false);
   };
 
-  const enter = acted.current && "fade-in-0 slide-in-from-bottom-1 animate-in duration-base ease-out";
+  const enter = "fade-in-0 slide-in-from-bottom-1 animate-in duration-base ease-out";
 
   return (
     <div ref={rowRef} aria-live="polite" className="space-y-2">
       {view === "login" ? (
-        <div className={cn("space-y-3 sm:max-w-sm", enter)}>
+        <div className={cn("space-y-3 sm:max-w-sm", acted.current && enter)}>
           <div>
             <p className="text-foreground text-label-sm">Inicia sesión para crear la alerta</p>
             <p className="text-muted-foreground text-paragraph-xs">Así sabemos a qué correo avisarte.</p>
@@ -174,13 +179,10 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
           )}
         </form>
       ) : (
-        <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", enter)}>
+        <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", saved && enter)}>
           <p className="flex flex-1 basis-56 items-center gap-1.5 text-foreground text-label-sm">
             <IconBellCheck
-              className={cn(
-                "size-4 shrink-0 text-success",
-                acted.current && "zoom-in-75 animate-in duration-base ease-out",
-              )}
+              className={cn("size-4 shrink-0 text-success", saved && "zoom-in-75 animate-in duration-base ease-out")}
             />
             <span>
               Te avisamos por correo si {today === null ? "vuelve por" : "baja a"}{" "}
@@ -195,6 +197,7 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
             onClick={() => {
               if (pending) return;
               acted.current = true;
+              setSaved(false);
               setDraft(target ?? suggested);
               setEditing(true);
             }}
