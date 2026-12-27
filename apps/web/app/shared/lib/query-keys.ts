@@ -15,6 +15,11 @@ export const priceAlertKeys = {
   all: ["price-alerts"] as const,
 };
 
+export const filterAlertKeys = {
+  all: ["filter-alerts"] as const,
+  cheapest: (category: string, filters: string) => ["filter-alert-cheapest", category, filters] as const,
+};
+
 // Fase 3: comments
 export const commentKeys = {
   all: ["comments"] as const,

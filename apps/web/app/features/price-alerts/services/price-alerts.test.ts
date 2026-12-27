@@ -12,6 +12,7 @@ test("propone el más bajo del período, o un 5 % menos si hoy ya es el más baj
 
 test("traduce los códigos de la API y deja el resto como falla genérica", () => {
   expect(alertError(new ApiError(409, "", null, "price_alert_limit"))).toBe("limit");
+  expect(alertError(new ApiError(409, "", null, "filter_alert_limit"))).toBe("limit");
   expect(alertError(new ApiError(400, "", null, "target_not_below_price"))).toBe("price");
   expect(alertError(new TypeError("Failed to fetch"))).toBe("failed");
 });

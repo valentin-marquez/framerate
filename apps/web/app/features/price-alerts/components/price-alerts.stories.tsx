@@ -1,10 +1,10 @@
-import type { PriceAlert } from "@framerate/contracts";
+import type { FilterAlert, PriceAlert } from "@framerate/contracts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Card, CardContent } from "~/shared/components/primitives/card";
 import { ApiError } from "~/shared/lib/api";
-import { PriceAlertRow } from "./price-alert";
-import { PriceAlertList } from "./price-alert-list";
+import { PriceAlertRow, SEARCH_COPY } from "./price-alert";
+import { FilterAlertList, PriceAlertList } from "./price-alert-list";
 
 const meta = { title: "Producto/Alerta de precio", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -184,3 +184,128 @@ export const MuchasAlertas: Story = {
   ),
 };
 export const ListaVacia: Story = { name: "Ajustes: sin alertas", render: () => <ListDemo initial={[]} /> };
+
+// Alerta sobre una búsqueda (#257): el mismo control al pie del panel de filtros, que mide 16 rem.
+
+function SearchDemo({
+  target: initial = null,
+  today = 24_990,
+  loggedIn = true,
+  width = "w-64",
+}: {
+  target?: number | null;
+  today?: number | null;
+  loggedIn?: boolean;
+  width?: string;
+}) {
+  const [target, setTarget] = useState(initial);
+  return (
+    <div className={`${width} space-y-1.5 rounded-3xl bg-card p-4`}>
+      <PriceAlertRow
+        copy={SEARCH_COPY}
+        today={today}
+        suggested={today === null ? 0 : 23_740}
+        target={target}
+        loggedIn={loggedIn}
+        onSave={async (next) => {
+          await wait();
+          setTarget(next);
+        }}
+        onRemove={async () => {
+          await wait();
+          setTarget(null);
+        }}
+      />
+      {loggedIn && (
+        <p className="min-h-4 text-muted-foreground text-paragraph-xs">
+          {today === null ? "Hoy nada con stock cumple estos filtros." : "Lo más barato hoy: $24.990"}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export const Busqueda: Story = { name: "Panel de filtros: sin alerta", render: () => <SearchDemo /> };
+export const BusquedaConAlerta: Story = {
+  name: "Panel de filtros: con alerta",
+  render: () => <SearchDemo target={20_000} />,
+};
+export const BusquedaSinResultados: Story = {
+  name: "Panel de filtros: nada cumple hoy",
+  render: () => <SearchDemo today={null} />,
+};
+export const BusquedaSinSesion: Story = {
+  name: "Panel de filtros: sin sesión",
+  render: () => <SearchDemo loggedIn={false} today={null} />,
+};
+// El ancho útil de la hoja en un teléfono de 320 px, con el objetivo más largo que acepta la API.
+export const BusquedaAngosta: Story = {
+  name: "Panel de filtros: 288 px con ocho dígitos",
+  render: () => <SearchDemo target={99_999_990} today={null} width="w-72" />,
+};
+export const BusquedaCambiando: Story = {
+  name: "Panel de filtros: cambiando el precio",
+  render: () => <SearchDemo target={20_000} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Cambiar" }));
+  },
+};
+
+const searches: FilterAlert[] = [
+  {
+    id: 1,
+    category: "ram",
+    filters: "spec=casLatency%3A16&spec=modules%3A1&spec=type%3Addr4",
+    targetPrice: 20_000,
+    createdAt: "2026-12-27T08:00:00.000Z",
+    cheapest: {
+      slug: "adata-xpg-gammix-d35-8gb-3200mhz",
+      name: "ADATA XPG Gammix D35 8GB",
+      imageUrl: null,
+      price: 24_990,
+    },
+    notifiedAt: null,
+    notifiedPrice: null,
+    notifiedProduct: null,
+  },
+  {
+    id: 2,
+    category: "gpu",
+    filters: "brand=asus&brand=msi&minPrice=300000&spec=vram%3A16",
+    targetPrice: 450_000,
+    createdAt: "2026-12-26T08:00:00.000Z",
+    cheapest: null,
+    notifiedAt: null,
+    notifiedPrice: null,
+    notifiedProduct: null,
+  },
+  {
+    id: 3,
+    category: "ssd",
+    filters: "",
+    targetPrice: 30_000,
+    createdAt: "2026-12-20T08:00:00.000Z",
+    cheapest: null,
+    notifiedAt: "2026-12-22T15:47:00.000Z",
+    notifiedPrice: 29_990,
+    notifiedProduct: { slug: "kingston-nv3-500gb", name: "Kingston NV3 500GB NVMe" },
+  },
+];
+
+function SearchListDemo({ initial }: { initial: FilterAlert[] }) {
+  const [list, setList] = useState(initial);
+  return (
+    <div className="max-w-3xl">
+      <FilterAlertList alerts={list} onRemove={(alert) => setList((l) => l.filter((a) => a.id !== alert.id))} />
+    </div>
+  );
+}
+
+export const ListaBusquedas: Story = {
+  name: "Ajustes: búsquedas (activa, sin resultados y cumplida)",
+  render: () => <SearchListDemo initial={searches} />,
+};
+export const ListaBusquedasVacia: Story = {
+  name: "Ajustes: sin búsquedas",
+  render: () => <SearchListDemo initial={[]} />,
+};

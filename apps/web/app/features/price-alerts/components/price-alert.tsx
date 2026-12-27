@@ -1,4 +1,4 @@
-import { MAX_ACTIVE_PRICE_ALERTS, MAX_PRICE_ALERT_TARGET } from "@framerate/contracts";
+import { MAX_ACTIVE_FILTER_ALERTS, MAX_ACTIVE_PRICE_ALERTS, MAX_PRICE_ALERT_TARGET } from "@framerate/contracts";
 import { IconBell, IconBellCheck, IconLoader2 } from "@tabler/icons-react";
 import { type FormEvent, lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -45,18 +45,50 @@ export function PriceAlert({ productId, today, suggested }: PriceAlertProps) {
   );
 }
 
+/** Lo que cambia en los textos según qué se sigue: un producto (la ficha) o una búsqueda (el panel de filtros). */
+interface AlertCopy {
+  /** Tras "Avísame si" y "Te avisamos por correo si", con precio de hoy. */
+  drops: string;
+  /** Lo mismo cuando hoy no hay precio. */
+  returns: string;
+  /** Tras "Ya tienes". */
+  limit: string;
+}
+const PRODUCT_COPY: AlertCopy = {
+  drops: "baja a",
+  returns: "vuelve por",
+  limit: `${MAX_ACTIVE_PRICE_ALERTS} alertas activas`,
+};
+export const SEARCH_COPY: AlertCopy = {
+  drops: "algo de esta búsqueda baja a",
+  returns: "aparece algo por",
+  limit: `${MAX_ACTIVE_FILTER_ALERTS} alertas de búsqueda activas`,
+};
+
 interface PriceAlertRowProps extends Omit<PriceAlertProps, "productId"> {
   /** Objetivo de la alerta activa. */
   target: number | null;
   loggedIn: boolean;
   onSave: (target: number) => Promise<unknown>;
   onRemove: () => Promise<unknown>;
+  copy?: AlertCopy;
+  /** Hoy no hay precio que mirar. Por defecto, cuando `today` es null; el panel lo fija cuando aún no lo sabe. */
+  returning?: boolean;
 }
 
 const grouped = (value: number) => (value ? value.toLocaleString("es-CL") : "");
 
 // Aparte de la conexión con la API para que Storybook la muestre con datos de ejemplo.
-export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRemove }: PriceAlertRowProps) {
+export function PriceAlertRow({
+  today,
+  suggested,
+  target,
+  loggedIn,
+  onSave,
+  onRemove,
+  copy = PRODUCT_COPY,
+  returning = today === null,
+}: PriceAlertRowProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(target ?? suggested);
   const [editing, setEditing] = useState(false);
@@ -134,8 +166,8 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
             htmlFor={fieldId}
             className="flex basis-full items-center gap-1.5 text-foreground text-label-sm sm:basis-auto"
           >
-            <IconBell className="size-4 text-muted-foreground" />
-            {today === null ? "Avísame si vuelve por" : "Avísame si baja a"}
+            <IconBell className="size-4 shrink-0 text-muted-foreground" />
+            <span>Avísame si {returning ? copy.returns : copy.drops}</span>
           </label>
           <InputGroup className="min-w-32 flex-1 sm:w-36 sm:flex-none">
             <InputGroupAddon>$</InputGroupAddon>
@@ -185,9 +217,9 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
               className={cn("size-4 shrink-0 text-success", saved && "zoom-in-75 animate-in duration-base ease-out")}
             />
             <span>
-              Te avisamos por correo si {today === null ? "vuelve por" : "baja a"}{" "}
+              Te avisamos por correo si {returning ? copy.returns : copy.drops}{" "}
               <span className="whitespace-nowrap tabular-nums">{formatCLP(target ?? 0)}</span>
-              {today === null && " o menos"}
+              {returning && " o menos"}
             </span>
           </p>
           <Button
@@ -223,7 +255,7 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
         <p id={errorId} role="alert" className="text-destructive text-paragraph-xs">
           {error === "limit" ? (
             <>
-              Ya tienes {MAX_ACTIVE_PRICE_ALERTS} alertas activas. Quita una para crear otra.{" "}
+              Ya tienes {copy.limit}. Quita una para crear otra.{" "}
               <Link to="/ajustes/alertas" className="underline underline-offset-2">
                 Ver mis alertas
               </Link>
@@ -231,7 +263,12 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
           ) : error === "empty" ? (
             "Escribe el precio al que quieres que te avisemos."
           ) : error === "price" ? (
-            `Pon un precio menor al de hoy (${formatCLP(today ?? 0)}).`
+            // El servidor puede rechazarlo antes de que la página sepa el precio de hoy.
+            today === null ? (
+              "Pon un precio menor al de hoy."
+            ) : (
+              `Pon un precio menor al de hoy (${formatCLP(today)}).`
+            )
           ) : (
             "No pudimos guardar el cambio. Inténtalo de nuevo."
           )}
