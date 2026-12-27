@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 /** Variante elegida, persistida en `?v=` y con atajos 1–N y flechas. */
-export function useVariant(count: number) {
+export function useVariant(count: number, onReplay?: () => void) {
   const [params] = useSearchParams();
   const requested = Number(params.get("v"));
   const [current, setCurrent] = useState(requested >= 1 && requested <= count ? requested - 1 : 0);
@@ -25,6 +25,7 @@ export function useVariant(count: number) {
       if (n >= 1 && n <= count) select(n - 1);
       else if (e.key === "ArrowRight") select((current + 1) % count);
       else if (e.key === "ArrowLeft") select((current - 1 + count) % count);
+      else if (e.key === "r" || e.key === "R") onReplay?.();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -38,11 +39,14 @@ export function VariantPicker({
   names,
   current,
   onSelect,
+  onReplay,
   position = "top",
 }: {
   names: string[];
   current: number;
   onSelect: (i: number) => void;
+  /** Sólo si alguna variante tiene una animación o un estado que valga la pena reiniciar. */
+  onReplay?: () => void;
   /** Arriba por defecto (abajo está la barra de atajos del teléfono); abajo si arriba hay navbar. */
   position?: "top" | "bottom";
 }) {
@@ -95,6 +99,19 @@ export function VariantPicker({
             {name}
           </button>
         ))}
+        {onReplay && (
+          <>
+            <span className="proto-picker-divider" aria-hidden="true" />
+            <button
+              type="button"
+              className="proto-picker-item proto-picker-replay"
+              aria-label="Replay animation (R)"
+              onClick={onReplay}
+            >
+              ↻
+            </button>
+          </>
+        )}
       </nav>
     </>
   );
@@ -110,5 +127,7 @@ const PICKER_CSS = `
 .proto-picker-item:active { transform: scale(0.97); }
 .proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
 .proto-picker-item[data-active] { color: #fff; }
+.proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker-replay { padding: 0 10px; font-size: 14px; }
 .proto-picker[data-position="top"] { bottom: auto; top: 24px; }
 `;
