@@ -24,6 +24,7 @@ import {
 } from "@/features/moderation/moderation.routes";
 import { handProfileRoutes, mouseFitRoutes } from "@/features/mouse-fit/mouse-fit.routes";
 import { pipelineAdminRoutes } from "@/features/pipeline-admin/pipeline-admin.routes";
+import { filterAlertRoutes } from "@/features/price-alerts/filter-alerts.routes";
 import { priceAlertRoutes } from "@/features/price-alerts/price-alerts.routes";
 import { quotesRoutes } from "@/features/quotes/quotes.routes";
 import { myStoresRoutes } from "@/features/stores/my-stores.routes";
@@ -115,6 +116,7 @@ export function createApp() {
   meApi.route("/stores", myStoresRoutes);
   meApi.route("/hand", handProfileRoutes);
   meApi.route("/price-alerts", priceAlertRoutes);
+  meApi.route("/filter-alerts", filterAlertRoutes);
   meApi.route("/", meRoutes);
 
   const claimsApi = new Hono<AppEnv>();

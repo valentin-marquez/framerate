@@ -78,6 +78,15 @@ describe("la baja", () => {
     expect(await all(db, "hand_profiles")).toHaveLength(0);
   });
 
+  test("borra sus alertas de búsqueda", async () => {
+    await db.query
+      .insertInto("filter_alerts")
+      .values({ user_id: ana, category: "ram", filters: "spec=type%3Addr4", target_price: 20_000, created_at: NOW })
+      .execute();
+    expect((await deleteMe(ana)).status).toBe(204);
+    expect(await all(db, "filter_alerts")).toHaveLength(0);
+  });
+
   test("anonimiza la cuenta, cierra sus sesiones y la desvincula de los proveedores", async () => {
     await db.query
       .updateTable("users")

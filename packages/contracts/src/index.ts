@@ -5,6 +5,7 @@ export * from "./clicks";
 export * from "./comments";
 export * from "./compatibility";
 export * from "./facets";
+export * from "./filter-alerts";
 export * from "./health";
 export * from "./identity";
 export * from "./ingest";

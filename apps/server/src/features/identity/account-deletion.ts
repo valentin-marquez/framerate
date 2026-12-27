@@ -84,6 +84,7 @@ export async function deleteAccount(db: Db, user: SessionUser, now: string): Pro
     db.query.deleteFrom("quote_likes").where("user_id", "=", id),
     db.query.deleteFrom("hand_profiles").where("user_id", "=", id),
     db.query.deleteFrom("price_alerts").where("user_id", "=", id),
+    db.query.deleteFrom("filter_alerts").where("user_id", "=", id),
     db.query
       .updateTable("store_reviews")
       .set({ body: null, is_pinned: 0, deleted_at: now, deleted_by: id, deletion_reason: "author" })

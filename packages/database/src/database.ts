@@ -538,6 +538,20 @@ export interface PriceAlertsTable {
   notified_price: number | null;
 }
 
+export interface FilterAlertsTable {
+  id: Generated<number>;
+  user_id: string;
+  category: string;
+  /** Forma canónica de `canonicalFilters` (contracts); '' sin filtros. */
+  filters: string;
+  target_price: number;
+  created_at: string;
+  /** null = activa. */
+  notified_at: string | null;
+  notified_price: number | null;
+  notified_product_id: number | null;
+}
+
 export interface MouseFitReportsTable {
   id: Generated<number>;
   hand_length_mm: number;
@@ -851,6 +865,7 @@ export interface Database {
   hand_profiles: HandProfilesTable;
   mouse_fit_reports: MouseFitReportsTable;
   price_alerts: PriceAlertsTable;
+  filter_alerts: FilterAlertsTable;
   reports: ReportsTable;
   moderation_actions: ModerationActionsTable;
   translation_feedback: TranslationFeedbackTable;
