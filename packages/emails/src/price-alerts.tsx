@@ -32,7 +32,11 @@ export function priceAlertEmail({
         note={
           <>
             Esta alerta ya se cumplió y no volverá a avisarte. Para seguir el mismo producto con otro precio, créala de
-            nuevo desde <a href={`${baseUrl}/ajustes/alertas`}>tus alertas</a>.
+            nuevo desde{" "}
+            <a href={`${baseUrl}/ajustes/alertas`} style={{ color: "inherit", textDecoration: "underline" }}>
+              tus alertas
+            </a>
+            .
           </>
         }
         whyReceived="Te llega porque creaste una alerta de precio para este producto en Framerate."
