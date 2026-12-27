@@ -3,7 +3,12 @@ import { z } from "zod";
 /** Alertas activas que puede tener una cuenta; las cumplidas no cuentan. */
 export const MAX_ACTIVE_PRICE_ALERTS = 20;
 
-export const PriceAlertRequestSchema = z.object({ targetPrice: z.number().int().positive() });
+/** Tope del objetivo: ocho dígitos, muy por sobre cualquier producto del catálogo. */
+export const MAX_PRICE_ALERT_TARGET = 99_999_999;
+
+export const PriceAlertRequestSchema = z.object({
+  targetPrice: z.number().int().positive().max(MAX_PRICE_ALERT_TARGET),
+});
 export type PriceAlertRequest = z.infer<typeof PriceAlertRequestSchema>;
 
 export const PriceAlertSchema = z.object({

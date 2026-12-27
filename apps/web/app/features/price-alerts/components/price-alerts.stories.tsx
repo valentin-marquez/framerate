@@ -64,6 +64,42 @@ export const Falla: Story = {
   render: () => <Demo fail={new ApiError(500, "")} />,
 };
 
+// Estados a los que se llega tocando: la historia hace el toque.
+export const Cambiando: Story = {
+  name: "Ficha: cambiando el precio",
+  render: () => <Demo target={599_990} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Cambiar" }));
+  },
+};
+export const PideEntrar: Story = {
+  name: "Ficha: sin sesión, después de pedir la alerta",
+  render: () => <Demo loggedIn={false} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Crear alerta" }));
+  },
+};
+export const TopeAvisado: Story = {
+  name: "Ficha: aviso del tope de 20 alertas",
+  render: () => <Demo fail={new ApiError(409, "", null, "price_alert_limit")} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Crear alerta" }));
+    await canvas.findByRole("alert");
+  },
+};
+// Peor caso de /emil:break-ui: precios de ocho dígitos, que es el tope de la API, también en 288 px de ancho.
+export const PeorCasoFicha: Story = {
+  name: "Peor caso: ficha con precios de ocho dígitos",
+  render: () => (
+    <div className="space-y-4">
+      <Demo today={12_999_990} target={11_999_990} />
+      <div className="w-[288px]">
+        <Demo today={12_999_990} target={11_999_990} />
+      </div>
+    </div>
+  ),
+};
+
 const alert = (id: number, name: string, targetPrice: number, bestPrice: number | null): PriceAlert => ({
   product: { id, slug: `producto-${id}`, name, imageUrl: null, bestPrice },
   targetPrice,
@@ -105,5 +141,46 @@ function ListDemo({ initial }: { initial: PriceAlert[] }) {
 export const Lista: Story = {
   name: "Ajustes: activas, sin stock, por avisar y cumplida",
   render: () => <ListDemo initial={alerts} />,
+};
+// Nombres como los publican las tiendas, el objetivo mínimo y el máximo, una foto rota, un aviso del año pasado sin
+// precio guardado y dos productos con el mismo nombre.
+const worst: PriceAlert[] = [
+  alert(
+    11,
+    "Tarjeta de Video Gigabyte AORUS GeForce RTX 5090 XTREME WATERFORCE WB 32G GDDR7 (GV-N5090AORUSX-WB-32GD) + Soporte anti-pandeo",
+    3_899_990,
+    4_299_990,
+  ),
+  alert(12, "SSD", 1, 9_990),
+  alert(13, "GV-N5090AORUSX-WB-32GD/GV-N5090AORUSX-WB-32GD-REV2.0/GV-N5090AORUSX-WB-32GD-REV2.1", 99_999_999, null),
+  {
+    ...alert(14, "Kit <b>2x16GB</b> DDR5 &amp; RGB", 110_000, 104_990),
+    product: {
+      id: 14,
+      slug: "kit",
+      name: "Kit <b>2x16GB</b> DDR5 &amp; RGB",
+      imageUrl: "https://cdn.framerate.cl/products/no-existe.webp",
+      bestPrice: 104_990,
+    },
+  },
+  { ...alert(15, "Samsung 990 Pro 2TB NVMe", 180_000, 174_990), notifiedAt: "2025-12-31T02:30:00.000Z" },
+  alert(16, "Samsung 990 Pro 2TB NVMe", 175_000, 189_990),
+];
+
+export const PeorCasoLista: Story = {
+  name: "Peor caso: lista",
+  render: () => <ListDemo initial={worst} />,
+};
+export const UnaAlerta: Story = { name: "Ajustes: una sola alerta", render: () => <ListDemo initial={[alerts[1]]} /> };
+export const MuchasAlertas: Story = {
+  name: "Peor caso: 20 activas y 40 cumplidas",
+  render: () => (
+    <ListDemo
+      initial={Array.from({ length: 60 }, (_, i) => ({
+        ...alert(100 + i, `Producto ${i + 1}`, 100_000 + i * 1_000, 120_000),
+        ...(i >= 20 && { notifiedAt: "2026-11-02T15:00:00.000Z", notifiedPrice: 99_990 }),
+      }))}
+    />
+  ),
 };
 export const ListaVacia: Story = { name: "Ajustes: sin alertas", render: () => <ListDemo initial={[]} /> };

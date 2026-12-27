@@ -6,6 +6,8 @@ test("propone el más bajo del período, o un 5 % menos si hoy ya es el más baj
   expect(suggestedTarget(649_990, 589_990)).toBe(589_990);
   expect(suggestedTarget(589_990, 589_990)).toBe(560_490);
   expect(suggestedTarget(649_990, null)).toBe(617_490);
+  // Redondear hacia arriba dejaba el objetivo igual al precio de hoy en productos baratos.
+  expect(suggestedTarget(100, null)).toBe(90);
 });
 
 test("traduce los códigos de la API y deja el resto como falla genérica", () => {

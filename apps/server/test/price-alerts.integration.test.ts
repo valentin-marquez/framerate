@@ -64,8 +64,10 @@ describe("crear una alerta", () => {
     expect(await rows()).toHaveLength(0);
   });
 
-  test("un producto sin stock acepta cualquier objetivo", async () => {
+  test("un producto sin stock acepta cualquier objetivo, hasta el tope de ocho dígitos", async () => {
     expect((await put(ana, seed.msi, 900_000)).status).toBe(200);
+    expect((await put(ana, seed.msi, 99_999_999)).status).toBe(200);
+    expect((await put(ana, seed.msi, 100_000_000)).status).toBe(400);
   });
 
   test("otra sobre el mismo producto reemplaza el objetivo y la reactiva", async () => {

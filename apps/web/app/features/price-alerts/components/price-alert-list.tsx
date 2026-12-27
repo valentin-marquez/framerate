@@ -1,22 +1,48 @@
 import { MAX_ACTIVE_PRICE_ALERTS, type PriceAlert } from "@framerate/contracts";
 import { IconPhotoOff, IconTrash } from "@tabler/icons-react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { SettingsGroup, SettingsSection } from "~/features/settings/components/settings-parts";
 import { Button } from "~/shared/components/primitives/button";
 import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
 
-const dayMonth = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone: "America/Santiago" });
+const timeZone = "America/Santiago";
+const dayMonth = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone });
+const dayMonthYear = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone });
+const year = new Intl.DateTimeFormat("es-CL", { year: "numeric", timeZone });
+
+/** "20 de diciembre"; con el año si no es el de ahora, para que un aviso viejo no parezca reciente. */
+function notifiedOn(iso: string) {
+  const date = new Date(iso);
+  return (year.format(date) === year.format(new Date()) ? dayMonth : dayMonthYear).format(date);
+}
 
 const reached = ({ product, targetPrice, notifiedAt }: PriceAlert) =>
   notifiedAt !== null || (product.bestPrice !== null && product.bestPrice <= targetPrice);
 
 function status({ product, targetPrice, notifiedAt, notifiedPrice }: PriceAlert) {
-  if (notifiedAt) return `Te avisamos el ${dayMonth.format(new Date(notifiedAt))}, a ${formatCLP(notifiedPrice ?? 0)}`;
+  if (notifiedAt) {
+    return `Te avisamos el ${notifiedOn(notifiedAt)}${notifiedPrice === null ? "" : `, a ${formatCLP(notifiedPrice)}`}`;
+  }
   if (product.bestPrice === null) return "Sin stock por ahora";
   // El aviso sale con la revisión de cada hora.
   if (product.bestPrice <= targetPrice) return "Ya llegó a tu precio: el correo va en camino";
   return `Faltan ${formatCLP(product.bestPrice - targetPrice)} para tu precio`;
+}
+
+/** La foto del producto; si no hay o no carga, el mismo ícono que usa la ficha. */
+function Thumbnail({ src }: { src: string | null }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-white">
+      {src && !failed ? (
+        <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="size-full object-contain p-1" />
+      ) : (
+        <IconPhotoOff className="size-5 text-black/20" stroke={1.25} />
+      )}
+    </span>
+  );
 }
 
 /** Las alertas de la cuenta en ajustes: qué producto, a qué precio, cómo va hoy y quitarla. */
@@ -53,17 +79,12 @@ export function PriceAlertList({
             >
               <Link
                 to={`/producto/${alert.product.slug}`}
+                title={alert.product.name}
                 className="group/product flex min-w-0 flex-1 basis-56 items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-white">
-                  {alert.product.imageUrl ? (
-                    <img src={alert.product.imageUrl} alt="" loading="lazy" className="size-full object-contain p-1" />
-                  ) : (
-                    <IconPhotoOff className="size-5 text-black/20" stroke={1.25} />
-                  )}
-                </span>
+                <Thumbnail src={alert.product.imageUrl} />
                 <span className="min-w-0">
-                  <span className="block truncate font-medium text-foreground underline-offset-2 group-hover/product:underline">
+                  <span className="line-clamp-2 font-medium text-foreground underline-offset-2 [overflow-wrap:anywhere] group-hover/product:underline">
                     {alert.product.name}
                   </span>
                   <span className={cn("block text-sm", reached(alert) ? "text-success" : "text-muted-foreground")}>
@@ -71,12 +92,12 @@ export function PriceAlertList({
                   </span>
                 </span>
               </Link>
-              <dl className="flex gap-5 text-right tabular-nums">
-                <div className="w-20">
+              <dl className="flex shrink-0 gap-3 whitespace-nowrap tabular-nums sm:gap-5 sm:text-right">
+                <div className="min-w-20">
                   <dt className="text-muted-foreground text-paragraph-xs">Tu precio</dt>
                   <dd className="text-foreground text-label-sm">{formatCLP(alert.targetPrice)}</dd>
                 </div>
-                <div className="w-20">
+                <div className="min-w-20">
                   <dt className="text-muted-foreground text-paragraph-xs">Hoy</dt>
                   <dd className="text-foreground text-label-sm">
                     {alert.product.bestPrice === null ? "Sin stock" : formatCLP(alert.product.bestPrice)}

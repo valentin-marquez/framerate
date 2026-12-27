@@ -14,10 +14,10 @@ export const priceAlertsService = {
 
 /** Objetivo que se propone: el más bajo del período si hoy está más caro; si no, un 5 % menos que hoy. */
 export function suggestedTarget(today: number, lowest: number | null) {
-  return lowest !== null && lowest < today ? lowest : Math.round((today * 0.95) / 10) * 10;
+  return lowest !== null && lowest < today ? lowest : Math.floor((today * 0.95) / 10) * 10;
 }
 
-export type AlertError = "price" | "limit" | "failed";
+export type AlertError = "empty" | "price" | "limit" | "failed";
 
 export function alertError(error: unknown): AlertError {
   const code = error instanceof ApiError ? error.code : undefined;

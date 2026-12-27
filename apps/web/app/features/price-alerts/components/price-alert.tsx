@@ -1,4 +1,4 @@
-import { MAX_ACTIVE_PRICE_ALERTS } from "@framerate/contracts";
+import { MAX_ACTIVE_PRICE_ALERTS, MAX_PRICE_ALERT_TARGET } from "@framerate/contracts";
 import { IconBell, IconBellCheck, IconLoader2 } from "@tabler/icons-react";
 import { type FormEvent, lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -77,7 +77,10 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
     if (acted.current) rowRef.current?.querySelector<HTMLElement>("input, button")?.focus();
   }, [view]);
 
+  // Mientras se guarda los botones no se deshabilitan (soltarían el foco y, si falla, habría que volver a buscarlos):
+  // se marcan con aria-disabled y aquí se ignora el segundo toque.
   const run = async (action: () => Promise<unknown>) => {
+    if (pending) return false;
     acted.current = true;
     setError(null);
     setPending(true);
@@ -98,7 +101,8 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
     e.preventDefault();
     acted.current = true;
     if (!loggedIn) return setAskLogin(true);
-    if (!(draft > 0) || (today !== null && draft >= today)) return setError("price");
+    if (!(draft > 0)) return setError("empty");
+    if (today !== null && draft >= today) return setError("price");
     if (draft === target || (await run(() => onSave(draft)))) setEditing(false);
   };
 
@@ -128,14 +132,14 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
             <IconBell className="size-4 text-muted-foreground" />
             {today === null ? "Avísame si vuelve por" : "Avísame si baja a"}
           </label>
-          <InputGroup className="flex-1 sm:w-36 sm:flex-none">
+          <InputGroup className="min-w-32 flex-1 sm:w-36 sm:flex-none">
             <InputGroupAddon>$</InputGroupAddon>
             <InputGroupInput
               id={fieldId}
               inputMode="numeric"
               autoComplete="off"
               enterKeyHint="done"
-              aria-invalid={error === "price" || undefined}
+              aria-invalid={error === "price" || error === "empty" || undefined}
               aria-describedby={error ? errorId : undefined}
               // readOnly y no disabled: un campo deshabilitado suelta el foco y, si el guardado falla, hay que volver a buscarlo.
               readOnly={pending}
@@ -143,15 +147,16 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
               onFocus={(e) => e.target.select()}
               value={grouped(draft)}
               onChange={(e) => {
-                setDraft(Number(e.target.value.replace(/\D/g, "")));
+                // Los dígitos que sobran se ignoran: el tope es el de la API.
+                setDraft(Number(e.target.value.replace(/\D/g, "").slice(0, String(MAX_PRICE_ALERT_TARGET).length)));
                 setError(null);
               }}
               className="tabular-nums"
             />
           </InputGroup>
-          <Button type="submit" variant="secondary" disabled={pending}>
+          <Button type="submit" variant="secondary" aria-disabled={pending || undefined}>
             {/* El texto queda debajo del spinner para que el botón no cambie de ancho. */}
-            <span className={cn(pending && "opacity-0")}>{editing ? t("save_changes") : t("create_alert")}</span>
+            <span className={cn(pending && "opacity-0")}>{editing ? "Guardar" : t("create_alert")}</span>
             {pending && <IconLoader2 className="absolute size-4 animate-spin" aria-label="Guardando" />}
           </Button>
           {editing && (
@@ -185,8 +190,10 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
           </p>
           <Button
             variant="ghost"
-            disabled={pending}
+            aria-disabled={pending || undefined}
+            className="aria-disabled:opacity-50"
             onClick={() => {
+              if (pending) return;
               acted.current = true;
               setDraft(target ?? suggested);
               setEditing(true);
@@ -196,8 +203,10 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
           </Button>
           <Button
             variant="ghost"
-            disabled={pending}
+            aria-disabled={pending || undefined}
+            className="aria-disabled:opacity-50"
             onClick={() => {
+              if (pending) return;
               // El formulario vuelve con el precio que tenía la alerta: crearla de nuevo es deshacer.
               setDraft(target ?? suggested);
               run(onRemove);
@@ -216,12 +225,10 @@ export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRe
                 Ver mis alertas
               </Link>
             </>
+          ) : error === "empty" ? (
+            "Escribe el precio al que quieres que te avisemos."
           ) : error === "price" ? (
-            today === null ? (
-              "Pon un precio mayor que cero."
-            ) : (
-              `Pon un precio menor al de hoy (${formatCLP(today)}).`
-            )
+            `Pon un precio menor al de hoy (${formatCLP(today ?? 0)}).`
           ) : (
             "No pudimos guardar el cambio. Inténtalo de nuevo."
           )}
