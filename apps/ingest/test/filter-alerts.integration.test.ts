@@ -6,6 +6,7 @@ import {
   type CheapestOf,
   cheapestFromServer,
   HOURLY_BATCH,
+  MAX_SEARCHES,
   MONTHLY_CAP,
   sendFilterAlerts,
   sendPriceAlerts,
@@ -166,6 +167,14 @@ describe("sendFilterAlerts", () => {
     await db.query.updateTable("users").set({ deleted_at: NOW }).execute();
     await run();
     expect(sent).toHaveLength(0);
+  });
+
+  test("con más búsquedas que el tope por corrida, las horas siguientes revisan las que faltaron", async () => {
+    const total = MAX_SEARCHES + 20;
+    for (let i = 1; i < total; i++) await alertOn("ana", `minPrice=${i}`, 1000);
+    expect(await run("2026-12-27T12:47:00.000Z")).toMatchObject({ searches: MAX_SEARCHES });
+    expect(await run("2026-12-27T13:47:00.000Z")).toMatchObject({ searches: MAX_SEARCHES });
+    expect(new Set(asked).size).toBe(total);
   });
 
   test("sin binding al catálogo no hace nada", async () => {

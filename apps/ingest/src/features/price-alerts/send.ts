@@ -107,8 +107,8 @@ export const cheapestFromServer =
 /**
  * Avisa las alertas de búsqueda (#257) cuyo producto más barato llegó al objetivo. Una consulta al catálogo por búsqueda
  * distinta, no por alerta. `used` es lo que ya gastaron las alertas de producto en esta corrida: comparten el cupo.
- * ponytail: las búsquedas se toman por id; con más de `MAX_SEARCHES` distintas las últimas no se revisan. Si pasa,
- * guardar `checked_at` y rotar.
+ * Con más de `MAX_SEARCHES` distintas van primero las que llevan más tiempo sin revisarse (`checked_at`): ninguna
+ * queda sin turno por culpa de alertas más antiguas, sólo se revisa menos seguido.
  */
 export async function sendFilterAlerts(db: Db, now: string, send?: Mailer, cheapestOf?: CheapestOf, used = 0) {
   const stats = { sent: 0, failed: 0, searches: 0, unreachable: 0, monthlyCap: false };
@@ -118,17 +118,29 @@ export async function sendFilterAlerts(db: Db, now: string, send?: Mailer, cheap
   if (room <= 0) return { ...stats, monthlyCap };
 
   const searches = await db.query
-    .selectFrom("filter_alerts")
-    .select(["category", "filters"])
-    .where("notified_at", "is", null)
-    .groupBy(["category", "filters"])
-    .orderBy((eb) => eb.fn.min("id"))
+    .selectFrom("filter_alerts as a")
+    .innerJoin("users as u", "u.id", "a.user_id")
+    .select(["a.category", "a.filters"])
+    .where("a.notified_at", "is", null)
+    .where("u.deleted_at", "is", null)
+    .groupBy(["a.category", "a.filters"])
+    // Las nunca revisadas (NULL) ordenan primero en SQLite.
+    .orderBy((eb) => eb.fn.min("a.checked_at"))
+    .orderBy((eb) => eb.fn.min("a.id"))
     .limit(MAX_SEARCHES)
     .execute();
 
   for (const search of searches) {
     if (room <= 0) break;
     stats.searches++;
+    // Se marca antes de preguntar: una búsqueda que hace fallar al catálogo también cede su turno.
+    await db.query
+      .updateTable("filter_alerts")
+      .set({ checked_at: now })
+      .where("notified_at", "is", null)
+      .where("category", "=", search.category)
+      .where("filters", "=", search.filters)
+      .execute();
     let cheapest: Awaited<ReturnType<CheapestOf>>;
     try {
       cheapest = await cheapestOf(search.category, search.filters);

@@ -550,6 +550,8 @@ export interface FilterAlertsTable {
   notified_at: string | null;
   notified_price: number | null;
   notified_product_id: number | null;
+  /** Última vez que la revisión horaria consultó su búsqueda; null si nunca. */
+  checked_at: string | null;
 }
 
 export interface MouseFitReportsTable {
