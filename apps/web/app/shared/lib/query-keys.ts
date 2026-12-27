@@ -11,6 +11,10 @@ export const quoteKeys = {
   condense: (id: string) => [...quoteKeys.all, "condense", id] as const,
 };
 
+export const priceAlertKeys = {
+  all: ["price-alerts"] as const,
+};
+
 // Fase 3: comments
 export const commentKeys = {
   all: ["comments"] as const,

@@ -1,0 +1,211 @@
+import { MAX_ACTIVE_PRICE_ALERTS } from "@framerate/contracts";
+import { IconBell, IconBellCheck, IconLoader2 } from "@tabler/icons-react";
+import { type FormEvent, lazy, Suspense, useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router";
+import { useUser } from "~/features/auth/hooks/useAuth";
+import { usePriceAlerts, useRemovePriceAlert, useSavePriceAlert } from "~/features/price-alerts/hooks/usePriceAlerts";
+import { type AlertError, alertError } from "~/features/price-alerts/services/price-alerts";
+import { Button } from "~/shared/components/primitives/button";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "~/shared/components/primitives/input-group";
+import { useTranslation } from "~/shared/hooks/use-translation";
+import { ApiError } from "~/shared/lib/api";
+import { cn } from "~/shared/lib/utils";
+import { formatCLP } from "~/shared/utils/format";
+
+// Los proveedores de login (con sus logos) se descargan recién cuando alguien sin sesión pide la alerta.
+const AuthProvidersList = lazy(() =>
+  import("~/features/auth/components/auth-providers-list").then((m) => ({ default: m.AuthProvidersList })),
+);
+
+interface PriceAlertProps {
+  productId: number;
+  /** El precio con stock que la ficha destaca; null sin stock (ahí cualquier objetivo vale). */
+  today: number | null;
+  suggested: number;
+}
+
+/** La línea de alerta de la ficha: pide el aviso por correo cuando el producto llegue a un precio. */
+export function PriceAlert({ productId, today, suggested }: PriceAlertProps) {
+  const user = useUser();
+  const { data } = usePriceAlerts({ enabled: !!user });
+  const save = useSavePriceAlert();
+  const remove = useRemovePriceAlert();
+  // Una alerta cumplida ya avisó: la ficha vuelve a ofrecer crearla.
+  const active = data?.alerts.find((a) => a.product.id === productId && a.notifiedAt === null);
+
+  return (
+    <PriceAlertRow
+      today={today}
+      suggested={suggested}
+      target={active?.targetPrice ?? null}
+      loggedIn={!!user}
+      onSave={(targetPrice) => save.mutateAsync({ productId, targetPrice })}
+      onRemove={() => remove.mutateAsync(productId)}
+    />
+  );
+}
+
+interface PriceAlertRowProps extends Omit<PriceAlertProps, "productId"> {
+  /** Objetivo de la alerta activa. */
+  target: number | null;
+  loggedIn: boolean;
+  onSave: (target: number) => Promise<unknown>;
+  onRemove: () => Promise<unknown>;
+}
+
+const grouped = (value: number) => (value ? value.toLocaleString("es-CL") : "");
+
+// Aparte de la conexión con la API para que Storybook la muestre con datos de ejemplo.
+export function PriceAlertRow({ today, suggested, target, loggedIn, onSave, onRemove }: PriceAlertRowProps) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState(target ?? suggested);
+  const [editing, setEditing] = useState(false);
+  const [askLogin, setAskLogin] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<AlertError | null>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  // Hasta que la persona toca algo, los cambios de estado vienen de la carga: ni se animan ni mueven el foco.
+  const acted = useRef(false);
+  const fieldId = useId();
+  const showForm = target === null || editing;
+  const view = askLogin && !loggedIn ? "login" : showForm ? "form" : "status";
+
+  // Al cambiar de estado el control enfocado desaparece: el foco pasa al primero del estado nuevo.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: sólo reacciona al cambio de estado
+  useEffect(() => {
+    if (acted.current) rowRef.current?.querySelector<HTMLElement>("input, button")?.focus();
+  }, [view]);
+
+  const run = async (action: () => Promise<unknown>) => {
+    acted.current = true;
+    setError(null);
+    setPending(true);
+    try {
+      await action();
+      return true;
+    } catch (cause) {
+      // La sesión venció con la ficha abierta.
+      if (cause instanceof ApiError && cause.status === 401) setAskLogin(true);
+      else setError(alertError(cause));
+      return false;
+    } finally {
+      setPending(false);
+    }
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    acted.current = true;
+    if (!loggedIn) return setAskLogin(true);
+    if (!(draft > 0) || (today !== null && draft >= today)) return setError("price");
+    if (draft === target || (await run(() => onSave(draft)))) setEditing(false);
+  };
+
+  const enter = acted.current && "fade-in-0 slide-in-from-bottom-1 animate-in duration-base ease-out";
+
+  return (
+    <div ref={rowRef} aria-live="polite" className="space-y-2">
+      {view === "login" ? (
+        <div className={cn("space-y-3 sm:max-w-sm", enter)}>
+          <div>
+            <p className="text-foreground text-label-sm">Inicia sesión para crear la alerta</p>
+            <p className="text-muted-foreground text-paragraph-xs">Así sabemos a qué correo avisarte.</p>
+          </div>
+          <Suspense fallback={<IconLoader2 className="size-5 animate-spin text-muted-foreground" />}>
+            <AuthProvidersList />
+          </Suspense>
+          <Button variant="ghost" size="sm" className="w-full" onClick={() => setAskLogin(false)}>
+            Ahora no
+          </Button>
+        </div>
+      ) : view === "form" ? (
+        <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+          <label htmlFor={fieldId} className="flex items-center gap-1.5 text-foreground text-label-sm">
+            <IconBell className="size-4 text-muted-foreground" />
+            {today === null ? "Avísame si vuelve por" : "Avísame si baja a"}
+          </label>
+          <InputGroup className="w-36">
+            <InputGroupAddon>$</InputGroupAddon>
+            <InputGroupInput
+              id={fieldId}
+              inputMode="numeric"
+              autoComplete="off"
+              aria-invalid={error === "price" || undefined}
+              disabled={pending}
+              value={grouped(draft)}
+              onChange={(e) => {
+                setDraft(Number(e.target.value.replace(/\D/g, "")));
+                setError(null);
+              }}
+              className="tabular-nums"
+            />
+          </InputGroup>
+          <Button type="submit" variant="secondary" disabled={pending}>
+            {/* El texto queda debajo del spinner para que el botón no cambie de ancho. */}
+            <span className={cn(pending && "opacity-0")}>{editing ? t("save_changes") : t("create_alert")}</span>
+            {pending && <IconLoader2 className="absolute size-4 animate-spin" aria-label="Guardando" />}
+          </Button>
+          {editing && (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => {
+                setError(null);
+                setEditing(false);
+              }}
+            >
+              {t("cancel")}
+            </Button>
+          )}
+        </form>
+      ) : (
+        <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", enter)}>
+          <p className="flex flex-1 basis-56 items-center gap-1.5 text-foreground text-label-sm">
+            <IconBellCheck className={cn("size-4 shrink-0 text-success", acted.current && "zoom-in-50 animate-in")} />
+            <span>
+              Te avisamos por correo si {today === null ? "vuelve por" : "baja a"}{" "}
+              <span className="whitespace-nowrap tabular-nums">{formatCLP(target ?? 0)}</span>
+              {today === null && " o menos"}
+            </span>
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={pending}
+            onClick={() => {
+              acted.current = true;
+              setDraft(target ?? suggested);
+              setEditing(true);
+            }}
+          >
+            Cambiar
+          </Button>
+          <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(onRemove)}>
+            Quitar
+          </Button>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="text-destructive text-paragraph-xs">
+          {error === "limit" ? (
+            <>
+              Ya tienes {MAX_ACTIVE_PRICE_ALERTS} alertas activas. Quita una para crear otra.{" "}
+              <Link to="/ajustes/alertas" className="underline underline-offset-2">
+                Ver mis alertas
+              </Link>
+            </>
+          ) : error === "price" ? (
+            today === null ? (
+              "Pon un precio mayor que cero."
+            ) : (
+              `Pon un precio menor al de hoy (${formatCLP(today)}).`
+            )
+          ) : (
+            "No pudimos guardar el cambio. Inténtalo de nuevo."
+          )}
+        </p>
+      )}
+    </div>
+  );
+}

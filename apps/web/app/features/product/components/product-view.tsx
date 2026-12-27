@@ -14,6 +14,8 @@ import { Link, useLocation, useNavigate, useNavigation, useSearchParams } from "
 import { toast } from "sonner";
 import { useUser } from "~/features/auth/hooks/useAuth";
 import { ReportButton } from "~/features/moderation";
+import { PriceAlert } from "~/features/price-alerts/components/price-alert";
+import { suggestedTarget } from "~/features/price-alerts/services/price-alerts";
 import { AddToQuote } from "~/features/product/components/add-to-quote";
 import { PriceHistoryPanel } from "~/features/product/components/price-history-panel";
 import { ProductSpecs } from "~/features/product/components/product-specs";
@@ -205,6 +207,16 @@ export function ProductView({ product, history, period, now }: ProductViewProps)
                     <IconExternalLink className="size-4" />
                   </OutboundLink>
                   <AddToQuote product={product} label="long" className="h-10 flex-1 sm:flex-none" />
+                </div>
+              )}
+
+              {best && (
+                <div className="border-border border-t pt-4 sm:col-span-2">
+                  <PriceAlert
+                    productId={product.id}
+                    today={best.inStock ? best.priceCash : null}
+                    suggested={best.inStock ? suggestedTarget(best.priceCash, summary?.min ?? null) : best.priceCash}
+                  />
                 </div>
               )}
             </CardContent>

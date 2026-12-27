@@ -21,6 +21,7 @@ export default function SettingsLayout() {
   const tabs = [
     { title: t("account"), href: "/ajustes/cuenta" },
     { title: t("preferences"), href: "/ajustes/preferencias" },
+    { title: "Alertas", href: "/ajustes/alertas" },
     { title: "Mis tickets", href: "/ajustes/tickets" },
   ];
 

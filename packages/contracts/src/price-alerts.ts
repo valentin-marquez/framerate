@@ -24,3 +24,4 @@ export const PriceAlertSchema = z.object({
 export type PriceAlert = z.infer<typeof PriceAlertSchema>;
 
 export const PriceAlertListSchema = z.object({ alerts: z.array(PriceAlertSchema) });
+export type PriceAlertList = z.infer<typeof PriceAlertListSchema>;
