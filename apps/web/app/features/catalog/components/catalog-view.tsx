@@ -3,6 +3,7 @@ import { useLocation, useNavigation, useSearchParams } from "react-router";
 import { Pagination, ProductGrid } from "~/features/explore/components";
 import { MouseFitNotice } from "~/features/mouse-fit/components/mouse-fit-notice";
 import { MouseFitPrompt } from "~/features/mouse-fit/components/mouse-fit-prompt";
+import { FilterAlert } from "~/features/price-alerts/components/filter-alert";
 import { WithAd } from "~/shared/components/ad-slot";
 import { enterClass } from "~/shared/lib/initial-load";
 import { cn } from "~/shared/lib/utils";
@@ -88,6 +89,7 @@ export function CatalogView({ data, hero, header }: { data: CatalogData; hero?: 
           defaultSort={data.defaultSort}
           onPageChange={goToPage}
           lead={category ? <FiltersButton data={data} /> : undefined}
+          trail={category ? <FilterAlert category={category} params={params} total={meta.total} /> : undefined}
           className="sticky top-14 z-30 -mx-4 border-border/40 border-b bg-background/80 px-4 py-2.5 backdrop-blur-md md:mx-0 md:rounded-2xl md:border md:px-3 lg:top-20"
         />
       </div>

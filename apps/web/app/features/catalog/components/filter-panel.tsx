@@ -1,7 +1,6 @@
 import { FACET_SECTIONS, type FacetSection, facetOptionLabel } from "@framerate/contracts";
 import { IconChevronDown } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
-import { FilterAlert } from "~/features/price-alerts/components/filter-alert";
 import { cn } from "~/shared/lib/utils";
 import { type CatalogData, categoryFacets } from "../load-catalog";
 import { specValue, useFilterParams } from "../use-filter-params";
@@ -45,7 +44,7 @@ export function FilterPanel({
   data,
   inline,
 }: {
-  data: Pick<CatalogData, "brands" | "facets" | "priceRange" | "category" | "meta">;
+  data: Pick<CatalogData, "brands" | "facets" | "priceRange" | "category">;
   inline?: boolean;
 }) {
   const { params, update } = useFilterParams();
@@ -164,7 +163,6 @@ export function FilterPanel({
           </section>
         );
       })}
-      {data.category && <FilterAlert category={data.category} params={params} total={data.meta.total} />}
     </div>
   );
 }

@@ -1,8 +1,9 @@
-import type { FilterAlert, PriceAlert } from "@framerate/contracts";
+import type { FilterAlert as FilterAlertItem, PriceAlert } from "@framerate/contracts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Card, CardContent } from "~/shared/components/primitives/card";
 import { ApiError } from "~/shared/lib/api";
+import { FilterAlert } from "./filter-alert";
 import { PriceAlertRow, SEARCH_COPY } from "./price-alert";
 import { FilterAlertList, PriceAlertList } from "./price-alert-list";
 
@@ -185,7 +186,7 @@ export const MuchasAlertas: Story = {
 };
 export const ListaVacia: Story = { name: "Ajustes: sin alertas", render: () => <ListDemo initial={[]} /> };
 
-// Alerta sobre una búsqueda (#257): el mismo control al pie del panel de filtros, que mide 16 rem.
+// Alerta sobre una búsqueda (#257): el mismo control dentro del diálogo que abre el botón junto al orden.
 
 function SearchDemo({
   target: initial = null,
@@ -225,33 +226,51 @@ function SearchDemo({
   );
 }
 
-export const Busqueda: Story = { name: "Panel de filtros: sin alerta", render: () => <SearchDemo /> };
+export const Busqueda: Story = { name: "Búsqueda: sin alerta", render: () => <SearchDemo /> };
 export const BusquedaConAlerta: Story = {
-  name: "Panel de filtros: con alerta",
+  name: "Búsqueda: con alerta",
   render: () => <SearchDemo target={20_000} />,
 };
 export const BusquedaSinResultados: Story = {
-  name: "Panel de filtros: nada cumple hoy",
+  name: "Búsqueda: nada cumple hoy",
   render: () => <SearchDemo today={null} />,
 };
 export const BusquedaSinSesion: Story = {
-  name: "Panel de filtros: sin sesión",
+  name: "Búsqueda: sin sesión",
   render: () => <SearchDemo loggedIn={false} today={null} />,
 };
-// El ancho útil de la hoja en un teléfono de 320 px, con el objetivo más largo que acepta la API.
+// El ancho útil del diálogo en un teléfono de 320 px, con el objetivo más largo que acepta la API.
 export const BusquedaAngosta: Story = {
-  name: "Panel de filtros: 288 px con ocho dígitos",
+  name: "Búsqueda: 288 px con ocho dígitos",
   render: () => <SearchDemo target={99_999_990} today={null} width="w-72" />,
 };
 export const BusquedaCambiando: Story = {
-  name: "Panel de filtros: cambiando el precio",
+  name: "Búsqueda: cambiando el precio",
   render: () => <SearchDemo target={20_000} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Cambiar" }));
   },
 };
 
-const searches: FilterAlert[] = [
+// El componente conectado, sin sesión: el botón de la barra de la lista y el diálogo que abre.
+export const BusquedaDialogo: Story = {
+  name: "Búsqueda: botón junto al orden y su diálogo",
+  render: () => (
+    <div className="flex items-center gap-3">
+      <span className="rounded-lg border border-border px-3 py-1.5 text-paragraph-sm">Más populares</span>
+      <FilterAlert
+        category="memorias-ram"
+        params={new URLSearchParams("spec=type:ddr4&spec=casLatency:16&brand=kingston")}
+        total={12}
+      />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Avísame si baja" }));
+  },
+};
+
+const searches: FilterAlertItem[] = [
   {
     id: 1,
     category: "ram",
@@ -292,7 +311,7 @@ const searches: FilterAlert[] = [
   },
 ];
 
-function SearchListDemo({ initial }: { initial: FilterAlert[] }) {
+function SearchListDemo({ initial }: { initial: FilterAlertItem[] }) {
   const [list, setList] = useState(initial);
   return (
     <div className="max-w-3xl">

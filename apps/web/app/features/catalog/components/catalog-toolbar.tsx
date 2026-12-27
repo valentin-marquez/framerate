@@ -55,6 +55,7 @@ export function CatalogToolbar({
   defaultSort,
   onPageChange,
   lead,
+  trail,
   className,
 }: {
   total: number;
@@ -65,6 +66,8 @@ export function CatalogToolbar({
   onPageChange: (page: number) => void;
   /** Lo que va antes del orden: el botón de filtros en teléfono. */
   lead?: ReactNode;
+  /** Lo que va después del orden: la alerta sobre la búsqueda. */
+  trail?: ReactNode;
   className?: string;
 }) {
   const { params, update } = useFilterParams();
@@ -82,6 +85,7 @@ export function CatalogToolbar({
         options={SORT_OPTIONS}
         onChange={(v) => update({ sort: v === defaultSort ? null : v })}
       />
+      {trail}
       {/* En teléfono no cabe junto a Filtros y el orden; la paginación completa sigue al pie de la grilla. */}
       <div className="ml-auto hidden items-center gap-3 text-muted-foreground text-paragraph-sm md:flex">
         <span>Por página</span>
