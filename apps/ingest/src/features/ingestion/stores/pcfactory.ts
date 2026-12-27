@@ -107,7 +107,7 @@ export function createPcFactoryAdapter(config: PcFactoryConfig): StoreAdapter {
 async function detail(id: number, ctx: CrawlContext): Promise<PcFactoryDetail> {
   try {
     const res = await ctx.http.get(`${API}/${id}`);
-    await ctx.snapshot(`producto/${id}.json`, res.text);
+    await ctx.snapshot(`producto/${id}.json`, res.text, "daily");
     const parsed = DetailSchema.parse(JSON.parse(res.text));
     return { partNumber: parsed.partNumber?.trim() || null, sourceText: sourceTextOf(parsed) };
   } catch (error) {

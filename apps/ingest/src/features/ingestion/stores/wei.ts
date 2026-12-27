@@ -49,7 +49,7 @@ export function createWeiAdapter(config: WeiConfig): StoreAdapter {
             seen.add(code);
             const html = await getPage(ctx, decodeEntities(url));
             if (!html) continue;
-            await ctx.snapshot(`product-${code}.html`, html);
+            await ctx.snapshot(`product-${code}.html`, html, "daily");
             const offer = toRawOffer(html, decodeEntities(url), category);
             // A veces el sitio devuelve una página sin el producto: no se emite una oferta vacía.
             if (!offer.externalId || !offer.title) {

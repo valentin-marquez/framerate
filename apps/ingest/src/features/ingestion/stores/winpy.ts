@@ -55,7 +55,7 @@ export function createWinpyAdapter(config: WinpyConfig): StoreAdapter {
             }
             const html = await getPage(ctx, url);
             if (!html) continue;
-            await ctx.snapshot(`product-${slug}.html`, html);
+            await ctx.snapshot(`product-${slug}.html`, html, "daily");
             const offer = toRawOffer(html, url, category);
             if (!offer.externalId || !offer.title) {
               ctx.log.warn("winpy.ficha_invalida", { url });

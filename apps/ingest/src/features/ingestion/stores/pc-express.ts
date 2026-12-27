@@ -43,7 +43,7 @@ export function createPcExpressAdapter(config: PcExpressConfig): StoreAdapter {
             const url = decodeEntities(href);
             const html = await getPage(ctx, url);
             if (!html) continue;
-            await ctx.snapshot(`product-${id}.html`, html);
+            await ctx.snapshot(`product-${id}.html`, html, "daily");
             yield toRawOffer(html, id, url, category);
           }
 

@@ -37,8 +37,9 @@ export interface OfferRef {
 export interface CrawlContext {
   http: HttpClient;
   log: Logger;
-  /** Persiste una respuesta cruda (R2). `name` es relativo a la corrida. */
-  snapshot(name: string, body: string): Promise<void>;
+  /** Persiste una respuesta cruda (R2). `name` es relativo a la corrida. `"daily"` es para lo que se pide una vez
+   * por producto (fichas): se guarda sólo en una corrida al día, porque cada escritura a R2 se cobra (#256). */
+  snapshot(name: string, body: string, keep?: "daily"): Promise<void>;
   /** La última oferta guardada de esta tienda con esa URL (activa), tal como la entregó el adaptador. Para tiendas
    * que cobran una petición por ficha: si el listado no cambió, se reusa en vez de volver a pedirla. */
   known?(url: string): Promise<RawOffer | undefined>;

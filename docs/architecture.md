@@ -312,7 +312,9 @@ Reglas (ya decididas):
    luego revisar `GET /v1/admin/crawls` y `GET /v1/admin/quarantine`.
 
 Reglas del adaptador (ver `apps/ingest/src/features/ingestion/stores/adapter.ts`): sólo extrae datos crudos, nunca
-inventa identificadores, siempre guarda snapshot.
+inventa identificadores, siempre guarda snapshot. Los listados se guardan en cada corrida; las fichas de producto
+(`"daily"`) sólo en la corrida que parte en las primeras 3 h UTC, porque R2 cobra cada escritura sobre 1 millón al mes
+(#256).
 
 Si la tienda corta las IPs de Cloudflare (403 o captcha por origen, no por lo que hacemos), `egress: "relay"` en su
 definición y su dominio en `apps/relay/src/hosts.ts`: el `fetch` del adaptador sale por `relay.nozz.skin` (un

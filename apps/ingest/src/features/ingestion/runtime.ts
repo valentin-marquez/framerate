@@ -12,6 +12,7 @@ import type { Logger } from "@framerate/kit";
 import { systemClock } from "@framerate/kit";
 import type { z } from "zod";
 import type { CrawlMessage, Env } from "@/env";
+import { keepsDailySnapshot } from "./agenda";
 import { type CrawlResult, crawlCategory } from "./crawl-category";
 import type { RawOffer } from "./domain/normalize";
 import { knownOffers, listingsForStage, markPending, retryStuck } from "./ingestion.repository";
@@ -165,6 +166,7 @@ function productionContext(
   log: Logger,
 ): CrawlContext {
   const day = new Date().toISOString().slice(0, 10);
+  const dailyRun = keepsDailySnapshot(Date.now());
   const storeLog = log.child({ store: store.slug, category, runId });
   let known: Promise<Map<string, RawOffer>> | undefined;
   const relay = store.egress === "relay" && env.RELAY_URL && env.RELAY_TOKEN;
@@ -184,7 +186,8 @@ function productionContext(
       known ??= knownOffers(createDb(env.DB), store.slug);
       return known.then((offers) => offers.get(url));
     },
-    async snapshot(name, body) {
+    async snapshot(name, body, keep) {
+      if (keep === "daily" && !dailyRun) return;
       // Comprimido: las respuestas JSON/HTML se reducen ~10x. Retención vía regla de ciclo de vida de R2.
       const gz = new Response(new Blob([body]).stream().pipeThrough(new CompressionStream("gzip")));
       try {

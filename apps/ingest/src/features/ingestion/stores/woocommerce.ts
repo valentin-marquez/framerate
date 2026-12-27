@@ -121,7 +121,7 @@ export function createWooCommerceAdapter(config: WooCommerceConfig): StoreAdapte
         // Sin los estados la Store API omite los agotados, y saber que se agotó es justo lo que importa aquí.
         const url = `${config.baseUrl}/wp-json/wc/store/v1/products?include=${chunk.join(",")}&${STOCK_STATUSES}per_page=${REFRESH_CHUNK}`;
         const res = await ctx.http.get(url);
-        await ctx.snapshot(`refresh/chunk-${i / REFRESH_CHUNK + 1}.json`, res.text);
+        await ctx.snapshot(`refresh/chunk-${i / REFRESH_CHUNK + 1}.json`, res.text, "daily");
         for (const item of parseItems(res.text)) {
           const product = WcProductSchema.safeParse(item);
           const ref = product.success ? byId.get(String(product.data.id)) : undefined;

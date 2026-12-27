@@ -105,7 +105,7 @@ export function createJumpsellerAdapter(config: JumpsellerConfig): StoreAdapter 
             if (product.stock_available) {
               const ficha = await getPage(ctx, product.url);
               if (!ficha) continue;
-              await ctx.snapshot(`fichas/${externalId(product)}.html`, ficha);
+              await ctx.snapshot(`fichas/${externalId(product)}.html`, ficha, "daily");
               // Sin el meta queda 0 y `normalize` lo manda a cuarentena: mejor que callar una promoción.
               listed = Number(ficha.match(/<meta property="product:price:amount" content="([\d.]+)"/)?.[1] ?? 0);
               details = customFields(ficha);

@@ -72,7 +72,7 @@ export function createMyShopAdapter(config: MyShopConfig): StoreAdapter {
             offer.sourceText = await fichaText(ctx, offer, (config.now ?? Date.now)(), async () => {
               const html = await getPage(ctx, offer.url);
               if (!html) return null;
-              await ctx.snapshot(`fichas/${offer.externalId}.html`, html);
+              await ctx.snapshot(`fichas/${offer.externalId}.html`, html, "daily");
               return descriptionOf(html);
             });
             yield offer;

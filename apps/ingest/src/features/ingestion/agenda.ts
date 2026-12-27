@@ -4,6 +4,8 @@
 export const CRAWL_PERIOD_MS = 3 * 60 * 60_000;
 /** Refresco liviano de precio y stock (#121, fase 2), con su propio desfase por tienda. Apagado (#235). */
 export const REFRESH_PERIOD_MS = 60 * 60_000;
+/** La corrida del día que guarda los snapshots `"daily"` (#256): la que parte en las primeras 3 h UTC, una por ciclo. */
+export const keepsDailySnapshot = (now: number) => now % 86_400_000 < CRAWL_PERIOD_MS;
 /** Tras el tercer intento fallido la tarea se descarta; el slot siguiente la vuelve a crear. */
 export const MAX_ATTEMPTS = 3;
 

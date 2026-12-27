@@ -60,7 +60,7 @@ export function createTecnomasAdapter(config: TecnomasConfig): StoreAdapter {
         for (const url of await listUrls(name, ctx)) {
           const html = await getPage(ctx, url);
           if (!html) continue;
-          await ctx.snapshot(`producto/${new URL(url).pathname.split("/").pop()}.html`, html);
+          await ctx.snapshot(`producto/${new URL(url).pathname.split("/").pop()}.html`, html, "daily");
           yield toRawOffer(html, url, category);
         }
       }

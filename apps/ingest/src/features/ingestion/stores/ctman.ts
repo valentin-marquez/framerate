@@ -60,7 +60,7 @@ export function createCtmanAdapter(config: CtmanConfig): StoreAdapter {
             }
             const json = await getPage(ctx, `${url}.json`);
             if (!json) continue;
-            await ctx.snapshot(`product-${slug}.json`, json);
+            await ctx.snapshot(`product-${slug}.json`, json, "daily");
             yield toRawOffer(json, category);
           }
           ctx.log.info("ctman.page", { type, page, items: products.length, pages: total_pages, reused });
