@@ -101,6 +101,18 @@ describe("fusión por identidad repartida", () => {
       .insertInto("quote_items")
       .values({ quote_id: quote, product_id: small, slot: "storage", created_at: NOW, updated_at: NOW })
       .execute();
+    await db.query
+      .insertInto("users")
+      .values({ id: "u2", email: "v@x.cl", username: "u_2", display_name: "V", created_at: NOW, updated_at: NOW })
+      .execute();
+    await db.query
+      .insertInto("price_alerts")
+      .values([
+        { user_id: "u1", product_id: small, target_price: 40_000, created_at: NOW },
+        { user_id: "u1", product_id: big, target_price: 30_000, created_at: NOW },
+        { user_id: "u2", product_id: small, target_price: 20_000, created_at: NOW },
+      ])
+      .execute();
 
     const result = await mergeSplitIdentity(db, { listingId: proof, fingerprint: fingerprint(), now: NOW });
     expect(result).toEqual({ status: "merged", from: small, to: big });
@@ -115,6 +127,11 @@ describe("fusión por identidad repartida", () => {
       { old_slug: "kingston-kc600-1tb-2", product_id: big },
     ]);
     expect(await all(db, "quote_items")).toMatchObject([{ product_id: big }]);
+    // La cuenta con alerta en los dos productos queda con una, la del objetivo más alto; la otra se muda.
+    expect((await all(db, "price_alerts")).sort((a, b) => a.user_id.localeCompare(b.user_id))).toMatchObject([
+      { user_id: "u1", product_id: big, target_price: 40_000 },
+      { user_id: "u2", product_id: big, target_price: 20_000 },
+    ]);
     expect((await all(db, "product_price_daily")).find((d) => d.day === "2026-10-06")).toMatchObject({
       product_id: big,
       min_cash: 45_000,

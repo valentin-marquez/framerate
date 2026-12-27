@@ -27,6 +27,7 @@ import {
   runDispatchedTask,
 } from "@/features/ingestion/runtime";
 import { applyViews7d, fetchViews7d } from "@/features/popularity/views";
+import { sendPriceAlerts } from "@/features/price-alerts/send";
 import { emailSender } from "@/shared/email";
 
 /**
@@ -71,6 +72,13 @@ export default {
   async scheduled(controller, env) {
     if (controller.cron === HOURLY_CRON) {
       log.info("coordinator.ensured", { stores: await ensureAllScheduled(env) });
+      try {
+        const alerts = await sendPriceAlerts(createDb(env.DB), new Date().toISOString(), emailSender(env));
+        (alerts.failed || alerts.monthlyCap ? log.warn : log.info)("price_alerts.sent", alerts);
+      } catch (error) {
+        // Un fallo en las alertas no deja sin fotos a los productos nuevos.
+        log.error("price_alerts.failed", { error });
+      }
       // Cada hora y no cada 6: la API no muestra la foto de un producto hasta que pasa por aquí (#250).
       if (env.RESIZER_URL && env.RESIZER_TOKEN) {
         const imageLog = log.child({ feature: "images" });

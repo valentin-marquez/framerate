@@ -138,6 +138,15 @@ async function mergeProducts(
     ["UPDATE OR IGNORE match_overrides SET product_id = ?2 WHERE product_id = ?1", [from, to]],
     ["UPDATE OR IGNORE quote_items SET product_id = ?2 WHERE product_id = ?1", [from, to]],
     ["DELETE FROM quote_items WHERE product_id = ?1", [from]],
+    // Alertas de precio (#255): si la cuenta tenía una en cada producto, queda la de `to` con el objetivo más alto.
+    [
+      `UPDATE price_alerts SET target_price = MAX(target_price, (SELECT f.target_price FROM price_alerts f
+         WHERE f.product_id = ?1 AND f.user_id = price_alerts.user_id))
+       WHERE product_id = ?2 AND user_id IN (SELECT user_id FROM price_alerts WHERE product_id = ?1)`,
+      [from, to],
+    ],
+    ["UPDATE OR IGNORE price_alerts SET product_id = ?2 WHERE product_id = ?1", [from, to]],
+    ["DELETE FROM price_alerts WHERE product_id = ?1", [from]],
     ["UPDATE comments SET product_id = ?2 WHERE product_id = ?1", [from, to]],
     ["UPDATE outbound_clicks SET product_id = ?2 WHERE product_id = ?1", [from, to]],
     [

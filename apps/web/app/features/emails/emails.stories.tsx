@@ -5,6 +5,7 @@ import {
   claimRevokedEmail,
   claimStaleEmail,
   type Email,
+  priceAlertEmail,
   render,
   storeInvitationEmail,
   ticketClosedEmail,
@@ -150,6 +151,22 @@ export const TicketResuelto: Story = {
 export const TicketCerradoPorCorreo: Story = {
   name: "Soporte: ticket cerrado, por correo",
   render: show(ticketClosedEmail({ ...ticket, channel: { kind: "email" }, status: "closed" })),
+};
+
+// Alertas de precio
+
+export const AlertaDePrecio: Story = {
+  name: "Alerta de precio: llegó al objetivo",
+  render: show(
+    priceAlertEmail({
+      productName: "MSI GeForce RTX 5070 Ventus 2X OC 12GB",
+      productSlug: "msi-geforce-rtx-5070-ventus-2x-oc-12gb",
+      price: 589_990,
+      targetPrice: 600_000,
+      storeName: "SP Digital",
+      baseUrl: base,
+    }),
+  ),
 };
 
 // Verificación de tienda
