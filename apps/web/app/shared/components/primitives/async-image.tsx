@@ -12,6 +12,8 @@ interface AsyncImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   reveal?: "fade" | "none";
   /** Se llama una vez cuando la imagen está lista; `fromCache` = ya estaba cargada (conviene no animar). */
   onReady?: (fromCache: boolean) => void;
+  /** Se llama si la imagen no existe o falla, también cuando falló antes de hidratar. */
+  onFailed?: () => void;
 }
 
 type Status = "loading" | "loaded" | "cached" | "error";
@@ -29,6 +31,7 @@ export function AsyncImage({
   priority = false,
   reveal = "fade",
   onReady,
+  onFailed,
   loading,
   decoding = "async",
   ...props
@@ -39,6 +42,10 @@ export function AsyncImage({
   const imgRef = useRef<HTMLImageElement>(null);
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
+  const fail = () => {
+    setStatus("error");
+    onFailed?.();
+  };
 
   if (prevSrcRef.current !== imageSrc) {
     prevSrcRef.current = imageSrc;
@@ -49,7 +56,7 @@ export function AsyncImage({
   useEffect(() => {
     const img = imgRef.current;
     if (!img?.complete) return;
-    if (img.naturalWidth === 0) return setStatus("error");
+    if (img.naturalWidth === 0) return fail();
     setStatus("cached");
     onReadyRef.current?.(true);
   }, [imageSrc]);
@@ -88,7 +95,7 @@ export function AsyncImage({
             .catch(() => {})
             .then(() => onReadyRef.current?.(false));
         }}
-        onError={() => setStatus("error")}
+        onError={fail}
         {...props}
       />
     </>

@@ -68,8 +68,10 @@ function ProductStage({
   const [stage, setStage] = useState<"loading" | "opening" | "open">(priority ? "open" : "loading");
   // El panel pasa a ser la foto de la ficha (app.css).
   const morphing = useProductMorph(product.slug, cardId);
+  // Una foto que la tienda borró (404) se trata como un producto sin foto: si no, el orbe de carga queda para siempre.
+  const [failed, setFailed] = useState(false);
 
-  if (!product.imageUrl) {
+  if (!product.imageUrl || failed) {
     return (
       <div className="relative col-start-1 row-start-1 flex w-[58%] items-center justify-end justify-self-end pr-8 text-foreground/20">
         <IconPhotoOff className="size-8" stroke={1.25} role="img" aria-label="Sin imagen" />
@@ -101,6 +103,7 @@ function ProductStage({
         alt={product.name}
         priority={priority}
         reveal="none"
+        onFailed={() => setFailed(true)}
         onReady={(fromCache) => setStage((s) => (s === "loading" ? (fromCache ? "open" : "opening") : s))}
         data-state={stage === "opening" ? "open" : undefined}
         className="stage-image absolute inset-0 size-full object-contain object-right p-3 pl-0 mix-blend-multiply"

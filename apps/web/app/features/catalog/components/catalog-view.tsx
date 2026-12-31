@@ -11,6 +11,7 @@ import { type CatalogData, categoryFacets } from "../load-catalog";
 import { ActiveChips } from "./active-chips";
 import { CategoryHeader, SearchHeader } from "./catalog-headers";
 import { CatalogToolbar } from "./catalog-toolbar";
+import { activeFilterCount } from "./filter-panel";
 import { FiltersButton } from "./filter-sheet";
 
 /** "memoria", "Wi-Fi", "PCIe": a media frase en minúscula, salvo siglas y nombres con mayúsculas internas. */
@@ -63,7 +64,9 @@ export function CatalogView({ data, hero, header }: { data: CatalogData; hero?: 
           (category ? (
             <CategoryHeader
               category={category}
-              total={brands.reduce((sum, b) => sum + b.count, 0) || meta.total}
+              // Con marca elegida, el total de la categoría sale de sumar las marcas; sin ella, `meta.total` cuenta también
+              // los productos sin marca.
+              total={(data.brand.length && brands.reduce((sum, b) => sum + b.count, 0)) || meta.total}
               priceRange={priceRange}
               brandCount={brands.length}
             />
@@ -102,6 +105,15 @@ export function CatalogView({ data, hero, header }: { data: CatalogData; hero?: 
           products={products}
           trendingIds={trending}
           missingSpec={missingSpecLabel(category, data.spec)}
+          // Sin filtros ni búsqueda no hay nada que ajustar: la categoría está vacía.
+          empty={
+            category && !search && activeFilterCount(params) === 0
+              ? {
+                  title: "Todavía no hay productos con stock",
+                  text: "Apenas una tienda tenga uno disponible, aparecerá aquí.",
+                }
+              : undefined
+          }
           className={cn(fresh && "t-results")}
         />
       </div>
