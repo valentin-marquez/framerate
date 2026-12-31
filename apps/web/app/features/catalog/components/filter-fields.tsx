@@ -1,7 +1,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { Slider } from "@base-ui/react/slider";
 import { IconCheck, IconChevronDown, IconSearch, IconX } from "@tabler/icons-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { cn } from "~/shared/lib/utils";
 import { formatCLP } from "~/shared/utils/format";
 
@@ -26,6 +26,11 @@ function Option({
   onClick: () => void;
 }) {
   const empty = option.count === 0 && !on;
+  // El pop del conteo es para cuando cambia al filtrar: al abrir la lista o al escribir en su buscador (las filas se
+  // vuelven a montar con cada letra) el conteo aparece quieto.
+  const initial = useRef(option.count);
+  const changed = useRef(false);
+  if (option.count !== initial.current) changed.current = true;
   return (
     <button
       type="button"
@@ -50,10 +55,12 @@ function Option({
       <span title={option.label} className="min-w-0 flex-1 truncate">
         {option.label}
       </span>
-      {/* El conteo nuevo entra con un pop corto al filtrar. */}
       <span
         key={option.count}
-        className="text-muted-foreground text-paragraph-xs tabular-nums fade-in-0 zoom-in-90 animate-in duration-fast ease-out"
+        className={cn(
+          "text-muted-foreground text-paragraph-xs tabular-nums",
+          changed.current && "fade-in-0 zoom-in-90 animate-in duration-fast ease-out",
+        )}
       >
         {option.count.toLocaleString("es-CL")}
       </span>

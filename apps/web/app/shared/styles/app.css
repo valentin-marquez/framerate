@@ -673,7 +673,7 @@
   }
 }
 .t-results > * {
-  animation: t-results-in 280ms var(--ease-out) both;
+  animation: t-results-in var(--transition-duration-base) var(--ease-out) both;
 }
 :root[data-motion="rich"] .t-results > * {
   animation-name: t-results-in-rich;
@@ -741,7 +741,7 @@ details[open] > :not(summary) {
   animation: t-empty-icon 550ms var(--check-ease-bob) both;
 }
 .t-empty-text {
-  animation: t-empty-text 400ms var(--ease-out) 120ms both;
+  animation: t-empty-text var(--transition-duration-slow) var(--ease-out) 120ms both;
 }
 
 /*
