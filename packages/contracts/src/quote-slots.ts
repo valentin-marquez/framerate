@@ -35,6 +35,7 @@ export const SLOT_BY_CATEGORY: Record<Category, QuoteSlot> = {
   mouse: "peripherals",
   microphone: "peripherals",
   monitor: "monitor",
+  gamepad: "peripherals",
 };
 
 export const QUOTE_SLOT_LABELS: Record<QuoteSlot, string> = {

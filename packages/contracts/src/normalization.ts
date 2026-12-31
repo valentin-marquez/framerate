@@ -44,6 +44,7 @@ export const IDENTITY_FIELDS: Record<Category, readonly string[]> = {
   mouse: ["model", "wireless", "color"],
   microphone: ["model", "color"],
   monitor: ["model", "size_in", "resolution", "refresh_hz", "curved", "color"],
+  gamepad: ["model", "color"],
 };
 
 export const SPEC_FIELDS: Record<Category, readonly string[]> = {
@@ -165,6 +166,7 @@ export const SPEC_FIELDS: Record<Category, readonly string[]> = {
     "height_adjustable",
     "vesa",
   ],
+  gamepad: ["platform", "connection", "stick_sensor", "back_buttons", "gyro"],
 };
 
 const CONNECTIONS = ["wired", "2.4ghz", "bluetooth", "2.4ghz_bluetooth"] as const;
@@ -206,6 +208,13 @@ export const SPEC_ENUMS: Partial<Record<Category, Record<string, readonly string
     speakers: ["true", "false"],
     height_adjustable: ["true", "false"],
     vesa: ["true", "false"],
+  },
+  gamepad: {
+    // La consola para la que se hizo, más "pc" cuando la ficha dice que también sirve ahí.
+    platform: ["ps5", "ps4", "xbox", "switch", "pc", "ps5_pc", "ps4_pc", "ps4_ps5_pc", "xbox_pc", "switch_pc"],
+    connection: CONNECTIONS,
+    stick_sensor: ["potentiometer", "hall", "tmr"],
+    gyro: ["true", "false"],
   },
 };
 

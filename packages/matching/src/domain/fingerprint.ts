@@ -154,6 +154,7 @@ const FOLD_INTO: Partial<Record<Category, string>> = {
   mouse: "model",
   microphone: "model",
   monitor: "model",
+  gamepad: "model",
   gpu: "line",
 };
 

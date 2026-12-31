@@ -452,6 +452,18 @@ const EFFICIENCY: Record<string, string> = {
 const MODULAR: Record<string, string> = { full: "Modular", semi: "Semimodular" };
 const INTERFACES: Record<string, string> = { nvme: "NVMe", sata: "SATA", sas: "SAS", usb: "USB" };
 
+const GAMEPAD_PLATFORM: Record<string, string> = {
+  ps5: "PS5",
+  ps4: "PS4",
+  xbox: "Xbox",
+  switch: "Switch",
+  pc: "PC",
+  ps5_pc: "PS5 y PC",
+  ps4_pc: "PS4 y PC",
+  ps4_ps5_pc: "PS4, PS5 y PC",
+  xbox_pc: "Xbox y PC",
+  switch_pc: "Switch y PC",
+};
 const MIC_CONNECTION: Record<string, string> = { usb: "USB", xlr: "XLR", usb_xlr: "USB y XLR" };
 const MIC_CAPSULE: Record<string, string> = { condenser: "Condensador", dynamic: "Dinámico" };
 const RESOLUTION: Record<string, string> = {
@@ -510,6 +522,10 @@ export function highlights(category: Category, f: Record<string, unknown>): stri
       RESOLUTION[String(f.resolution).toLowerCase()],
       n("refresh_hz", "Hz"),
       typeof f.panel === "string" && f.panel.replace("_", "-").toUpperCase(),
+    ],
+    gamepad: () => [
+      GAMEPAD_PLATFORM[String(f.platform).toLowerCase()],
+      typeof f.connection === "string" && (f.connection.toLowerCase() === "wired" ? "Con cable" : "Inalámbrico"),
     ],
   };
   return byCategory[category]()

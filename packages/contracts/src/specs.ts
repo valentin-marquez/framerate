@@ -245,6 +245,15 @@ export const MonitorSpecsSchema = z.object({
   color: list(text),
 });
 
+export const GamepadSpecsSchema = z.object({
+  platform: str,
+  connection: str,
+  stick_sensor: str,
+  back_buttons: int,
+  gyro: bool,
+  color: list(text),
+});
+
 export const SPEC_SCHEMAS = {
   gpu: GpuSpecsSchema,
   cpu: CpuSpecsSchema,
@@ -260,6 +269,7 @@ export const SPEC_SCHEMAS = {
   mouse: MouseSpecsSchema,
   microphone: MicrophoneSpecsSchema,
   monitor: MonitorSpecsSchema,
+  gamepad: GamepadSpecsSchema,
 } as const satisfies Record<Category, z.ZodObject>;
 
 export type SpecsFor<C extends Category> = z.infer<(typeof SPEC_SCHEMAS)[C]>;

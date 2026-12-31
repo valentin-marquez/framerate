@@ -85,6 +85,7 @@ const PRICE_RANGE: Record<Category, [min: number, max: number]> = {
   mouse: [2_000, 400_000],
   microphone: [5_000, 2_000_000],
   monitor: [40_000, 6_000_000],
+  gamepad: [5_000, 600_000],
 };
 
 const NOT_NEW =
@@ -136,6 +137,11 @@ const MONITOR_JUNK =
   /\b(portatil|portable|televisor|television|proyector|de estudio|studio monitor|bebe|baby|presion|signos vitales|soporte (para )?monitor)\b|^(?!.*\bmonitor\b).*\bsmart tv\b|^(kvm|switch|conmutador|soporte|brazo|base|pedestal|cable|adaptador|lampara|barra de luz|protector|filtro|limpiador|kit de limpieza|parlantes?)\b/;
 const MICROPHONE_JUNK =
   /\b(solapa|lavalier|corbatero|inalambric[oa]s?|wireless|shotgun|de canon|para camaras?|karaoke|audifonos?|auriculares|headsets?|diadema|brazo|interfaz|interface|webcam|parlantes?)\b|^(soporte|pedestal|tripode|filtro|anti ?pop|pop filter|espuma|paravientos?|shock ?mount|arana|cables?|adaptador|mezcladora|mixer|mouse|teclado)\b/;
+// Mandos: sólo gamepads de consola y PC (#259). Fuera volantes, palancas de vuelo, arcade sticks, Joy-Con, mandos para
+// teléfono, controles remotos y los accesorios (el título empieza por lo que son). "Joystick" es como se le dice al
+// mando en Chile; al final de un título de repuesto ("Análogo joystick de repuesto") lo saca "repuesto".
+const GAMEPAD_JUNK =
+  /\b(volantes?|pedales|palanca de vuelo|flight ?stick|hotas|arcade|fight ?stick|joy[ -]?cons?|control remoto|para (celular|telefono|smartphone|movil|iphone|android)|repuestos?|audifonos?|auriculares|headsets?|teclado|mouse)\b|^(base|estacion|dock|cargador|bateria|pilas?|grips?|funda|carcasa|skin|protector|silicona|estuche|bolso|tapas?|gomas?|analogos?|receptor|controlador(a)? (de |para )?(ventiladores|fans?|a?rgb|temperatura))\b/;
 
 /** Lo que las tiendas meten en la categoría equivocada, con el motivo de lo que realmente es. */
 const MISPLACED: Partial<Record<Category, Array<[misplaced: (title: string) => boolean, reason: string]>>> = {
@@ -163,6 +169,7 @@ const MISPLACED: Partial<Record<Category, Array<[misplaced: (title: string) => b
   ],
   microphone: [[(t) => MICROPHONE_JUNK.test(t), "category:other_product"]],
   monitor: [[(t) => MONITOR_JUNK.test(t), "category:other_product"]],
+  gamepad: [[(t) => GAMEPAD_JUNK.test(t), "category:other_product"]],
   ssd: [
     [(t) => EXTERNAL_DRIVE.test(t), "category:external_drive"],
     // Discos mecánicos publicados como SSD: Bookcomputer (Ultrastar, WD Purple, N300) y los de servidor (7.2K, 10K, LFF).
@@ -216,11 +223,13 @@ export function normalizeOffer(input: unknown, expectedCategory: Category): Norm
   const otherProduct =
     raw.category === "monitor"
       ? OTHER_PRODUCT_MONITOR
-      : ["ram", "ssd", "keyboard", "mouse", "microphone"].includes(raw.category)
+      : ["ram", "ssd", "keyboard", "mouse", "microphone", "gamepad"].includes(raw.category)
         ? OTHER_PRODUCT_START
         : OTHER_PRODUCT;
   if (otherProduct.test(folded)) return { ok: false, externalId, reason: "category:other_product" };
-  if (ACCESSORY.test(folded) || ACCESSORY_ANYWHERE.test(folded))
+  // En mandos "Controlador inalámbrico Xbox" es el producto, no un accesorio.
+  const accessoryTitle = raw.category === "gamepad" ? folded.replace(/^controlador\b/, "mando") : folded;
+  if (ACCESSORY.test(accessoryTitle) || ACCESSORY_ANYWHERE.test(folded))
     return { ok: false, externalId, reason: "category:other_product" };
   const misplaced = MISPLACED[raw.category]?.find(([test]) => test(folded));
   if (misplaced) return { ok: false, externalId, reason: misplaced[1] };

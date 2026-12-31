@@ -107,6 +107,12 @@ const PATHS: Record<Category, React.ReactNode> = {
       <path d="M12 16.5v4M8 20.5h8" />
     </>
   ),
+  gamepad: (
+    <>
+      <path d="M7.5 6.5h9a4.5 4.5 0 0 1 4.4 3.6l1 5.2a2.5 2.5 0 0 1-4.3 2.2l-2.3-2.5H8.7l-2.3 2.5a2.5 2.5 0 0 1-4.3-2.2l1-5.2a4.5 4.5 0 0 1 4.4-3.6z" />
+      <path d="M8 9.5v3M6.5 11h3M15.5 10h.01M17.5 12h.01" />
+    </>
+  ),
 };
 
 export function CategoryIcon({ category, className }: { category: Category; className?: string }) {

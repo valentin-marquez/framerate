@@ -617,4 +617,5 @@ export const PROFILES: Record<Category, CategoryProfile> = {
     { ...generic, discriminators: ["model", "size_in", "resolution", "refresh_hz", "curved"] },
     "said",
   ),
+  gamepad: withColor(generic, "said"),
 };

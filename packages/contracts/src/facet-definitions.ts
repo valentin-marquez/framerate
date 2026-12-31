@@ -669,6 +669,49 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
       closed: true,
     },
   ],
+  gamepad: [
+    {
+      key: "platform",
+      label: "Plataforma",
+      source: "specs",
+      values: { PS5: "PlayStation 5", PS4: "PlayStation 4", XBOX: "Xbox", SWITCH: "Nintendo Switch", PC: "PC" },
+      combined: {
+        PS5_PC: ["PS5", "PC"],
+        PS4_PC: ["PS4", "PC"],
+        PS4_PS5_PC: ["PS4", "PS5", "PC"],
+        XBOX_PC: ["XBOX", "PC"],
+        SWITCH_PC: ["SWITCH", "PC"],
+      },
+      order: ["PS5", "PS4", "XBOX", "SWITCH", "PC"],
+      closed: true,
+    },
+    CONNECTION,
+    {
+      key: "stick_sensor",
+      section: "performance",
+      label: "Palancas",
+      source: "specs",
+      values: { POTENTIOMETER: "Potenciómetro", HALL: "Efecto Hall", TMR: "TMR" },
+      order: ["HALL", "TMR", "POTENTIOMETER"],
+      closed: true,
+    },
+    {
+      key: "back_buttons",
+      section: "performance",
+      label: "Botones traseros mínimos",
+      unit: "botones",
+      source: "specs",
+      threshold: "min",
+      steps: [2, 4],
+    },
+    {
+      key: "gyro",
+      section: "details",
+      label: "Giroscopio",
+      values: YES_NO("Con giroscopio", "Sin giroscopio"),
+      source: "specs",
+    },
+  ],
 };
 
 /**

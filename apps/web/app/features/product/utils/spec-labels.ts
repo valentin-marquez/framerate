@@ -107,6 +107,11 @@ const SPECS: Record<string, [label: string, unit?: string]> = {
   headphone_output: ["Salida de audífonos"],
   mute_button: ["Botón de silencio"],
   rgb: ["RGB"],
+  // Mandos
+  platform: ["Plataforma"],
+  stick_sensor: ["Palancas"],
+  back_buttons: ["Botones traseros"],
+  gyro: ["Giroscopio"],
   // Monitores
   size_in: ["Tamaño", "pulgadas"],
   resolution: ["Resolución"],
@@ -155,6 +160,20 @@ const VALUES: Record<string, string> = {
   omnidirectional: "Omnidireccional",
   bidirectional: "Bidireccional",
   multipattern: "Multipatrón",
+  // `platform` y `stick_sensor` de mandos.
+  ps5: "PlayStation 5",
+  ps4: "PlayStation 4",
+  xbox: "Xbox",
+  switch: "Nintendo Switch",
+  pc: "PC",
+  ps5_pc: "PlayStation 5 y PC",
+  ps4_pc: "PlayStation 4 y PC",
+  ps4_ps5_pc: "PlayStation 4, PlayStation 5 y PC",
+  xbox_pc: "Xbox y PC",
+  switch_pc: "Nintendo Switch y PC",
+  potentiometer: "Potenciómetro",
+  hall: "Efecto Hall",
+  tmr: "TMR",
   // Monitores.
   ips: "IPS",
   va: "VA",

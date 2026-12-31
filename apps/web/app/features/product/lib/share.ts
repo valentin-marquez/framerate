@@ -98,6 +98,7 @@ const ONE: Record<Category, string> = {
   mouse: "Mouse",
   microphone: "Micrófono",
   monitor: "Monitor",
+  gamepad: "Mando",
 };
 
 const ACCENT = 0x171717;

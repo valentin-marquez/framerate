@@ -22,6 +22,19 @@ const labeled = (value: unknown, labels: Record<string, string>) =>
   typeof value === "string" ? (labels[value.toLowerCase().replaceAll("_", " ")] ?? null) : null;
 
 const CASE_FORMAT = { atx: "ATX", matx: "Micro ATX", itx: "Mini ITX", eatx: "E-ATX", sff: "SFF", htpc: "HTPC" };
+const GAMEPAD_PLATFORM = {
+  ps5: "PS5",
+  ps4: "PS4",
+  xbox: "Xbox",
+  switch: "Switch",
+  pc: "PC",
+  "ps5 pc": "PS5 y PC",
+  "ps4 pc": "PS4 y PC",
+  "ps4 ps5 pc": "PS4, PS5 y PC",
+  "xbox pc": "Xbox y PC",
+  "switch pc": "Switch y PC",
+};
+const GAMEPAD_STICKS = { hall: "Efecto Hall", tmr: "TMR" };
 const KEYBOARD_TYPE = { mechanical: "Mecánico", magnetic: "Magnético", membrane: "Membrana", optical: "Óptico" };
 
 function cooler(type: unknown, radiatorMm: unknown) {
@@ -70,6 +83,11 @@ export function getSpecsSummary({
       typeof a.size_in === "number" ? `${String(a.size_in).replace(".", ",")}"` : null,
       RESOLUTION[String(a.resolution)] ?? null,
       withUnit(a.refresh_hz, " Hz"),
+    ],
+    gamepad: [
+      labeled(s.platform, GAMEPAD_PLATFORM),
+      typeof s.connection === "string" ? wireless(s.connection.toLowerCase() !== "wired") : null,
+      labeled(s.stick_sensor, GAMEPAD_STICKS),
     ],
   };
   return (summary[category] ?? []).filter((spec) => spec !== null).slice(0, 3);

@@ -414,3 +414,42 @@ test("offerCondition: sin caja es tray en procesadores y oem en lo demás; sin d
   );
   expect(tray).toMatchObject({ ok: true, offer: { condition: "tray" } });
 });
+
+describe("mandos", () => {
+  const reason = (title: string) => {
+    const r = normalizeOffer(
+      { ...base, category: "gamepad", title, mpn: null, priceCash: 60_000, priceCard: 60_000 },
+      "gamepad",
+    );
+    return r.ok ? "ok" : r.reason;
+  };
+
+  test.each([
+    "Control Inalámbrico Sony DualSense PS5 Cobalt Blue",
+    "Joystick PS4 DualShock 4 Jet Black",
+    "Controlador Inalámbrico Xbox Carbon Black",
+    "Mando 8BitDo Ultimate 2C Wireless para PC",
+    "Gamepad Logitech F310 USB",
+    "Nintendo Switch Pro Controller",
+    "Control para consola Xbox Series X|S Robot White",
+  ])("gamepad pasa: %s", (title) => {
+    expect(reason(title)).toBe("ok");
+  });
+
+  test.each([
+    "Volante Logitech G29 Driving Force con pedales",
+    "Joystick Thrustmaster T.Flight Hotas One",
+    "Arcade Stick 8BitDo para Switch y PC",
+    "Joy-Con Nintendo Switch Neón (L/R)",
+    "Control Gamer GameSir X2 para Celular",
+    "Base de Carga DualSense PS5",
+    "Funda de Silicona para Control Xbox",
+    "Cargador Dual para Joystick PS5",
+    "Análogo Joystick de Repuesto PS4",
+    "Control Remoto Universal Smart TV",
+    "Controlador de Ventiladores ARGB",
+    "Consola PlayStation 5 Slim con Control DualSense",
+  ])("fuera de alcance va a cuarentena: %s", (title) => {
+    expect(reason(title)).not.toBe("ok");
+  });
+});

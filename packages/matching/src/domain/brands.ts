@@ -165,6 +165,14 @@ const BRANDS: Record<string, string[]> = {
   Philips: ["philips"],
   Xiaomi: ["xiaomi", "mi monitor"],
   KOORUI: ["koorui"],
+  // Mandos (#259).
+  Sony: ["sony"],
+  Nintendo: ["nintendo"],
+  "8BitDo": ["8bitdo", "8 bitdo"],
+  GameSir: ["gamesir"],
+  PowerA: ["powera", "power a"],
+  PDP: ["pdp"],
+  Hori: ["hori"],
 };
 
 /** Texto comparable: sin tildes, minúsculas, separadores unificados a un espacio. */
