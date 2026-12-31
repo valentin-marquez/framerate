@@ -228,11 +228,13 @@ export function specLines(specs: readonly ProductSpec[]): SpecRow[] {
         ? value
           ? "Sí"
           : "No"
-        : typeof value === "number"
-          ? `${number.format(value)}${unit ? ` ${unit}` : ""}`
-          : Object.hasOwn(VALUES, value)
-            ? VALUES[value]
-            : value;
+        : key === "back_buttons" && value === 0
+          ? "No tiene"
+          : typeof value === "number"
+            ? `${number.format(value)}${unit ? ` ${unit}` : ""}`
+            : Object.hasOwn(VALUES, value)
+              ? VALUES[value]
+              : value;
     return [{ label, value: text, knowledge }];
   });
 }

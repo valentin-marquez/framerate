@@ -698,7 +698,7 @@ export const CATEGORY_FACETS: Record<Category, FacetDefinition[]> = {
     {
       key: "back_buttons",
       section: "performance",
-      label: "Botones traseros mínimos",
+      label: "Botones traseros",
       unit: "botones",
       source: "specs",
       threshold: "min",

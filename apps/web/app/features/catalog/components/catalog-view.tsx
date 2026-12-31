@@ -16,12 +16,14 @@ import { FiltersButton } from "./filter-sheet";
 /** "memoria", "Wi-Fi", "PCIe": a media frase en minúscula, salvo siglas y nombres con mayúsculas internas. */
 const inSentence = (label: string) => (/^.[a-záéíóúñ ]+$/.test(label) ? label.toLowerCase() : label);
 
-/** Datos que les faltan a los "unknown": las facetas filtradas, "memoria o modelo". */
+const OR = new Intl.ListFormat("es", { type: "disjunction" });
+
+/** Datos que les faltan a los "unknown": las facetas filtradas, "memoria, modelo o formato". */
 export function missingSpecLabel(category: string | null, spec: string[]) {
   const labels = categoryFacets(category)
     .filter((f) => spec.some((t) => t.startsWith(`${f.key}:`)))
     .map((f) => inSentence(f.label));
-  return labels.length ? labels.join(" o ") : undefined;
+  return labels.length ? OR.format(labels) : undefined;
 }
 
 /**
