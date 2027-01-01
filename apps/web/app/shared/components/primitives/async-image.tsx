@@ -84,7 +84,7 @@ export function AsyncImage({
         className={cn(
           className,
           fade && status === "loading" && "opacity-0",
-          fade && status === "loaded" && "transition-opacity duration-300",
+          fade && status === "loaded" && "transition-opacity duration-base",
         )}
         onLoad={(e) => {
           if (status !== "loading") return;

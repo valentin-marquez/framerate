@@ -99,7 +99,7 @@ export function CatalogView({ data, hero, header }: { data: CatalogData; hero?: 
         />
       </div>
 
-      <div className={cn("transition-opacity duration-200", loading && "opacity-50")}>
+      <div className={cn("transition-opacity", loading && "opacity-50")}>
         <ProductGrid
           key={resultsKey}
           products={products}
