@@ -95,9 +95,11 @@ export function CatalogToolbar({
           options={PAGE_OPTIONS}
           onChange={(v) => update({ limit: Number(v) === PAGE_SIZES[0] ? null : v })}
         />
-        <span className="tabular-nums">
-          {from} a {to} de {total.toLocaleString("es-CL")}
-        </span>
+        {total > 0 && (
+          <span className="tabular-nums">
+            {from} a {to} de {total.toLocaleString("es-CL")}
+          </span>
+        )}
         <div className="flex">
           <Button
             variant="ghost"

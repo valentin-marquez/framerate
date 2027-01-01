@@ -87,7 +87,7 @@ export function ActiveChips({ brands, definitions }: { brands: BrandCount[]; def
             aria-hidden="true"
             onAnimationEnd={() => setGhosts((gs) => gs.filter((g) => g.label !== item.label))}
             style={{ animationDelay: `${item.delay}ms` }}
-            className="pointer-events-none inline-flex items-center gap-1 rounded-full bg-secondary/60 px-3 py-1 text-foreground text-xs fade-out-0 zoom-out-90 animate-out fill-mode-forwards duration-100 ease-out"
+            className="pointer-events-none inline-flex items-center gap-1 rounded-full bg-secondary/60 px-3 py-1 text-foreground text-xs fade-out-0 zoom-out-90 animate-out fill-mode-forwards duration-fast ease-out"
           >
             {item.label}
             <IconX className="size-3 text-muted-foreground" />
