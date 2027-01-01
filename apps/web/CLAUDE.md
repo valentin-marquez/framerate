@@ -106,3 +106,9 @@ ven en Storybook, Fundamentos/Movimiento.
   (`features/catalog`); `F` o `Ctrl B` lo pliegan y en teléfono es una hoja (`FiltersButton`). Marca y las facetas
   admiten varios valores (`brand` y `spec` repetibles, "o" dentro del mismo filtro). Un filtro nuevo es una faceta en
   `contracts` (`CATEGORY_FACETS`): el panel la dibuja solo.
+- **Una sección de productos nueva (una categoría más: mandos, webcams, sillas) es una página de categoría como las
+  demás:** `CatalogView` con la isla de filtros a la izquierda y la grilla de `ProductCard`. Lo propio de la categoría
+  entra como facetas en `CATEGORY_FACETS` y como specs de la tarjeta (`getSpecsSummary`), nunca como una maquetación
+  propia (vitrina, comparador, guía por uso). Por qué: quien ya filtró una categoría sabe usar todas (inferido,
+  confirmado).
+  <!-- 2026-12-31: descartó "Vitrina", "Comparador" y "Guía" para mandos: "no mas como lo que tenemos en los demas catalogo normal con sidebar de filtros nada mas"; eligió "Sí, por consistencia" -->
